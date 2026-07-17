@@ -1,7 +1,7 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
 import type { RouteRecordRaw } from 'vue-router'
 import type { App } from 'vue'
-import { Layout, getParentLayout } from '@/utils/routerHelper'
+import { Layout } from '@/utils/routerHelper'
 import { useI18n } from '@/hooks/web/useI18n'
 import { NO_RESET_WHITE_LIST } from '@/constants'
 
@@ -100,7 +100,8 @@ export const asyncRouterMap: AppRouteRecordRaw[] = [
     component: Layout,
     name: 'TaskManagement',
     meta: {
-      title: t('router.taskManagement'),
+      // 架构改造 P0-F1:任务管理定位为"扫描编排"。
+      title: t('router.scanOrchestration'),
       icon: 'bi:list-task'
     },
     children: [
@@ -131,6 +132,90 @@ export const asyncRouterMap: AppRouteRecordRaw[] = [
         meta: {
           title: t('router.scanTemplate'),
           icon: 'icon-park:page-template',
+          noCache: true
+        }
+      }
+    ]
+  },
+  {
+    // 架构改造 P0-F1:扫描能力配置聚合(POC/指纹/敏感规则/字典/subfinder/rad)。
+    // 仅收敛前端信息架构, 各自 API/后端/数据/节点依赖不变。
+    path: '/scan-capability',
+    component: Layout,
+    name: 'ScanCapability',
+    redirect: '/scan-capability/poc',
+    meta: {
+      title: t('router.scanCapability'),
+      icon: 'carbon:settings-adjust'
+    },
+    children: [
+      {
+        path: 'poc',
+        component: () => import('@/views/Poc/Poc.vue'),
+        name: 'POC-Management',
+        meta: {
+          title: t('router.pocManagement'),
+          icon: 'ant-design:bug-filled',
+          noCache: true
+        }
+      },
+      {
+        path: 'fingerprint',
+        component: () => import('@/views/Fingerprint/Fingerprint.vue'),
+        name: 'Fingerprint-Management',
+        meta: {
+          title: t('router.fingerprintManagement'),
+          icon: 'material-symbols:fingerprint',
+          noCache: true
+        }
+      },
+      {
+        path: 'sensitive',
+        component: () => import('@/views/Sensitive/Sensitive.vue'),
+        name: 'Sensitive-information-rules',
+        meta: {
+          title: t('router.sensitiveInformationRules'),
+          icon: 'carbon:deploy-rules',
+          noCache: true
+        }
+      },
+      {
+        path: 'dictionary',
+        component: () => import('@/views/DictionaryManagement/manage.vue'),
+        name: 'Dictionary-management',
+        meta: {
+          title: t('router.dictionaryManagement'),
+          icon: 'arcticons:dictionaryformids',
+          noCache: true
+        }
+      },
+      {
+        path: 'port',
+        component: () => import('@/views/DictionaryManagement/PortDictionary.vue'),
+        name: 'PortDictionary management',
+        meta: {
+          title: t('router.portDictionary'),
+          icon: 'jam:beatport',
+          noCache: true
+        }
+      },
+      {
+        path: 'subfinder',
+        component: () => import('@/views/Configuration/Subfinder.vue'),
+        name: 'subfinder configuration',
+        meta: {
+          title: t('router.subfinder'),
+          icon: 'ri:tools-line',
+          noCache: true
+        }
+      },
+      {
+        path: 'rad',
+        component: () => import('@/views/Configuration/rad.vue'),
+        name: 'rad configuration',
+        meta: {
+          title: t('router.rad'),
+          icon: 'game-icons:web-spit',
           noCache: true
         }
       }
@@ -207,119 +292,12 @@ export const asyncRouterMap: AppRouteRecordRaw[] = [
     ]
   },
   {
-    path: '/poc-management',
-    component: Layout,
-    name: 'POCManagement',
-    redirect: '/poc-management/index',
-    meta: {},
-    children: [
-      {
-        path: 'index',
-        component: () => import('@/views/Poc/Poc.vue'),
-        name: 'POC-Management',
-        meta: {
-          title: t('router.pocManagement'),
-          icon: 'ant-design:bug-filled',
-          noCache: true
-        }
-      }
-    ]
-  },
-  {
-    path: '/fingerprint-management',
-    component: Layout,
-    name: 'FingerprintManagement',
-    redirect: '/fingerprint-management/index',
-    meta: {},
-    children: [
-      {
-        path: 'index',
-        component: () => import('@/views/Fingerprint/Fingerprint.vue'),
-        name: 'Fingerprint-Management',
-        meta: {
-          title: t('router.fingerprintManagement'),
-          icon: 'material-symbols:fingerprint',
-          noCache: true
-        }
-      }
-    ]
-  },
-  {
-    path: '/sensitive-information-rules',
-    component: Layout,
-    name: 'Sensitive information rules',
-    redirect: '/sensitive-information-rules/index',
-    meta: {},
-    children: [
-      {
-        path: 'index',
-        component: () => import('@/views/Sensitive/Sensitive.vue'),
-        name: 'Sensitive-information-rules',
-        meta: {
-          title: t('router.sensitiveInformationRules'),
-          icon: 'carbon:deploy-rules',
-          noCache: true
-        }
-      }
-    ]
-  },
-  {
-    path: '/dictionary-management',
-    component: Layout,
-    name: 'Dictionary management',
-    meta: {
-      title: t('router.dictionaryManagement'),
-      icon: 'material-symbols:dictionary'
-    },
-    children: [
-      {
-        path: 'manage',
-        component: () => import('@/views/DictionaryManagement/manage.vue'),
-        name: 'Dictionary-management',
-        meta: {
-          title: t('router.dictionaryManagement'),
-          icon: 'arcticons:dictionaryformids',
-          noCache: true
-        }
-      },
-      // {
-      //   path: 'subdomain',
-      //   component: () => import('@/views/DictionaryManagement/SubdomainDictionary.vue'),
-      //   name: 'Subdomain management',
-      //   meta: {
-      //     title: t('router.subdomainDictionary'),
-      //     icon: 'iconoir:dns',
-      //     noCache: true
-      //   }
-      // },
-      // {
-      //   path: 'dir',
-      //   component: () => import('@/views/DictionaryManagement/DirDictionary.vue'),
-      //   name: 'Dir management',
-      //   meta: {
-      //     title: t('router.dirDictionary'),
-      //     icon: 'octicon:file-directory-24',
-      //     noCache: true
-      //   }
-      // },
-      {
-        path: 'port',
-        component: () => import('@/views/DictionaryManagement/PortDictionary.vue'),
-        name: 'PortDictionary management',
-        meta: {
-          title: t('router.portDictionary'),
-          icon: 'jam:beatport',
-          noCache: true
-        }
-      }
-    ]
-  },
-  {
+    // 架构改造 P0-F3:配置中心定位为"系统", About(关于/版本)并入。
     path: '/configuration',
     component: Layout,
     name: 'configuration',
     meta: {
-      title: t('router.configuration'),
+      title: t('router.systemCenter'),
       icon: 'tdesign:system-setting'
     },
     children: [
@@ -334,26 +312,6 @@ export const asyncRouterMap: AppRouteRecordRaw[] = [
         }
       },
       {
-        path: 'subfinder',
-        component: () => import('@/views/Configuration/Subfinder.vue'),
-        name: 'subfinder configuration',
-        meta: {
-          title: t('router.subfinder'),
-          icon: 'ri:tools-line',
-          noCache: true
-        }
-      },
-      {
-        path: 'rad',
-        component: () => import('@/views/Configuration/rad.vue'),
-        name: 'rad configuration',
-        meta: {
-          title: t('router.rad'),
-          icon: 'game-icons:web-spit',
-          noCache: true
-        }
-      },
-      {
         path: 'apikey',
         component: () => import('@/views/Configuration/ApiKey.vue'),
         name: 'apikey management',
@@ -362,22 +320,14 @@ export const asyncRouterMap: AppRouteRecordRaw[] = [
           icon: 'mdi:key-variant',
           noCache: true
         }
-      }
-    ]
-  },
-  {
-    path: '/about',
-    component: Layout,
-    name: 'About',
-    meta: {},
-    children: [
+      },
       {
-        path: 'index',
+        path: 'about',
         component: () => import('@/views/about.vue'),
         name: 'About ScopeSentry',
         meta: {
-          title: 'About',
-          icon: 'carbon:deploy-rules',
+          title: t('router.about'),
+          icon: 'mdi:information-outline',
           noCache: true
         }
       }

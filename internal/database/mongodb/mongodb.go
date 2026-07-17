@@ -25,9 +25,10 @@ func init() {
 	username := url.QueryEscape(config.GlobalConfig.MongoDB.Username)
 	password := url.QueryEscape(config.GlobalConfig.MongoDB.Password)
 
-	uri := config.GlobalConfig.MongoDB.IP + ":" + strconv.Itoa(config.GlobalConfig.MongoDB.Port)
+	host := config.GlobalConfig.MongoDB.IP + ":" + strconv.Itoa(config.GlobalConfig.MongoDB.Port)
+	uri := "mongodb://" + host
 	if username != "" && password != "" {
-		uri = "mongodb://" + username + ":" + password + "@" + uri
+		uri = "mongodb://" + username + ":" + password + "@" + host
 	}
 
 	// 设置客户端选项

@@ -12,6 +12,8 @@ import {
   importPluginApi
 } from '@/api/plugins'
 import type { RemotePluginData, pluginData } from '@/api/plugins/types'
+// 架构改造 P0-F4/F5:功能冻结开关。
+import { features } from '@/config/features'
 
 const { t } = useI18n()
 const activeTab = ref('client')
@@ -168,6 +170,11 @@ const handleInstallPlugin = async (plugin: RemotePluginData, token?: string) => 
 
 // 打开插件市场
 const openMarketDialog = () => {
+  // F5:远程云市场默认冻结, 改本地导入 / 内网源。
+  if (!features.remoteCloudSync) {
+    ElMessage.info(t('plugin.remoteMarketDisabled'))
+    return
+  }
   marketDrawerVisible.value = true
   if (remotePluginList.value.length === 0) {
     loadRemotePlugins()
@@ -187,8 +194,10 @@ onMounted(() => {
   // 加载插件 key
   const key = localStorage.getItem('plugin_key') as string
   pluginKey.value = key || ''
-  // 页面加载时自动查询远程插件列表，用于显示角标
-  loadRemotePlugins()
+  // F5:仅在远程云同步开启时才自动查询远程插件列表(避免默认出站)。
+  if (features.remoteCloudSync) {
+    loadRemotePlugins()
+  }
 })
 </script>
 
@@ -199,14 +208,16 @@ onMounted(() => {
         <ClientPlugin v-if="activeTab === 'client'" ref="clientPluginRef" />
       </keep-alive>
     </ElTabPane>
-    <ElTabPane :label="t('plugin.serverPlugin')" name="server">
+    <!-- F4:服务端插件 UI 默认冻结(后端 LoadPlugin / server_plugin 调度不受影响) -->
+    <ElTabPane v-if="features.serverPluginUI" :label="t('plugin.serverPlugin')" name="server">
       <keep-alive>
         <ServerPlugin v-if="activeTab === 'server'" ref="serverPluginRef" />
       </keep-alive>
     </ElTabPane>
   </ElTabs>
-  <!-- 插件市场组件 -->
+  <!-- 插件市场组件:F5 远程云同步开启时才挂载 -->
   <PluginMarket
+    v-if="features.remoteCloudSync"
     :visible="marketDrawerVisible"
     :remote-plugin-list="remotePluginList"
     :market-loading="marketLoading"

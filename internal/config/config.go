@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strconv"
 	"time"
 
 	"github.com/Autumn-27/ScopeSentry/internal/utils"
@@ -14,12 +15,13 @@ import (
 
 // Config 全局配置结构体
 type Config struct {
-	System  SystemConfig  `mapstructure:"system"`
-	Server  ServerConfig  `mapstructure:"server"`
-	MongoDB MongoDBConfig `mapstructure:"mongodb"`
-	Redis   RedisConfig   `mapstructure:"redis"`
-	JWT     JWTConfig     `mapstructure:"jwt"`
-	Log     LogConfig     `mapstructure:"logs"`
+	System    SystemConfig    `mapstructure:"system"`
+	Server    ServerConfig    `mapstructure:"server"`
+	MongoDB   MongoDBConfig   `mapstructure:"mongodb"`
+	Redis     RedisConfig     `mapstructure:"redis"`
+	JWT       JWTConfig       `mapstructure:"jwt"`
+	Log       LogConfig       `mapstructure:"logs"`
+	OceanBase OceanBaseConfig `mapstructure:"oceanbase"`
 }
 
 // SystemConfig 系统配置
@@ -56,6 +58,22 @@ type RedisConfig struct {
 	IP       string `mapstructure:"ip"`
 	Port     string `mapstructure:"port"`
 	Password string `mapstructure:"password"`
+}
+
+// OceanBaseConfig OceanBase(MySQL 模式)配置
+// 架构改造 P0:新子系统与公共底座只写 OB;为空时连接层跳过初始化,不影响扫描主链路。
+type OceanBaseConfig struct {
+	Enable   bool   `mapstructure:"enable"`
+	IP       string `mapstructure:"ip"`
+	Port     int    `mapstructure:"port"`
+	Database string `mapstructure:"database"`
+	Username string `mapstructure:"username"`
+	Password string `mapstructure:"password"`
+	Params   string `mapstructure:"params"` // 附加 DSN 参数, 如 charset=utf8mb4&parseTime=true&loc=Local
+	// 连接池
+	MaxOpenConns    int `mapstructure:"max_open_conns"`
+	MaxIdleConns    int `mapstructure:"max_idle_conns"`
+	ConnMaxLifetime int `mapstructure:"conn_max_lifetime"` // 秒
 }
 
 // JWTConfig JWT配置
@@ -185,6 +203,18 @@ func setDefaults() {
 	// 日志配置
 	viper.SetDefault("logs.total_logs", 1000)
 	viper.SetDefault("logs.level", "info")
+
+	// OceanBase(MySQL 模式)配置默认值
+	viper.SetDefault("oceanbase.enable", false)
+	viper.SetDefault("oceanbase.ip", "127.0.0.1")
+	viper.SetDefault("oceanbase.port", 2881)
+	viper.SetDefault("oceanbase.database", "scopesentry")
+	viper.SetDefault("oceanbase.username", "")
+	viper.SetDefault("oceanbase.password", "")
+	viper.SetDefault("oceanbase.params", "charset=utf8mb4&parseTime=true&loc=Local")
+	viper.SetDefault("oceanbase.max_open_conns", 20)
+	viper.SetDefault("oceanbase.max_idle_conns", 5)
+	viper.SetDefault("oceanbase.conn_max_lifetime", 3600)
 }
 
 // loadFromEnv 从环境变量加载配置
@@ -220,6 +250,26 @@ func loadFromEnv() {
 	}
 	if password := os.Getenv("REDIS_PASSWORD"); password != "" {
 		viper.Set("redis.password", password)
+	}
+
+	// OceanBase 配置
+	if enable := os.Getenv("OCEANBASE_ENABLE"); enable != "" {
+		viper.Set("oceanbase.enable", enable == "true" || enable == "1")
+	}
+	if ip := os.Getenv("OCEANBASE_IP"); ip != "" {
+		viper.Set("oceanbase.ip", ip)
+	}
+	if port := os.Getenv("OCEANBASE_PORT"); port != "" {
+		viper.Set("oceanbase.port", port)
+	}
+	if database := os.Getenv("OCEANBASE_DATABASE"); database != "" {
+		viper.Set("oceanbase.database", database)
+	}
+	if username := os.Getenv("OCEANBASE_USER"); username != "" {
+		viper.Set("oceanbase.username", username)
+	}
+	if password := os.Getenv("OCEANBASE_PASSWORD"); password != "" {
+		viper.Set("oceanbase.password", password)
 	}
 }
 
@@ -271,9 +321,10 @@ func handlePluginKey() error {
 
 // GetMongoURI 获取MongoDB连接URI
 func GetMongoURI() string {
-	uri := GlobalConfig.MongoDB.IP + ":" + string(GlobalConfig.MongoDB.Port)
+	host := GlobalConfig.MongoDB.IP + ":" + strconv.Itoa(GlobalConfig.MongoDB.Port)
+	uri := "mongodb://" + host
 	if GlobalConfig.MongoDB.Username != "" && GlobalConfig.MongoDB.Password != "" {
-		uri = "mongodb://" + GlobalConfig.MongoDB.Username + ":" + GlobalConfig.MongoDB.Password + "@" + uri
+		uri = "mongodb://" + GlobalConfig.MongoDB.Username + ":" + GlobalConfig.MongoDB.Password + "@" + host
 	}
 	return uri
 }
@@ -281,6 +332,23 @@ func GetMongoURI() string {
 // GetRedisAddr 获取Redis连接地址
 func GetRedisAddr() string {
 	return GlobalConfig.Redis.IP + ":" + GlobalConfig.Redis.Port
+}
+
+// GetOBDSN 获取 OceanBase(MySQL 协议)DSN
+// 形如: user:pass@tcp(ip:port)/database?charset=utf8mb4&parseTime=true&loc=Local
+func GetOBDSN() string {
+	ob := GlobalConfig.OceanBase
+	addr := ob.IP + ":" + strconv.Itoa(ob.Port)
+	dsn := ob.Username + ":" + ob.Password + "@tcp(" + addr + ")/" + ob.Database
+	if ob.Params != "" {
+		dsn += "?" + ob.Params
+	}
+	return dsn
+}
+
+// IsOBEnabled OceanBase 是否启用
+func IsOBEnabled() bool {
+	return GlobalConfig.OceanBase.Enable
 }
 
 // GetPluginKey 获取插件密钥

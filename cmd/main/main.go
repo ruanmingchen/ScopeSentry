@@ -40,6 +40,8 @@ import (
 
 	_ "github.com/Autumn-27/ScopeSentry/internal/database/redis"
 
+	"github.com/Autumn-27/ScopeSentry/internal/platform/db/ob"
+
 	"net/http"
 	"os"
 	"os/signal"
@@ -85,6 +87,14 @@ func main() {
 		logger.Error("Update failed", zap.Error(err))
 	}
 	bootstrap.GetProjectList()
+
+	// 初始化 OceanBase(架构改造 P0 数据平面;未启用或失败仅记录, 不阻塞扫描主链路)
+	ob.Init()
+	if err := ob.Migrate(); err != nil {
+		logger.Error("OceanBase migrate failed", zap.Error(err))
+	}
+	defer func() { _ = ob.Close() }()
+
 	// 初始化计划任务
 	scheduler.InitializeGlobalScheduler()
 	scheduler.GetGlobalScheduler().Start()

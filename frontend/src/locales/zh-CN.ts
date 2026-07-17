@@ -254,6 +254,10 @@ export default {
   router: {
     assetinfo: '资产信息',
     taskManagement: '任务管理',
+    scanOrchestration: '扫描编排',
+    scanCapability: '扫描能力配置',
+    systemCenter: '系统',
+    about: '关于',
     scanTask: '扫描任务',
     scheduledTask: '计划任务',
     scanTemplate: '扫描模板',
@@ -651,6 +655,7 @@ export default {
     pleaseSetKey: '请先设置插件密钥',
     clientPlugin: '扫描端插件',
     serverPlugin: '服务端插件',
+    remoteMarketDisabled: '远程插件市场已关闭，请使用本地导入或内网源',
     scanPlugin: '扫描端插件',
     priceStatus: '价格状态',
     installStatus: '安装状态',

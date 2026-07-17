@@ -18,8 +18,11 @@ import (
 	"github.com/Autumn-27/ScopeSentry/internal/api/routes/user"
 	"github.com/gin-gonic/gin"
 
-	"github.com/Autumn-27/ScopeSentry/internal/api/routes/node"
 	apikeyRoutes "github.com/Autumn-27/ScopeSentry/internal/api/routes/apikey"
+	externalRoutes "github.com/Autumn-27/ScopeSentry/internal/api/routes/external"
+	federationRoutes "github.com/Autumn-27/ScopeSentry/internal/api/routes/federation"
+	"github.com/Autumn-27/ScopeSentry/internal/api/routes/node"
+	opsRoutes "github.com/Autumn-27/ScopeSentry/internal/api/routes/ops"
 )
 
 // loggerWithSkipPaths 自定义日志中间件，支持跳过指定前缀的路径
@@ -95,7 +98,19 @@ func SetupRouter() *gin.Engine {
 
 		// 注册 API Key 管理路由
 		apikeyRoutes.RegisterApiKeyRoutes(api)
+
+		// 注册运营中心(operation-center)路由(架构改造 P0-D)
+		opsRoutes.RegisterOpsRoutes(api)
+
+		// 注册外部系统管理路由(架构改造 P0-E5;/api 下, 需登录)
+		externalRoutes.RegisterExternalAdminRoutes(api)
 	}
+
+	// 架构改造 P0-E:对接面独立顶层路由(不在 /api 下)。
+	// /external:入站 SSO 跳转消费(Ticket 签名鉴权)。
+	// /federation:北向只读联邦 API(HMAC 验签)。对接组件异常不影响扫描主链路。
+	externalRoutes.RegisterExternalTopRoutes(router)
+	federationRoutes.RegisterFederationRoutes(router)
 
 	return router
 }

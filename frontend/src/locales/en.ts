@@ -255,6 +255,10 @@ export default {
   router: {
     assetinfo: 'Asset Information',
     taskManagement: 'Task',
+    scanOrchestration: 'Scan Orchestration',
+    scanCapability: 'Scan Capabilities',
+    systemCenter: 'System',
+    about: 'About',
     scanTask: 'Scan Tasks',
     scheduledTask: 'Scheduled Tasks',
     scanTemplate: 'Scan Template',
@@ -653,6 +657,7 @@ export default {
     installFailed: 'Failed to install plugin',
     clientPlugin: 'Client Plugin',
     serverPlugin: 'Server Plugin',
+    remoteMarketDisabled: 'Remote plugin market is disabled; use local import or intranet source',
     scanPlugin: 'Scan Plugin',
     pleaseSetKey: 'Please set plugin key first',
     priceStatus: 'Price Status',

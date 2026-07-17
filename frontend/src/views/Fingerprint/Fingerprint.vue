@@ -18,6 +18,8 @@ import {
   batchAddFingerprintApi
 } from '@/api/Fingerprint'
 import Detail from './components/Detail.vue'
+// 架构改造 P0-F5:远程云外连(指纹在线同步)冻结开关。
+import { features } from '@/config/features'
 const searchicon = useIcon({ icon: 'iconoir:search' })
 const { t } = useI18n()
 const search = ref('')
@@ -160,9 +162,11 @@ const fetchVersionAndCount = async () => {
   }
 }
 
-// 页面加载时获取版本和数量
+// 页面加载时获取版本和数量。F5:仅在远程云同步开启时才出站查询。
 onMounted(() => {
-  fetchVersionAndCount()
+  if (features.remoteCloudSync) {
+    fetchVersionAndCount()
+  }
 })
 
 // 更新按钮点击处理
@@ -236,7 +240,7 @@ const handleUpdate = async () => {
           </BaseButton>
         </div>
       </ElCol>
-      <ElCol :span="1">
+      <ElCol v-if="features.remoteCloudSync" :span="1">
         <div class="mb-10px">
           <ElBadge :value="updateCount" :hidden="updateCount === 0" :max="999999">
             <BaseButton type="success" :loading="updateLoading" @click="handleUpdate">
