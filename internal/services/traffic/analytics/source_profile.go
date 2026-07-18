@@ -45,6 +45,9 @@ func (service *Service) SourceProfiles(ctx context.Context, request models.Traff
 			AlertCount: record.Count, TopThreat: record.TopThreat,
 		})
 	}
+	if service.linkSourceAssets(ctx, rows) {
+		degraded = append(degraded, "assetLookup")
+	}
 	return &models.TrafficSourceProfiles{
 		TrafficAnalyticsMeta: NewAnalyticsMeta(window, dataAsOf, "api_vulnerabilities", degraded),
 		Rows:                 rows, Total: total, IsTopN: true, Limit: window.Limit,
