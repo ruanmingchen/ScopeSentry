@@ -122,3 +122,41 @@ type TrafficLoginAnalysis struct {
 	Attempts      []TrafficLoginAttempt    `json:"attempts"`
 	Protocols     []TrafficProtocolSupport `json:"protocols"`
 }
+
+type TrafficDailyStatistic struct {
+	Date        string `json:"date"`
+	AlertCount  int64  `json:"alertCount"`
+	SourceCount int64  `json:"sourceCount"`
+	TargetCount int64  `json:"targetCount"`
+}
+
+type TrafficMetricBucket struct {
+	Key   string `json:"key"`
+	Label string `json:"label"`
+	Count int64  `json:"count"`
+}
+
+type TrafficRankedMetric struct {
+	MetricCode string `json:"metricCode"`
+	Key        string `json:"key"`
+	Label      string `json:"label"`
+	Count      int64  `json:"count"`
+}
+
+type TrafficMetricDefinition struct {
+	MetricCode string `json:"metricCode"`
+	Label      string `json:"label"`
+	Unit       string `json:"unit"`
+	Definition string `json:"definition"`
+}
+
+type TrafficStatisticsReport struct {
+	TrafficAnalyticsMeta
+	DailyStatistics      []TrafficDailyStatistic   `json:"dailyStatistics"`
+	SeverityDistribution []TrafficMetricBucket     `json:"severityDistribution"`
+	TopRules             []TrafficRankedMetric     `json:"topRules"`
+	TopSources           []TrafficRankedMetric     `json:"topSources"`
+	ThreatDistribution   []TrafficMetricBucket     `json:"threatDistribution"`
+	MetricDefinitions    []TrafficMetricDefinition `json:"metricDefinitions"`
+	Limit                int                       `json:"limit"`
+}
