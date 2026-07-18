@@ -25,6 +25,7 @@ const (
 const (
 	ActionCreate = "create" // 创建
 	ActionRead   = "read"   // 读取
+	ActionManage = "manage" // 管理
 	ActionUpdate = "update" // 更新
 	ActionDelete = "delete" // 删除
 	ActionList   = "list"   // 列表
@@ -94,7 +95,9 @@ const (
 	PermissionSystemBackup = PrefixSystem + ":backup"
 
 	// 流量检测权限
-	PermissionTrafficRead = PrefixTraffic + ":" + ActionRead
+	PermissionTrafficRead   = PrefixTraffic + ":" + ActionRead
+	PermissionTrafficManage = PrefixTraffic + ":" + ActionManage
+	PermissionTrafficImport = PrefixTraffic + ":" + ActionImport
 )
 
 // 角色权限映射
@@ -161,6 +164,8 @@ var RolePermissions = map[string][]string{
 
 		// 流量检测
 		PermissionTrafficRead,
+		PermissionTrafficManage,
+		PermissionTrafficImport,
 	},
 	RoleAdmin: {
 		// 用户管理
