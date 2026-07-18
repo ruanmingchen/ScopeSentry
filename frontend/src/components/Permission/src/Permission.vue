@@ -1,16 +1,12 @@
 <script setup lang="ts">
 import { propTypes } from '@/utils/propTypes'
 import { computed, unref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useUserStore } from '@/store/modules/user'
 
-const { currentRoute } = useRouter()
+const userStore = useUserStore()
 
 const props = defineProps({
   permission: propTypes.string.def()
-})
-
-const currentPermission = computed(() => {
-  return unref(currentRoute)?.meta?.permission || []
 })
 
 const hasPermission = computed(() => {
@@ -18,7 +14,7 @@ const hasPermission = computed(() => {
   if (!permission) {
     return true
   }
-  return unref(currentPermission).includes(permission)
+  return userStore.getPermissions.includes(permission)
 })
 </script>
 

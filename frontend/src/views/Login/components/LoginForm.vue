@@ -176,9 +176,7 @@ const signIn = async () => {
             userStore.setLoginInfo(undefined)
           }
           userStore.setRememberMe(unref(remember))
-          console.log(res.data.access_token)
-          userStore.setToken(res.data.access_token)
-          userStore.setUsername(formData.username)
+          userStore.setSession(res.data.access_token, formData.username)
           // 是否使用动态路由
           if (appStore.getDynamicRouter) {
             getRole()

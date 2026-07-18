@@ -1,0 +1,81 @@
+import { describe, expect, it } from 'vitest'
+import {
+  filterRoutesByPermissions,
+  hasPermission,
+  requiredPermissionsForPath
+} from './routePermission'
+import { trafficPermissionsByRole } from '@/constants/trafficPermissions'
+
+const routes: AppRouteRecordRaw[] = [
+  {
+    path: '/traffic',
+    name: 'Traffic',
+    meta: {},
+    children: [
+      {
+        path: 'alerts',
+        name: 'TrafficAlerts',
+        meta: { requiredPermissions: ['traffic:read'] }
+      },
+      {
+        path: 'rules/:sid',
+        name: 'TrafficRuleDetail',
+        meta: { requiredPermissions: ['traffic:read', 'traffic:manage'] }
+      }
+    ]
+  },
+  {
+    path: '/public',
+    name: 'Public',
+    meta: {}
+  }
+]
+
+describe('traffic role permissions', () => {
+  it('matches the backend role matrix', () => {
+    expect(trafficPermissionsByRole.super_admin).toEqual([
+      'traffic:read',
+      'traffic:manage',
+      'traffic:import',
+      'traffic:respond'
+    ])
+    expect(trafficPermissionsByRole.admin).toEqual(['traffic:read'])
+    expect(trafficPermissionsByRole.user).toEqual([])
+    expect(trafficPermissionsByRole.guest).toEqual([])
+  })
+
+  it('requires every permission declared by a route', () => {
+    expect(hasPermission(['traffic:read'], 'traffic:read')).toBe(true)
+    expect(hasPermission(['traffic:read'], 'traffic:manage')).toBe(false)
+  })
+})
+
+describe('requiredPermissionsForPath', () => {
+  it('resolves child and dynamic paths', () => {
+    expect(requiredPermissionsForPath(routes, '/traffic/alerts')).toEqual(['traffic:read'])
+    expect(requiredPermissionsForPath(routes, '/traffic/rules/210001')).toEqual([
+      'traffic:read',
+      'traffic:manage'
+    ])
+  })
+
+  it('distinguishes public and unknown paths', () => {
+    expect(requiredPermissionsForPath(routes, '/public')).toEqual([])
+    expect(requiredPermissionsForPath(routes, '/missing')).toBeNull()
+  })
+})
+
+describe('filterRoutesByPermissions', () => {
+  it('retains only routes whose full requirements are granted', () => {
+    const filtered = filterRoutesByPermissions(routes, ['traffic:read'])
+
+    expect(filtered[0].children?.map((route) => route.name)).toEqual(['TrafficAlerts'])
+    expect(filtered.map((route) => route.name)).toEqual(['Traffic', 'Public'])
+  })
+
+  it('removes a protected parent when none of its children are accessible', () => {
+    const filtered = filterRoutesByPermissions(routes, [])
+
+    expect(filtered.map((route) => route.name)).toEqual(['Public'])
+  })
+})

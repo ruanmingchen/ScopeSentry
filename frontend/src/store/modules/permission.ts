@@ -7,6 +7,8 @@ import {
 } from '@/utils/routerHelper'
 import { store } from '../index'
 import { cloneDeep } from 'lodash-es'
+import { filterRoutesByPermissions } from '@/utils/routePermission'
+import { useUserStoreWithOut } from './user'
 
 export interface PermissionState {
   routers: AppRouteRecordRaw[]
@@ -54,6 +56,7 @@ export const usePermissionStore = defineStore('permission', {
           // 直接读取静态路由表
           routerMap = cloneDeep(asyncRouterMap)
         }
+        routerMap = filterRoutesByPermissions(routerMap, useUserStoreWithOut().getPermissions)
         // 动态路由，404一定要放到最后面
         this.addRouters = routerMap.concat([
           {

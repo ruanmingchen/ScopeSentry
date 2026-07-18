@@ -7,6 +7,8 @@ import { usePermissionStoreWithOut } from '@/store/modules/permission'
 import { usePageLoading } from '@/hooks/web/usePageLoading'
 import { NO_REDIRECT_WHITE_LIST } from '@/constants'
 import { useUserStoreWithOut } from '@/store/modules/user'
+import { asyncRouterMap } from '@/router'
+import { hasPermission, requiredPermissionsForPath } from '@/utils/routePermission'
 
 const { start, done } = useNProgress()
 
@@ -22,6 +24,16 @@ router.beforeEach(async (to, from, next) => {
     if (to.path === '/login') {
       next({ path: '/' })
     } else {
+      const requiredPermissions = requiredPermissionsForPath(asyncRouterMap, to.path)
+      if (
+        requiredPermissions !== null &&
+        !requiredPermissions.every((permission) =>
+          hasPermission(userStore.getPermissions, permission)
+        )
+      ) {
+        next('/403')
+        return
+      }
       if (permissionStore.getIsAddRouters) {
         next()
         return

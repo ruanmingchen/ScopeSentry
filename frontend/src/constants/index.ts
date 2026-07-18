@@ -21,4 +21,4 @@ export const NO_REDIRECT_WHITE_LIST = ['/login']
 /**
  * 不重置路由白名单
  */
-export const NO_RESET_WHITE_LIST = ['Redirect', 'Login', 'NoFind', 'Root']
+export const NO_RESET_WHITE_LIST = ['Redirect', 'Login', 'NoPermission', 'NoFind', 'Root']
