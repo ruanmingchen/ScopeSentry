@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { ElAlert, ElButton, ElTag } from 'element-plus'
 
 import { ContentWrap } from '@/components/ContentWrap'
@@ -33,8 +33,15 @@ interface SourceFilters {
 }
 
 const { t } = useI18n()
+const route = useRoute()
 const router = useRouter()
-const timeRange = ref<TrafficTimeRange>(normalizeTrafficTimeRange([]))
+const stringQuery = (key: string): string => {
+  const value = route.query[key]
+  return Array.isArray(value) ? value[0] || '' : value || ''
+}
+const timeRange = ref<TrafficTimeRange>(
+  normalizeTrafficTimeRange([stringQuery('beginTime'), stringQuery('endTime')])
+)
 const profiles = ref<TrafficSourceProfiles | null>(null)
 const login = ref<TrafficLoginAnalysis | null>(null)
 const profilesError = ref(false)

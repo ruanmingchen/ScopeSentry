@@ -4,12 +4,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const mocks = vi.hoisted(() => ({
   login: vi.fn(),
   profiles: vi.fn(),
-  push: vi.fn()
+  push: vi.fn(),
+  query: {} as Record<string, string>
 }))
 
 vi.mock('vue-router', async () => {
   const actual = await vi.importActual<typeof import('vue-router')>('vue-router')
-  return { ...actual, useRouter: () => ({ push: mocks.push }) }
+  return {
+    ...actual,
+    useRoute: () => ({ query: mocks.query }),
+    useRouter: () => ({ push: mocks.push })
+  }
 })
 
 vi.mock('@/hooks/web/useI18n', () => ({
@@ -96,6 +101,7 @@ describe('TrafficSourceProfiles', () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date(2026, 6, 18, 12, 0, 0))
     Object.defineProperty(document, 'hidden', { configurable: true, value: false })
+    mocks.query = {}
     mocks.push.mockReset()
     mocks.profiles.mockReset().mockResolvedValue(response(profiles))
     mocks.login.mockReset().mockResolvedValue(response(login))
@@ -126,6 +132,26 @@ describe('TrafficSourceProfiles', () => {
     expect(wrapper.text()).toContain('HTTP')
     expect(wrapper.text()).toContain('alice')
     expect(wrapper.get('[data-testid="protocol-SSH"]').attributes('data-supported')).toBe('false')
+    wrapper.unmount()
+  })
+
+  it('honors the supported analytics drill-down window', async () => {
+    mocks.query = {
+      beginTime: '2026-07-17 00:00:00',
+      endTime: '2026-07-18 11:00:00'
+    }
+
+    const wrapper = mountPage()
+    await flushPromises()
+
+    expect(mocks.profiles).toHaveBeenCalledWith(
+      {
+        beginTime: '2026-07-17 00:00:00',
+        endTime: '2026-07-18 11:00:00',
+        limit: 20
+      },
+      'default'
+    )
     wrapper.unmount()
   })
 
