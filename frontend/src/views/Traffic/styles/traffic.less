@@ -1,0 +1,112 @@
+.traffic-query-card {
+  margin-bottom: 16px;
+}
+
+.traffic-query-hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+  color: var(--el-text-color-secondary);
+  font-size: 13px;
+}
+
+.traffic-query-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+
+.traffic-query-grid--primary > * {
+  grid-column: span 3;
+}
+
+.traffic-query-grid--advanced > * {
+  grid-column: span 3;
+}
+
+.traffic-query-actions {
+  display: flex;
+  grid-column: span 3;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-bottom: 18px;
+}
+
+.traffic-query-advanced-panel--collapsed {
+  display: none;
+}
+
+.traffic-query-advanced-panel--expanded {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--el-border-color-lighter);
+}
+
+.traffic-time-range-picker {
+  width: 100% !important;
+}
+
+.traffic-alert-detail {
+  display: grid;
+  gap: 18px;
+}
+
+.traffic-detail-section {
+  display: grid;
+  gap: 10px;
+}
+
+.traffic-section-title {
+  margin: 0;
+  color: var(--el-text-color-primary);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.traffic-evidence-summary {
+  margin-top: 12px;
+}
+
+.traffic-evidence-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.traffic-evidence-label {
+  margin: 8px 0 6px;
+  color: var(--el-text-color-secondary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.traffic-detail-section pre,
+.traffic-evidence-panel pre {
+  max-height: 260px;
+  overflow: auto;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 6px;
+  background: var(--el-fill-color-light);
+  color: var(--el-text-color-primary);
+  font-family: Consolas, 'Courier New', monospace;
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+@media (max-width: 960px) {
+  .traffic-query-grid--primary > *,
+  .traffic-query-grid--advanced > *,
+  .traffic-query-actions {
+    grid-column: span 6;
+  }
+
+  .traffic-evidence-grid {
+    grid-template-columns: 1fr;
+  }
+}
