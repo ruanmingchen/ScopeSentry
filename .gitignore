@@ -13,3 +13,4 @@ frontend/dist-pro/
 .worktrees/
 .cursor/mcp.json
 .cursor/
+.superpowers/
