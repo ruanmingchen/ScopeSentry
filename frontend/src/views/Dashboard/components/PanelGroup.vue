@@ -16,7 +16,7 @@ const prefixCls = getPrefixCls('panel')
 const loading = ref(true)
 
 let totalState = reactive<DashboardTotalTypes>({
-  asetCount: 0,
+  assetCount: 0,
   subdomainCount: 0,
   sensitiveCount: 0,
   urlCount: 0,
@@ -24,16 +24,18 @@ let totalState = reactive<DashboardTotalTypes>({
 })
 
 const getCount = async () => {
-  const res = await getAssetStatisticsApi()
-    .catch(() => {})
-    .finally(() => {
-      loading.value = false
-    })
-  totalState.asetCount = res.data.assetCount
-  totalState.subdomainCount = res.data.subdomainCount
-  totalState.sensitiveCount = res.data.sensitiveCount
-  totalState.urlCount = res.data.urlCount
-  totalState.vulnerabilityCount = res.data.vulnerabilityCount
+  try {
+    const res = await getAssetStatisticsApi()
+    totalState.assetCount = res.data.assetCount
+    totalState.subdomainCount = res.data.subdomainCount
+    totalState.sensitiveCount = res.data.sensitiveCount
+    totalState.urlCount = res.data.urlCount
+    totalState.vulnerabilityCount = res.data.vulnerabilityCount
+  } catch (error) {
+    console.error('Error fetching asset statistics:', error)
+  } finally {
+    loading.value = false
+  }
 }
 
 getCount()
@@ -60,7 +62,7 @@ getCount()
                 <CountTo
                   class="text-20px font-700 text-right"
                   :start-val="0"
-                  :end-val="totalState.asetCount || 0"
+                  :end-val="totalState.assetCount || 0"
                   :duration="2600"
                 />
               </div>

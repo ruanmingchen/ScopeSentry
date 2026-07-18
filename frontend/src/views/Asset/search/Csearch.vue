@@ -34,6 +34,9 @@ import { CrudSchema } from '@/hooks/web/useCrudSchemas'
 import AddTask from '../../Task/components/AddTask.vue'
 const { t } = useI18n()
 const { query } = useRoute()
+interface SelectionTableExpose {
+  getSelectionRows: () => Array<{ id: string }>
+}
 const props = defineProps<{
   getList: () => void
   handleSearch: (string) => void
@@ -43,7 +46,7 @@ const props = defineProps<{
     explain: string
   }[]
   index: string
-  getElTableExpose: () => void
+  getElTableExpose: () => Promise<SelectionTableExpose | undefined>
   handleFilterSearch: (string, any) => void
   projectList: Project[]
   taskList: { id: string; name: string }[]
@@ -504,7 +507,7 @@ const openCreateTask = async () => {
                 v-model="localStatisticsHidden"
                 :active-value="false"
                 :inactive-value="true"
-                @change="changeStatisticsHidden(localStatisticsHidden)"
+                @change="changeStatisticsHidden?.(localStatisticsHidden)"
               />
             </ElDropdownItem>
             <ElDropdownItem divided>
