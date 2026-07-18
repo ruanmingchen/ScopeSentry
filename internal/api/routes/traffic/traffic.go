@@ -14,9 +14,11 @@ import (
 	iprepo "github.com/Autumn-27/ScopeSentry/internal/repositories/assets/ip"
 	alertsrepo "github.com/Autumn-27/ScopeSentry/internal/repositories/traffic/alerts"
 	analyticsrepo "github.com/Autumn-27/ScopeSentry/internal/repositories/traffic/analytics"
+	controlrepo "github.com/Autumn-27/ScopeSentry/internal/repositories/traffic/control"
 	flowsrepo "github.com/Autumn-27/ScopeSentry/internal/repositories/traffic/flows"
 	alertservice "github.com/Autumn-27/ScopeSentry/internal/services/traffic/alerts"
 	analyticsservice "github.com/Autumn-27/ScopeSentry/internal/services/traffic/analytics"
+	controlservice "github.com/Autumn-27/ScopeSentry/internal/services/traffic/control"
 	flowservice "github.com/Autumn-27/ScopeSentry/internal/services/traffic/flows"
 	"github.com/gin-gonic/gin"
 )
@@ -53,6 +55,21 @@ func RegisterTrafficRoutes(api *gin.RouterGroup) {
 		analyticsRepository,
 		analyticsservice.DashboardOptions{Location: location, AssetLookup: assetLookup},
 	))
+	var controlHandler *traffichandler.ControlHandler
+	var knowledgeHandler *traffichandler.KnowledgeHandler
+	if err != nil {
+		controlHandler = traffichandler.NewControlHandler(unavailableControlReadService{}, unavailableRuleReadService{})
+		knowledgeHandler = traffichandler.NewKnowledgeHandler(unavailableKnowledgeReadService{})
+	} else {
+		controlRepository := controlrepo.New(database)
+		controlHandler = traffichandler.NewControlHandler(
+			controlservice.NewEngineService(controlRepository, nil, nil),
+			controlservice.NewRuleService(controlRepository, nil, nil),
+		)
+		knowledgeHandler = traffichandler.NewKnowledgeHandler(
+			controlservice.NewKnowledgeService(controlRepository, nil, nil, nil),
+		)
+	}
 	common.RegisterRouteGroup(api, models.RouteGroup{
 		Path:        "/traffic",
 		Middlewares: common.WithAuthAndPermission(constants.PermissionTrafficRead),
@@ -67,6 +84,12 @@ func RegisterTrafficRoutes(api *gin.RouterGroup) {
 			{Method: httpMethodPost, Path: "/dashboard/workbench-kpi", Handler: analyticsHandler.WorkbenchKPI},
 			{Method: httpMethodPost, Path: "/dashboard/latest-disposition", Handler: analyticsHandler.LatestDisposition},
 			{Method: httpMethodPost, Path: "/dashboard/stats-report", Handler: analyticsHandler.Statistics},
+			{Method: httpMethodGet, Path: "/engine/protocols", Handler: controlHandler.ListProtocols},
+			{Method: httpMethodGet, Path: "/engine/nodes", Handler: controlHandler.ListEngines},
+			{Method: httpMethodPost, Path: "/rules/search", Handler: controlHandler.SearchRules},
+			{Method: httpMethodGet, Path: "/rules/:sid", Handler: controlHandler.GetRule},
+			{Method: httpMethodGet, Path: "/knowledge/packages", Handler: knowledgeHandler.ListPackages},
+			{Method: httpMethodGet, Path: "/knowledge/temp-rules", Handler: knowledgeHandler.ListTempRules},
 			{Method: httpMethodGet, Path: "/status", Handler: handler.Status},
 		},
 	})
@@ -185,4 +208,34 @@ type unavailableAssetLookup struct{}
 
 func (unavailableAssetLookup) FindIPAssets(context.Context, []string) (map[string]models.IPAsset, error) {
 	return nil, gybase.ErrUnavailable
+}
+
+type unavailableControlReadService struct{}
+
+func (unavailableControlReadService) ListProtocols(context.Context) ([]models.TrafficProtocol, error) {
+	return nil, controlservice.ErrControlUnavailable
+}
+
+func (unavailableControlReadService) ListEngines(context.Context) ([]models.TrafficEngine, error) {
+	return nil, controlservice.ErrControlUnavailable
+}
+
+type unavailableRuleReadService struct{}
+
+func (unavailableRuleReadService) SearchRules(context.Context, models.TrafficRuleSearchRequest) (*models.TrafficRulePage, error) {
+	return nil, controlservice.ErrControlUnavailable
+}
+
+func (unavailableRuleReadService) GetRule(context.Context, uint64) (*models.TrafficRule, error) {
+	return nil, controlservice.ErrControlUnavailable
+}
+
+type unavailableKnowledgeReadService struct{}
+
+func (unavailableKnowledgeReadService) ListPackages(context.Context) ([]models.TrafficKnowledgePackage, error) {
+	return nil, controlservice.ErrKnowledgeUnavailable
+}
+
+func (unavailableKnowledgeReadService) ListTempRules(context.Context) ([]models.TrafficTempRule, error) {
+	return nil, controlservice.ErrKnowledgeUnavailable
 }

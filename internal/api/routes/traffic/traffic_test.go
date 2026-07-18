@@ -1,6 +1,7 @@
 package traffic
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/gin-gonic/gin"
@@ -28,6 +29,35 @@ func TestRegisterTrafficRoutesIncludesAnalyticsEndpoints(t *testing.T) {
 	for route, registered := range want {
 		if !registered {
 			t.Fatalf("missing route %s", route)
+		}
+	}
+}
+
+func TestRegisterTrafficRoutesIncludesControlReadsAndNoUnguardedWrites(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	engine := gin.New()
+	RegisterTrafficRoutes(engine.Group("/api"))
+
+	wantReads := map[string]bool{
+		"GET /api/traffic/engine/protocols":     false,
+		"GET /api/traffic/engine/nodes":         false,
+		"POST /api/traffic/rules/search":        false,
+		"GET /api/traffic/rules/:sid":           false,
+		"GET /api/traffic/knowledge/packages":   false,
+		"GET /api/traffic/knowledge/temp-rules": false,
+	}
+	for _, route := range engine.Routes() {
+		key := route.Method + " " + route.Path
+		if _, exists := wantReads[key]; exists {
+			wantReads[key] = true
+		}
+		if route.Method == "PATCH" || route.Method == "DELETE" || strings.Contains(route.Path, "/import") || strings.Contains(route.Path, "/upload") {
+			t.Fatalf("unguarded traffic write route registered: %s", key)
+		}
+	}
+	for route, registered := range wantReads {
+		if !registered {
+			t.Fatalf("missing read route %s", route)
 		}
 	}
 }
