@@ -2,7 +2,6 @@
 import { LoginForm } from './components'
 import { ThemeSwitch } from '@/components/ThemeSwitch'
 import { LocaleDropdown } from '@/components/LocaleDropdown'
-import { useI18n } from '@/hooks/web/useI18n'
 import { underlineToHump } from '@/utils'
 import { useAppStore } from '@/store/modules/app'
 import { useDesign } from '@/hooks/web/useDesign'
@@ -15,17 +14,7 @@ const prefixCls = getPrefixCls('login')
 
 const appStore = useAppStore()
 
-const { t } = useI18n()
-
 const isLogin = ref(true)
-
-const toRegister = () => {
-  isLogin.value = false
-}
-
-const toLogin = () => {
-  isLogin.value = true
-}
 </script>
 
 <template>
@@ -76,7 +65,7 @@ const toLogin = () => {
               <LoginForm
                 v-if="isLogin"
                 class="p-20px h-auto m-auto lt-xl:rounded-3xl lt-xl:light:bg-white"
-                @to-register="toRegister"
+                @to-register="isLogin = false"
               />
             </div>
           </Transition>

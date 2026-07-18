@@ -49,7 +49,7 @@ const nodeColums = reactive<TableColumn[]>([
     field: 'category',
     label: t('common.category'),
     minWidth: 40,
-    formatter: (row, __: TableColumn, value: string) => {
+    formatter: (_row, __: TableColumn, value: string) => {
       return (
         <ElTag type="success" effect="light" size="large">
           {value}

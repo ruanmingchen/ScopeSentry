@@ -8,7 +8,6 @@ import {
   ElText,
   ElTooltip,
   ElButton,
-  ElPopconfirm,
   ElForm,
   ElFormItem,
   ElInput
@@ -294,14 +293,6 @@ onBeforeUnmount(() => {
 })
 
 const pluginKey = ref('')
-const updateSystem = async () => {
-  const key = localStorage.getItem(`plugin_key`) as string
-  if (!key) {
-    keyDialogVisible.value = true
-  } else {
-    UpdatedialogVisible.value = true
-  }
-}
 const savePluginKey = async () => {
   if (pluginKey.value) {
     const res = await checkKeyApi(pluginKey.value)
