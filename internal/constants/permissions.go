@@ -95,9 +95,10 @@ const (
 	PermissionSystemBackup = PrefixSystem + ":backup"
 
 	// 流量检测权限
-	PermissionTrafficRead   = PrefixTraffic + ":" + ActionRead
-	PermissionTrafficManage = PrefixTraffic + ":" + ActionManage
-	PermissionTrafficImport = PrefixTraffic + ":" + ActionImport
+	PermissionTrafficRead    = PrefixTraffic + ":" + ActionRead
+	PermissionTrafficManage  = PrefixTraffic + ":" + ActionManage
+	PermissionTrafficImport  = PrefixTraffic + ":" + ActionImport
+	PermissionTrafficRespond = PrefixTraffic + ":respond"
 )
 
 // 角色权限映射
@@ -166,6 +167,7 @@ var RolePermissions = map[string][]string{
 		PermissionTrafficRead,
 		PermissionTrafficManage,
 		PermissionTrafficImport,
+		PermissionTrafficRespond,
 	},
 	RoleAdmin: {
 		// 用户管理

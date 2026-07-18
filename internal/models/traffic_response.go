@@ -1,0 +1,74 @@
+package models
+
+import "time"
+
+// ResponseAction is a bounded traffic response command.
+type ResponseAction string
+
+const (
+	ActionBlockIP   ResponseAction = "BLOCK_IP"
+	ActionUnblockIP ResponseAction = "UNBLOCK_IP"
+)
+
+// ResponseStatus separates request acceptance from confirmed engine state.
+type ResponseStatus string
+
+const (
+	ResponseRequested ResponseStatus = "REQUESTED"
+	ResponseExecuting ResponseStatus = "EXECUTING"
+	ResponseApplied   ResponseStatus = "APPLIED"
+	ResponseFailed    ResponseStatus = "FAILED"
+	ResponseUnknown   ResponseStatus = "UNKNOWN"
+)
+
+// BlockRequest requests a single-IP block. Operator is assigned from the
+// authenticated server-side identity and is never accepted from JSON.
+type BlockRequest struct {
+	ControlRequestMeta
+	IP         string     `json:"ip" binding:"required" validate:"required"`
+	Reason     string     `json:"reason" binding:"required" validate:"required"`
+	Operator   string     `json:"-" validate:"required"`
+	AlertID    string     `json:"alertId,omitempty"`
+	OccurredAt *time.Time `json:"occurredAt,omitempty"`
+}
+
+// UnblockRequest requests release of one existing active block.
+type UnblockRequest struct {
+	ControlRequestMeta
+	Reason   string `json:"reason" binding:"required" validate:"required"`
+	Operator string `json:"-" validate:"required"`
+}
+
+// BlockQuery is the bounded block_host search contract.
+type BlockQuery struct {
+	Page     int    `json:"page"`
+	PageSize int    `json:"pageSize"`
+	IP       string `json:"ip,omitempty"`
+	Active   *bool  `json:"active,omitempty"`
+}
+
+// BlockRecord is the stable product view of one existing block_host row.
+type BlockRecord struct {
+	ID             uint64         `json:"id"`
+	SID            uint64         `json:"sid"`
+	IP             string         `json:"ip"`
+	Reason         string         `json:"reason,omitempty"`
+	Operator       string         `json:"operator,omitempty"`
+	Active         bool           `json:"active"`
+	ExecutionState ResponseStatus `json:"executionState"`
+	StartedAt      time.Time      `json:"startedAt"`
+	EndedAt        *time.Time     `json:"endedAt,omitempty"`
+	AlertID        string         `json:"alertId,omitempty"`
+	OccurredAt     *time.Time     `json:"occurredAt,omitempty"`
+}
+
+// ExecutionReceipt records the external engine's explicit or uncertain result.
+type ExecutionReceipt struct {
+	RequestID  string         `json:"requestId"`
+	Action     ResponseAction `json:"action"`
+	Status     ResponseStatus `json:"status"`
+	EngineCode int            `json:"engineCode,omitempty"`
+	Message    string         `json:"message,omitempty"`
+	ReceiptID  string         `json:"receiptId,omitempty"`
+	AppliedAt  *time.Time     `json:"appliedAt,omitempty"`
+}
