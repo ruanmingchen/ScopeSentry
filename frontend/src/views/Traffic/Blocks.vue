@@ -258,13 +258,13 @@ const previousPage = async () => {
 
 .traffic-blocks__filters input {
   width: 100%;
-  box-sizing: border-box;
   min-height: 34px;
   padding: 0 10px;
   color: var(--el-text-color-primary);
   background: var(--el-bg-color);
   border: 1px solid var(--el-border-color);
   border-radius: 4px;
+  box-sizing: border-box;
 }
 
 .traffic-blocks__filters p {
