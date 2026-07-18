@@ -1308,6 +1308,223 @@ const docTemplate = `{
                 }
             }
         }
+,
+        "/traffic/alerts/search": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Traffic"
+                ],
+                "summary": "Search traffic alerts",
+                "parameters": [
+                    {
+                        "description": "Search filters",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/models.TrafficAlertSearchRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.SuccessResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/response.PageResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/response.BadRequestResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/response.UnauthorizedResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/response.NotFoundResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/response.InternalServerErrorResponse"
+                        }
+                    },
+                    "503": {
+                        "description": "Service Unavailable",
+                        "schema": {
+                            "$ref": "#/definitions/response.ServiceUnavailableResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/traffic/alerts/{id}": {
+            "get": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Traffic"
+                ],
+                "summary": "Get traffic alert detail",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Alert ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Alert time (yyyy-MM-dd HH:mm:ss)",
+                        "name": "occurredAt",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.SuccessResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/models.TrafficAlertDetail"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/response.BadRequestResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/response.UnauthorizedResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/response.NotFoundResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/response.InternalServerErrorResponse"
+                        }
+                    },
+                    "503": {
+                        "description": "Service Unavailable",
+                        "schema": {
+                            "$ref": "#/definitions/response.ServiceUnavailableResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/traffic/status": {
+            "get": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Traffic"
+                ],
+                "summary": "Get traffic source status",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.SuccessResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/models.TrafficSourceStatus"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/response.UnauthorizedResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/response.InternalServerErrorResponse"
+                        }
+                    },
+                    "503": {
+                        "description": "Service Unavailable",
+                        "schema": {
+                            "$ref": "#/definitions/response.ServiceUnavailableResponse"
+                        }
+                    }
+                }
+            }
+        }
     },
     "definitions": {
         "github_com_Autumn-27_ScopeSentry-go_internal_api_response.BadRequestResponse": {
@@ -1870,6 +2087,269 @@ const docTemplate = `{
                 "search": {
                     "type": "string",
                     "example": "测试"
+                }
+            }
+        }
+,
+        "models.TrafficAlertDetail": {
+            "type": "object",
+            "properties": {
+                "alert": {
+                    "$ref": "#/definitions/models.TrafficAlertListItem"
+                },
+                "evidence": {
+                    "$ref": "#/definitions/models.TrafficEvidence"
+                },
+                "flow": {
+                    "$ref": "#/definitions/models.TrafficFlowEvidence"
+                },
+                "flowId": {
+                    "type": "integer"
+                },
+                "payload": {
+                    "type": "string"
+                },
+                "ruleContent": {
+                    "type": "string"
+                },
+                "transactionId": {
+                    "type": "integer"
+                }
+            }
+        },
+        "models.TrafficAlertListItem": {
+            "type": "object",
+            "properties": {
+                "application": {
+                    "type": "string"
+                },
+                "destinationIp": {
+                    "type": "string"
+                },
+                "destinationPort": {
+                    "type": "integer"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "occurredAt": {
+                    "type": "string"
+                },
+                "protocol": {
+                    "type": "integer"
+                },
+                "severity": {
+                    "type": "string"
+                },
+                "sid": {
+                    "type": "integer"
+                },
+                "sourceIp": {
+                    "type": "string"
+                },
+                "sourcePort": {
+                    "type": "integer"
+                },
+                "summary": {
+                    "type": "string"
+                },
+                "threatType": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                }
+            }
+        },
+        "models.TrafficAlertSearchRequest": {
+            "type": "object",
+            "properties": {
+                "beginTime": {
+                    "type": "string"
+                },
+                "destinationIp": {
+                    "type": "string"
+                },
+                "endTime": {
+                    "type": "string"
+                },
+                "keyword": {
+                    "type": "string"
+                },
+                "page": {
+                    "type": "integer"
+                },
+                "pageSize": {
+                    "type": "integer"
+                },
+                "severity": {
+                    "type": "string"
+                },
+                "sid": {
+                    "type": "integer"
+                },
+                "sourceIp": {
+                    "type": "string"
+                }
+            }
+        },
+        "models.TrafficDNSEvidence": {
+            "type": "object",
+            "properties": {
+                "answers": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "queryDomain": {
+                    "type": "string"
+                },
+                "queryType": {
+                    "type": "string"
+                },
+                "responseCode": {
+                    "type": "string"
+                }
+            }
+        },
+        "models.TrafficEvidence": {
+            "type": "object",
+            "properties": {
+                "application": {
+                    "type": "string"
+                },
+                "dns": {
+                    "$ref": "#/definitions/models.TrafficDNSEvidence"
+                },
+                "http": {
+                    "$ref": "#/definitions/models.TrafficHTTPEvidence"
+                },
+                "rawSummary": {
+                    "type": "string"
+                },
+                "status": {
+                    "$ref": "#/definitions/models.TrafficEvidenceStatus"
+                }
+            }
+        },
+        "models.TrafficEvidenceStatus": {
+            "type": "string",
+            "enum": [
+                "FOUND",
+                "FOUND_AND_MERGED",
+                "NO_TX_ID",
+                "NO_L7_TRANSACTION",
+                "TX_NOT_FOUND"
+            ],
+            "x-enum-varnames": [
+                "EvidenceFound",
+                "EvidenceFoundMerged",
+                "EvidenceNoTxID",
+                "EvidenceNoL7",
+                "EvidenceTransactionMiss"
+            ]
+        },
+        "models.TrafficFlowEvidence": {
+            "type": "object",
+            "properties": {
+                "application": {
+                    "type": "string"
+                },
+                "byteCount": {
+                    "type": "integer"
+                },
+                "destinationIp": {
+                    "type": "string"
+                },
+                "destinationPort": {
+                    "type": "integer"
+                },
+                "downBytes": {
+                    "type": "integer"
+                },
+                "duration": {
+                    "type": "integer"
+                },
+                "flowId": {
+                    "type": "integer"
+                },
+                "occurredAt": {
+                    "type": "string"
+                },
+                "packetCount": {
+                    "type": "integer"
+                },
+                "protocol": {
+                    "type": "string"
+                },
+                "sourceIp": {
+                    "type": "string"
+                },
+                "sourcePort": {
+                    "type": "integer"
+                },
+                "upBytes": {
+                    "type": "integer"
+                }
+            }
+        },
+        "models.TrafficHTTPEvidence": {
+            "type": "object",
+            "properties": {
+                "host": {
+                    "type": "string"
+                },
+                "method": {
+                    "type": "string"
+                },
+                "requestBody": {
+                    "type": "string"
+                },
+                "requestHeaders": {
+                    "type": "string"
+                },
+                "responseBody": {
+                    "type": "string"
+                },
+                "responseHeaders": {
+                    "type": "string"
+                },
+                "statusCode": {
+                    "type": "string"
+                },
+                "uri": {
+                    "type": "string"
+                },
+                "username": {
+                    "type": "string"
+                }
+            }
+        },
+        "models.TrafficSourceStatus": {
+            "type": "object",
+            "properties": {
+                "available": {
+                    "type": "boolean"
+                },
+                "checkedAt": {
+                    "type": "string"
+                },
+                "reasonCode": {
+                    "type": "string"
+                }
+            }
+        },
+        "response.ServiceUnavailableResponse": {
+            "type": "object",
+            "properties": {
+                "code": {
+                    "type": "integer",
+                    "example": 503
+                },
+                "message": {
+                    "type": "string",
+                    "example": "服务暂时不可用"
                 }
             }
         }

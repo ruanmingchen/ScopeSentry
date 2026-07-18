@@ -1,5 +1,180 @@
 basePath: /api
 definitions:
+  models.TrafficAlertDetail:
+      properties:
+          alert:
+              $ref: '#/definitions/models.TrafficAlertListItem'
+          evidence:
+              $ref: '#/definitions/models.TrafficEvidence'
+          flow:
+              $ref: '#/definitions/models.TrafficFlowEvidence'
+          flowId:
+              type: integer
+          payload:
+              type: string
+          ruleContent:
+              type: string
+          transactionId:
+              type: integer
+      type: object
+  models.TrafficAlertListItem:
+      properties:
+          application:
+              type: string
+          destinationIp:
+              type: string
+          destinationPort:
+              type: integer
+          id:
+              type: integer
+          occurredAt:
+              type: string
+          protocol:
+              type: integer
+          severity:
+              type: string
+          sid:
+              type: integer
+          sourceIp:
+              type: string
+          sourcePort:
+              type: integer
+          summary:
+              type: string
+          threatType:
+              type: string
+          title:
+              type: string
+      type: object
+  models.TrafficAlertSearchRequest:
+      properties:
+          beginTime:
+              type: string
+          destinationIp:
+              type: string
+          endTime:
+              type: string
+          keyword:
+              type: string
+          page:
+              type: integer
+          pageSize:
+              type: integer
+          severity:
+              type: string
+          sid:
+              type: integer
+          sourceIp:
+              type: string
+      type: object
+  models.TrafficDNSEvidence:
+      properties:
+          answers:
+              items:
+                  type: string
+              type: array
+          queryDomain:
+              type: string
+          queryType:
+              type: string
+          responseCode:
+              type: string
+      type: object
+  models.TrafficEvidence:
+      properties:
+          application:
+              type: string
+          dns:
+              $ref: '#/definitions/models.TrafficDNSEvidence'
+          http:
+              $ref: '#/definitions/models.TrafficHTTPEvidence'
+          rawSummary:
+              type: string
+          status:
+              $ref: '#/definitions/models.TrafficEvidenceStatus'
+      type: object
+  models.TrafficEvidenceStatus:
+      enum:
+          - FOUND
+          - FOUND_AND_MERGED
+          - NO_TX_ID
+          - NO_L7_TRANSACTION
+          - TX_NOT_FOUND
+      type: string
+      x-enum-varnames:
+          - EvidenceFound
+          - EvidenceFoundMerged
+          - EvidenceNoTxID
+          - EvidenceNoL7
+          - EvidenceTransactionMiss
+  models.TrafficFlowEvidence:
+      properties:
+          application:
+              type: string
+          byteCount:
+              type: integer
+          destinationIp:
+              type: string
+          destinationPort:
+              type: integer
+          downBytes:
+              type: integer
+          duration:
+              type: integer
+          flowId:
+              type: integer
+          occurredAt:
+              type: string
+          packetCount:
+              type: integer
+          protocol:
+              type: string
+          sourceIp:
+              type: string
+          sourcePort:
+              type: integer
+          upBytes:
+              type: integer
+      type: object
+  models.TrafficHTTPEvidence:
+      properties:
+          host:
+              type: string
+          method:
+              type: string
+          requestBody:
+              type: string
+          requestHeaders:
+              type: string
+          responseBody:
+              type: string
+          responseHeaders:
+              type: string
+          statusCode:
+              type: string
+          uri:
+              type: string
+          username:
+              type: string
+      type: object
+  models.TrafficSourceStatus:
+      properties:
+          available:
+              type: boolean
+          checkedAt:
+              type: string
+          reasonCode:
+              type: string
+      type: object
+  response.ServiceUnavailableResponse:
+      properties:
+          code:
+              example: 503
+              type: integer
+          message:
+              example: 服务暂时不可用
+              type: string
+      type: object
   github_com_Autumn-27_ScopeSentry-go_internal_api_response.BadRequestResponse:
     properties:
       code:
@@ -398,6 +573,135 @@ info:
   title: ScopeSentry API
   version: "1.0"
 paths:
+  /traffic/alerts/search:
+      post:
+          consumes:
+              - application/json
+          parameters:
+              - description: Search filters
+                in: body
+                name: request
+                required: true
+                schema:
+                  $ref: '#/definitions/models.TrafficAlertSearchRequest'
+          produces:
+              - application/json
+          responses:
+              "200":
+                  description: OK
+                  schema:
+                      allOf:
+                          - $ref: '#/definitions/response.SuccessResponse'
+                          - properties:
+                              data:
+                                  $ref: '#/definitions/response.PageResponse'
+                            type: object
+              "400":
+                  description: Bad Request
+                  schema:
+                      $ref: '#/definitions/response.BadRequestResponse'
+              "401":
+                  description: Unauthorized
+                  schema:
+                      $ref: '#/definitions/response.UnauthorizedResponse'
+              "404":
+                  description: Not Found
+                  schema:
+                      $ref: '#/definitions/response.NotFoundResponse'
+              "500":
+                  description: Internal Server Error
+                  schema:
+                      $ref: '#/definitions/response.InternalServerErrorResponse'
+              "503":
+                  description: Service Unavailable
+                  schema:
+                      $ref: '#/definitions/response.ServiceUnavailableResponse'
+          security:
+              - ApiKeyAuth: []
+          summary: Search traffic alerts
+          tags:
+              - Traffic
+  /traffic/alerts/{id}:
+      get:
+          parameters:
+              - description: Alert ID
+                in: path
+                name: id
+                required: true
+                type: integer
+              - description: Alert time (yyyy-MM-dd HH:mm:ss)
+                in: query
+                name: occurredAt
+                required: true
+                type: string
+          produces:
+              - application/json
+          responses:
+              "200":
+                  description: OK
+                  schema:
+                      allOf:
+                          - $ref: '#/definitions/response.SuccessResponse'
+                          - properties:
+                              data:
+                                  $ref: '#/definitions/models.TrafficAlertDetail'
+                            type: object
+              "400":
+                  description: Bad Request
+                  schema:
+                      $ref: '#/definitions/response.BadRequestResponse'
+              "401":
+                  description: Unauthorized
+                  schema:
+                      $ref: '#/definitions/response.UnauthorizedResponse'
+              "404":
+                  description: Not Found
+                  schema:
+                      $ref: '#/definitions/response.NotFoundResponse'
+              "500":
+                  description: Internal Server Error
+                  schema:
+                      $ref: '#/definitions/response.InternalServerErrorResponse'
+              "503":
+                  description: Service Unavailable
+                  schema:
+                      $ref: '#/definitions/response.ServiceUnavailableResponse'
+          security:
+              - ApiKeyAuth: []
+          summary: Get traffic alert detail
+          tags:
+              - Traffic
+  /traffic/status:
+      get:
+          produces:
+              - application/json
+          responses:
+              "200":
+                  description: OK
+                  schema:
+                      allOf:
+                          - $ref: '#/definitions/response.SuccessResponse'
+                          - properties:
+                              data:
+                                  $ref: '#/definitions/models.TrafficSourceStatus'
+                            type: object
+              "401":
+                  description: Unauthorized
+                  schema:
+                      $ref: '#/definitions/response.UnauthorizedResponse'
+              "500":
+                  description: Internal Server Error
+                  schema:
+                      $ref: '#/definitions/response.InternalServerErrorResponse'
+              "503":
+                  description: Service Unavailable
+                  schema:
+                      $ref: '#/definitions/response.ServiceUnavailableResponse'
+          security:
+              - ApiKeyAuth: []
+          summary: Get traffic source status
+          tags:
+              - Traffic
   /api/assets:
     post:
       consumes:
