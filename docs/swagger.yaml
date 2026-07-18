@@ -648,6 +648,335 @@ definitions:
     - pageIndex
     - pageSize
     type: object
+  models.TrafficAnalyticsRequest:
+    properties:
+      beginTime:
+        type: string
+      endTime:
+        type: string
+      limit:
+        type: integer
+    type: object
+  models.TrafficOverview:
+    properties:
+      activeRuleCount:
+        type: integer
+      activeSourceCount:
+        type: integer
+      beginTime:
+        type: string
+      dataAsOf:
+        type: string
+      degradedItems:
+        items:
+          type: string
+        type: array
+      endTime:
+        type: string
+      latestAlerts:
+        items:
+          $ref: '#/definitions/models.TrafficLatestAlert'
+        type: array
+      source:
+        type: string
+      todayAlertCount:
+        type: integer
+      topSources:
+        items:
+          $ref: '#/definitions/models.TrafficSourceSummary'
+        type: array
+      trend:
+        items:
+          $ref: '#/definitions/models.TrafficTrendPoint'
+        type: array
+    type: object
+  models.TrafficTrendPoint:
+    properties:
+      alertCount:
+        type: integer
+      bucketStart:
+        type: string
+      sourceCount:
+        type: integer
+    type: object
+  models.TrafficSourceSummary:
+    properties:
+      count:
+        type: integer
+      location:
+        type: string
+      sourceIp:
+        type: string
+      topThreat:
+        type: string
+    type: object
+  models.TrafficLatestAlert:
+    properties:
+      destinationIp:
+        type: string
+      destinationPort:
+        type: integer
+      flowId:
+        type: integer
+      id:
+        type: integer
+      occurredAt:
+        type: string
+      severity:
+        type: string
+      sid:
+        type: integer
+      sourceIp:
+        type: string
+      threatType:
+        type: string
+      transactionId:
+        type: integer
+    type: object
+  models.TrafficSourceProfiles:
+    properties:
+      beginTime:
+        type: string
+      dataAsOf:
+        type: string
+      degradedItems:
+        items:
+          type: string
+        type: array
+      endTime:
+        type: string
+      isTopN:
+        type: boolean
+      limit:
+        type: integer
+      rows:
+        items:
+          $ref: '#/definitions/models.TrafficSourceProfile'
+        type: array
+      source:
+        type: string
+      total:
+        type: integer
+    type: object
+  models.TrafficSourceProfile:
+    properties:
+      alertCount:
+        type: integer
+      assetMatched:
+        type: boolean
+      assetRef:
+        type: string
+      location:
+        type: string
+      networkZone:
+        type: string
+      sourceIp:
+        type: string
+      topThreat:
+        type: string
+    type: object
+  models.TrafficLoginAnalysis:
+    properties:
+      attempts:
+        items:
+          $ref: '#/definitions/models.TrafficLoginAttempt'
+        type: array
+      beginTime:
+        type: string
+      dataAsOf:
+        type: string
+      degradedItems:
+        items:
+          type: string
+        type: array
+      endTime:
+        type: string
+      failureCount:
+        type: integer
+      protocols:
+        items:
+          $ref: '#/definitions/models.TrafficProtocolSupport'
+        type: array
+      source:
+        type: string
+      successCount:
+        type: integer
+      totalAttempts:
+        type: integer
+      unknownCount:
+        type: integer
+    type: object
+  models.TrafficLoginAttempt:
+    properties:
+      authenticationStatus:
+        type: string
+      occurredAt:
+        type: string
+      protocol:
+        type: string
+      transactionId:
+        type: integer
+      username:
+        type: string
+    type: object
+  models.TrafficProtocolSupport:
+    properties:
+      protocol:
+        type: string
+      supported:
+        type: boolean
+    type: object
+  models.TrafficWorkbenchKPI:
+    properties:
+      beginTime:
+        type: string
+      dailyTrend:
+        items:
+          $ref: '#/definitions/models.TrafficWorkbenchPoint'
+        type: array
+      dataAsOf:
+        type: string
+      degradedItems:
+        items:
+          type: string
+        type: array
+      endTime:
+        type: string
+      source:
+        type: string
+      todayAlertTotal:
+        type: integer
+    type: object
+  models.TrafficWorkbenchPoint:
+    properties:
+      count:
+        type: integer
+      date:
+        type: string
+    type: object
+  models.TrafficLatestDisposition:
+    properties:
+      beginTime:
+        type: string
+      dataAsOf:
+        type: string
+      degradedItems:
+        items:
+          type: string
+        type: array
+      endTime:
+        type: string
+      rows:
+        items:
+          $ref: '#/definitions/models.TrafficDispositionItem'
+        type: array
+      source:
+        type: string
+      total:
+        type: integer
+    type: object
+  models.TrafficDispositionItem:
+    properties:
+      alertId:
+        type: integer
+      endsAt:
+        type: string
+      id:
+        type: integer
+      location:
+        type: string
+      policyName:
+        type: string
+      sourceIp:
+        type: string
+      startedAt:
+        type: string
+      status:
+        type: string
+    type: object
+  models.TrafficStatisticsReport:
+    properties:
+      beginTime:
+        type: string
+      dailyStatistics:
+        items:
+          $ref: '#/definitions/models.TrafficDailyStatistic'
+        type: array
+      dataAsOf:
+        type: string
+      degradedItems:
+        items:
+          type: string
+        type: array
+      endTime:
+        type: string
+      limit:
+        type: integer
+      metricDefinitions:
+        items:
+          $ref: '#/definitions/models.TrafficMetricDefinition'
+        type: array
+      severityDistribution:
+        items:
+          $ref: '#/definitions/models.TrafficMetricBucket'
+        type: array
+      source:
+        type: string
+      threatDistribution:
+        items:
+          $ref: '#/definitions/models.TrafficMetricBucket'
+        type: array
+      topRules:
+        items:
+          $ref: '#/definitions/models.TrafficRankedMetric'
+        type: array
+      topSources:
+        items:
+          $ref: '#/definitions/models.TrafficRankedMetric'
+        type: array
+    type: object
+  models.TrafficDailyStatistic:
+    properties:
+      alertCount:
+        type: integer
+      date:
+        type: string
+      sourceCount:
+        type: integer
+      targetCount:
+        type: integer
+    type: object
+  models.TrafficMetricBucket:
+    properties:
+      count:
+        type: integer
+      key:
+        type: string
+      label:
+        type: string
+    type: object
+  models.TrafficRankedMetric:
+    properties:
+      count:
+        type: integer
+      key:
+        type: string
+      label:
+        type: string
+      metricCode:
+        type: string
+    type: object
+  models.TrafficMetricDefinition:
+    properties:
+      definition:
+        type: string
+      label:
+        type: string
+      metricCode:
+        type: string
+      unit:
+        type: string
+    type: object
 host: localhost:8080
 info:
   contact:
@@ -1686,6 +2015,270 @@ paths:
             $ref: '#/definitions/github_com_Autumn-27_ScopeSentry-go_internal_api_response.InternalServerErrorResponse'
       tags:
       - user
+  /traffic/dashboard/overview:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Analytics window
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.TrafficAnalyticsRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.TrafficOverview'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.BadRequestResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.UnauthorizedResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.InternalServerErrorResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/response.ServiceUnavailableResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get traffic dashboard overview
+      tags:
+      - Traffic
+  /traffic/dashboard/source-profiles:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Analytics window
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.TrafficAnalyticsRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.TrafficSourceProfiles'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.BadRequestResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.UnauthorizedResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.InternalServerErrorResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/response.ServiceUnavailableResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get traffic source profiles
+      tags:
+      - Traffic
+  /traffic/dashboard/login-analysis:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Analytics window
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.TrafficAnalyticsRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.TrafficLoginAnalysis'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.BadRequestResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.UnauthorizedResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.InternalServerErrorResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/response.ServiceUnavailableResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get traffic login analysis
+      tags:
+      - Traffic
+  /traffic/dashboard/workbench-kpi:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Analytics window
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.TrafficAnalyticsRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.TrafficWorkbenchKPI'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.BadRequestResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.UnauthorizedResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.InternalServerErrorResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/response.ServiceUnavailableResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get traffic workbench KPI
+      tags:
+      - Traffic
+  /traffic/dashboard/latest-disposition:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Analytics window
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.TrafficAnalyticsRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.TrafficLatestDisposition'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.BadRequestResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.UnauthorizedResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.InternalServerErrorResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/response.ServiceUnavailableResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get latest traffic dispositions
+      tags:
+      - Traffic
+  /traffic/dashboard/stats-report:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Analytics window
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.TrafficAnalyticsRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.TrafficStatisticsReport'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.BadRequestResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.UnauthorizedResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.InternalServerErrorResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/response.ServiceUnavailableResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get traffic statistics report
+      tags:
+      - Traffic
 securityDefinitions:
   ApiKeyAuth:
     description: Bearer token for authentication

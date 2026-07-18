@@ -18,6 +18,450 @@
     "host": "localhost:8080",
     "basePath": "/api",
     "paths": {
+        "/traffic/dashboard/overview": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Traffic"
+                ],
+                "summary": "Get traffic dashboard overview",
+                "parameters": [
+                    {
+                        "description": "Analytics window",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/models.TrafficAnalyticsRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.SuccessResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/models.TrafficOverview"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/response.BadRequestResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/response.UnauthorizedResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/response.InternalServerErrorResponse"
+                        }
+                    },
+                    "503": {
+                        "description": "Service Unavailable",
+                        "schema": {
+                            "$ref": "#/definitions/response.ServiceUnavailableResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/traffic/dashboard/source-profiles": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Traffic"
+                ],
+                "summary": "Get traffic source profiles",
+                "parameters": [
+                    {
+                        "description": "Analytics window",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/models.TrafficAnalyticsRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.SuccessResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/models.TrafficSourceProfiles"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/response.BadRequestResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/response.UnauthorizedResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/response.InternalServerErrorResponse"
+                        }
+                    },
+                    "503": {
+                        "description": "Service Unavailable",
+                        "schema": {
+                            "$ref": "#/definitions/response.ServiceUnavailableResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/traffic/dashboard/login-analysis": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Traffic"
+                ],
+                "summary": "Get traffic login analysis",
+                "parameters": [
+                    {
+                        "description": "Analytics window",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/models.TrafficAnalyticsRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.SuccessResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/models.TrafficLoginAnalysis"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/response.BadRequestResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/response.UnauthorizedResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/response.InternalServerErrorResponse"
+                        }
+                    },
+                    "503": {
+                        "description": "Service Unavailable",
+                        "schema": {
+                            "$ref": "#/definitions/response.ServiceUnavailableResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/traffic/dashboard/workbench-kpi": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Traffic"
+                ],
+                "summary": "Get traffic workbench KPI",
+                "parameters": [
+                    {
+                        "description": "Analytics window",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/models.TrafficAnalyticsRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.SuccessResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/models.TrafficWorkbenchKPI"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/response.BadRequestResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/response.UnauthorizedResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/response.InternalServerErrorResponse"
+                        }
+                    },
+                    "503": {
+                        "description": "Service Unavailable",
+                        "schema": {
+                            "$ref": "#/definitions/response.ServiceUnavailableResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/traffic/dashboard/latest-disposition": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Traffic"
+                ],
+                "summary": "Get latest traffic dispositions",
+                "parameters": [
+                    {
+                        "description": "Analytics window",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/models.TrafficAnalyticsRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.SuccessResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/models.TrafficLatestDisposition"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/response.BadRequestResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/response.UnauthorizedResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/response.InternalServerErrorResponse"
+                        }
+                    },
+                    "503": {
+                        "description": "Service Unavailable",
+                        "schema": {
+                            "$ref": "#/definitions/response.ServiceUnavailableResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/traffic/dashboard/stats-report": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Traffic"
+                ],
+                "summary": "Get traffic statistics report",
+                "parameters": [
+                    {
+                        "description": "Analytics window",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/models.TrafficAnalyticsRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.SuccessResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/models.TrafficStatisticsReport"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/response.BadRequestResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/response.UnauthorizedResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/response.InternalServerErrorResponse"
+                        }
+                    },
+                    "503": {
+                        "description": "Service Unavailable",
+                        "schema": {
+                            "$ref": "#/definitions/response.ServiceUnavailableResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/api/assets": {
             "post": {
                 "description": "创建新的资产",
@@ -1699,6 +2143,509 @@
         }
     },
     "definitions": {
+        "models.TrafficAnalyticsRequest": {
+            "type": "object",
+            "properties": {
+                "beginTime": {
+                    "type": "string"
+                },
+                "endTime": {
+                    "type": "string"
+                },
+                "limit": {
+                    "type": "integer"
+                }
+            }
+        },
+        "models.TrafficOverview": {
+            "type": "object",
+            "properties": {
+                "activeRuleCount": {
+                    "type": "integer"
+                },
+                "activeSourceCount": {
+                    "type": "integer"
+                },
+                "beginTime": {
+                    "type": "string"
+                },
+                "dataAsOf": {
+                    "type": "string"
+                },
+                "degradedItems": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "endTime": {
+                    "type": "string"
+                },
+                "latestAlerts": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/models.TrafficLatestAlert"
+                    }
+                },
+                "source": {
+                    "type": "string"
+                },
+                "todayAlertCount": {
+                    "type": "integer"
+                },
+                "topSources": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/models.TrafficSourceSummary"
+                    }
+                },
+                "trend": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/models.TrafficTrendPoint"
+                    }
+                }
+            }
+        },
+        "models.TrafficTrendPoint": {
+            "type": "object",
+            "properties": {
+                "alertCount": {
+                    "type": "integer"
+                },
+                "bucketStart": {
+                    "type": "string"
+                },
+                "sourceCount": {
+                    "type": "integer"
+                }
+            }
+        },
+        "models.TrafficSourceSummary": {
+            "type": "object",
+            "properties": {
+                "count": {
+                    "type": "integer"
+                },
+                "location": {
+                    "type": "string"
+                },
+                "sourceIp": {
+                    "type": "string"
+                },
+                "topThreat": {
+                    "type": "string"
+                }
+            }
+        },
+        "models.TrafficLatestAlert": {
+            "type": "object",
+            "properties": {
+                "destinationIp": {
+                    "type": "string"
+                },
+                "destinationPort": {
+                    "type": "integer"
+                },
+                "flowId": {
+                    "type": "integer"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "occurredAt": {
+                    "type": "string"
+                },
+                "severity": {
+                    "type": "string"
+                },
+                "sid": {
+                    "type": "integer"
+                },
+                "sourceIp": {
+                    "type": "string"
+                },
+                "threatType": {
+                    "type": "string"
+                },
+                "transactionId": {
+                    "type": "integer"
+                }
+            }
+        },
+        "models.TrafficSourceProfiles": {
+            "type": "object",
+            "properties": {
+                "beginTime": {
+                    "type": "string"
+                },
+                "dataAsOf": {
+                    "type": "string"
+                },
+                "degradedItems": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "endTime": {
+                    "type": "string"
+                },
+                "isTopN": {
+                    "type": "boolean"
+                },
+                "limit": {
+                    "type": "integer"
+                },
+                "rows": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/models.TrafficSourceProfile"
+                    }
+                },
+                "source": {
+                    "type": "string"
+                },
+                "total": {
+                    "type": "integer"
+                }
+            }
+        },
+        "models.TrafficSourceProfile": {
+            "type": "object",
+            "properties": {
+                "alertCount": {
+                    "type": "integer"
+                },
+                "assetMatched": {
+                    "type": "boolean"
+                },
+                "assetRef": {
+                    "type": "string"
+                },
+                "location": {
+                    "type": "string"
+                },
+                "networkZone": {
+                    "type": "string"
+                },
+                "sourceIp": {
+                    "type": "string"
+                },
+                "topThreat": {
+                    "type": "string"
+                }
+            }
+        },
+        "models.TrafficLoginAnalysis": {
+            "type": "object",
+            "properties": {
+                "attempts": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/models.TrafficLoginAttempt"
+                    }
+                },
+                "beginTime": {
+                    "type": "string"
+                },
+                "dataAsOf": {
+                    "type": "string"
+                },
+                "degradedItems": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "endTime": {
+                    "type": "string"
+                },
+                "failureCount": {
+                    "type": "integer"
+                },
+                "protocols": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/models.TrafficProtocolSupport"
+                    }
+                },
+                "source": {
+                    "type": "string"
+                },
+                "successCount": {
+                    "type": "integer"
+                },
+                "totalAttempts": {
+                    "type": "integer"
+                },
+                "unknownCount": {
+                    "type": "integer"
+                }
+            }
+        },
+        "models.TrafficLoginAttempt": {
+            "type": "object",
+            "properties": {
+                "authenticationStatus": {
+                    "type": "string"
+                },
+                "occurredAt": {
+                    "type": "string"
+                },
+                "protocol": {
+                    "type": "string"
+                },
+                "transactionId": {
+                    "type": "integer"
+                },
+                "username": {
+                    "type": "string"
+                }
+            }
+        },
+        "models.TrafficProtocolSupport": {
+            "type": "object",
+            "properties": {
+                "protocol": {
+                    "type": "string"
+                },
+                "supported": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "models.TrafficWorkbenchKPI": {
+            "type": "object",
+            "properties": {
+                "beginTime": {
+                    "type": "string"
+                },
+                "dailyTrend": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/models.TrafficWorkbenchPoint"
+                    }
+                },
+                "dataAsOf": {
+                    "type": "string"
+                },
+                "degradedItems": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "endTime": {
+                    "type": "string"
+                },
+                "source": {
+                    "type": "string"
+                },
+                "todayAlertTotal": {
+                    "type": "integer"
+                }
+            }
+        },
+        "models.TrafficWorkbenchPoint": {
+            "type": "object",
+            "properties": {
+                "count": {
+                    "type": "integer"
+                },
+                "date": {
+                    "type": "string"
+                }
+            }
+        },
+        "models.TrafficLatestDisposition": {
+            "type": "object",
+            "properties": {
+                "beginTime": {
+                    "type": "string"
+                },
+                "dataAsOf": {
+                    "type": "string"
+                },
+                "degradedItems": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "endTime": {
+                    "type": "string"
+                },
+                "rows": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/models.TrafficDispositionItem"
+                    }
+                },
+                "source": {
+                    "type": "string"
+                },
+                "total": {
+                    "type": "integer"
+                }
+            }
+        },
+        "models.TrafficDispositionItem": {
+            "type": "object",
+            "properties": {
+                "alertId": {
+                    "type": "integer"
+                },
+                "endsAt": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "location": {
+                    "type": "string"
+                },
+                "policyName": {
+                    "type": "string"
+                },
+                "sourceIp": {
+                    "type": "string"
+                },
+                "startedAt": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                }
+            }
+        },
+        "models.TrafficStatisticsReport": {
+            "type": "object",
+            "properties": {
+                "beginTime": {
+                    "type": "string"
+                },
+                "dailyStatistics": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/models.TrafficDailyStatistic"
+                    }
+                },
+                "dataAsOf": {
+                    "type": "string"
+                },
+                "degradedItems": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "endTime": {
+                    "type": "string"
+                },
+                "limit": {
+                    "type": "integer"
+                },
+                "metricDefinitions": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/models.TrafficMetricDefinition"
+                    }
+                },
+                "severityDistribution": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/models.TrafficMetricBucket"
+                    }
+                },
+                "source": {
+                    "type": "string"
+                },
+                "threatDistribution": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/models.TrafficMetricBucket"
+                    }
+                },
+                "topRules": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/models.TrafficRankedMetric"
+                    }
+                },
+                "topSources": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/models.TrafficRankedMetric"
+                    }
+                }
+            }
+        },
+        "models.TrafficDailyStatistic": {
+            "type": "object",
+            "properties": {
+                "alertCount": {
+                    "type": "integer"
+                },
+                "date": {
+                    "type": "string"
+                },
+                "sourceCount": {
+                    "type": "integer"
+                },
+                "targetCount": {
+                    "type": "integer"
+                }
+            }
+        },
+        "models.TrafficMetricBucket": {
+            "type": "object",
+            "properties": {
+                "count": {
+                    "type": "integer"
+                },
+                "key": {
+                    "type": "string"
+                },
+                "label": {
+                    "type": "string"
+                }
+            }
+        },
+        "models.TrafficRankedMetric": {
+            "type": "object",
+            "properties": {
+                "count": {
+                    "type": "integer"
+                },
+                "key": {
+                    "type": "string"
+                },
+                "label": {
+                    "type": "string"
+                },
+                "metricCode": {
+                    "type": "string"
+                }
+            }
+        },
+        "models.TrafficMetricDefinition": {
+            "type": "object",
+            "properties": {
+                "definition": {
+                    "type": "string"
+                },
+                "label": {
+                    "type": "string"
+                },
+                "metricCode": {
+                    "type": "string"
+                },
+                "unit": {
+                    "type": "string"
+                }
+            }
+        },
         "github_com_Autumn-27_ScopeSentry-go_internal_api_response.BadRequestResponse": {
             "type": "object",
             "properties": {
