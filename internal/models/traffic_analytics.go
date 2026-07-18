@@ -81,3 +81,44 @@ type TrafficLatestDisposition struct {
 	Rows  []TrafficDispositionItem `json:"rows"`
 	Total int                      `json:"total"`
 }
+
+type TrafficSourceProfile struct {
+	SourceIP     string `json:"sourceIp"`
+	Location     string `json:"location"`
+	NetworkZone  string `json:"networkZone"`
+	AlertCount   int64  `json:"alertCount"`
+	TopThreat    string `json:"topThreat,omitempty"`
+	AssetMatched bool   `json:"assetMatched"`
+	AssetRef     string `json:"assetRef,omitempty"`
+}
+
+type TrafficSourceProfiles struct {
+	TrafficAnalyticsMeta
+	Rows   []TrafficSourceProfile `json:"rows"`
+	Total  *int64                 `json:"total,omitempty"`
+	IsTopN bool                   `json:"isTopN"`
+	Limit  int                    `json:"limit"`
+}
+
+type TrafficLoginAttempt struct {
+	TransactionID        uint64    `json:"transactionId"`
+	OccurredAt           time.Time `json:"occurredAt"`
+	Username             string    `json:"username"`
+	Protocol             string    `json:"protocol"`
+	AuthenticationStatus string    `json:"authenticationStatus"`
+}
+
+type TrafficProtocolSupport struct {
+	Protocol  string `json:"protocol"`
+	Supported bool   `json:"supported"`
+}
+
+type TrafficLoginAnalysis struct {
+	TrafficAnalyticsMeta
+	TotalAttempts int64                    `json:"totalAttempts"`
+	SuccessCount  int64                    `json:"successCount"`
+	FailureCount  int64                    `json:"failureCount"`
+	UnknownCount  int64                    `json:"unknownCount"`
+	Attempts      []TrafficLoginAttempt    `json:"attempts"`
+	Protocols     []TrafficProtocolSupport `json:"protocols"`
+}

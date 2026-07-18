@@ -23,6 +23,8 @@ var (
 
 type DashboardService interface {
 	Overview(context.Context, models.TrafficAnalyticsRequest) (*models.TrafficOverview, error)
+	SourceProfiles(context.Context, models.TrafficAnalyticsRequest) (*models.TrafficSourceProfiles, error)
+	LoginAnalysis(context.Context, models.TrafficAnalyticsRequest) (*models.TrafficLoginAnalysis, error)
 	WorkbenchKPI(context.Context, models.TrafficAnalyticsRequest) (*models.TrafficWorkbenchKPI, error)
 	LatestDisposition(context.Context, models.TrafficAnalyticsRequest) (*models.TrafficLatestDisposition, error)
 }
