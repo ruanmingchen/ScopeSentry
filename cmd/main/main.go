@@ -40,6 +40,7 @@ import (
 
 	_ "github.com/Autumn-27/ScopeSentry/internal/database/redis"
 
+	"github.com/Autumn-27/ScopeSentry/internal/platform/db/gybase"
 	"github.com/Autumn-27/ScopeSentry/internal/platform/db/ob"
 
 	"net/http"
@@ -94,6 +95,10 @@ func main() {
 		logger.Error("OceanBase migrate failed", zap.Error(err))
 	}
 	defer func() { _ = ob.Close() }()
+
+	// 初始化可选的 gybase 只读流量数据源；失败不阻塞现有扫描主链路。
+	gybase.Init()
+	defer func() { _ = gybase.Close() }()
 
 	// 初始化计划任务
 	scheduler.InitializeGlobalScheduler()

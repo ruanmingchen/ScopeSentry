@@ -22,6 +22,7 @@ type Config struct {
 	JWT       JWTConfig       `mapstructure:"jwt"`
 	Log       LogConfig       `mapstructure:"logs"`
 	OceanBase OceanBaseConfig `mapstructure:"oceanbase"`
+	Gybase    GybaseConfig    `mapstructure:"gybase"`
 }
 
 // SystemConfig 系统配置
@@ -74,6 +75,21 @@ type OceanBaseConfig struct {
 	MaxOpenConns    int `mapstructure:"max_open_conns"`
 	MaxIdleConns    int `mapstructure:"max_idle_conns"`
 	ConnMaxLifetime int `mapstructure:"conn_max_lifetime"` // 秒
+}
+
+// GybaseConfig configures the read-only data source used by traffic capabilities.
+type GybaseConfig struct {
+	Enable   bool   `mapstructure:"enable"`
+	IP       string `mapstructure:"ip"`
+	Port     int    `mapstructure:"port"`
+	Database string `mapstructure:"database"`
+	Username string `mapstructure:"username"`
+	Password string `mapstructure:"password"`
+	Params   string `mapstructure:"params"`
+
+	MaxOpenConns    int `mapstructure:"max_open_conns"`
+	MaxIdleConns    int `mapstructure:"max_idle_conns"`
+	ConnMaxLifetime int `mapstructure:"conn_max_lifetime"`
 }
 
 // JWTConfig JWT配置
@@ -215,6 +231,18 @@ func setDefaults() {
 	viper.SetDefault("oceanbase.max_open_conns", 20)
 	viper.SetDefault("oceanbase.max_idle_conns", 5)
 	viper.SetDefault("oceanbase.conn_max_lifetime", 3600)
+
+	// gybase is optional and read-only. It must never block the existing scan path.
+	viper.SetDefault("gybase.enable", false)
+	viper.SetDefault("gybase.ip", "127.0.0.1")
+	viper.SetDefault("gybase.port", 2881)
+	viper.SetDefault("gybase.database", "gybase")
+	viper.SetDefault("gybase.username", "")
+	viper.SetDefault("gybase.password", "")
+	viper.SetDefault("gybase.params", "charset=utf8mb4&parseTime=true&loc=Local&timeout=5s&readTimeout=15s")
+	viper.SetDefault("gybase.max_open_conns", 10)
+	viper.SetDefault("gybase.max_idle_conns", 2)
+	viper.SetDefault("gybase.conn_max_lifetime", 900)
 }
 
 // loadFromEnv 从环境变量加载配置
@@ -270,6 +298,29 @@ func loadFromEnv() {
 	}
 	if password := os.Getenv("OCEANBASE_PASSWORD"); password != "" {
 		viper.Set("oceanbase.password", password)
+	}
+
+	// gybase read-only connection.
+	if enable := os.Getenv("GYBASE_ENABLE"); enable != "" {
+		viper.Set("gybase.enable", enable == "true" || enable == "1")
+	}
+	if ip := os.Getenv("GYBASE_IP"); ip != "" {
+		viper.Set("gybase.ip", ip)
+	}
+	if port := os.Getenv("GYBASE_PORT"); port != "" {
+		viper.Set("gybase.port", port)
+	}
+	if database := os.Getenv("GYBASE_DATABASE"); database != "" {
+		viper.Set("gybase.database", database)
+	}
+	if username := os.Getenv("GYBASE_USER"); username != "" {
+		viper.Set("gybase.username", username)
+	}
+	if password := os.Getenv("GYBASE_PASSWORD"); password != "" {
+		viper.Set("gybase.password", password)
+	}
+	if params := os.Getenv("GYBASE_PARAMS"); params != "" {
+		viper.Set("gybase.params", params)
 	}
 }
 

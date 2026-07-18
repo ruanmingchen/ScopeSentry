@@ -58,6 +58,13 @@ services:
       REDIS_IP: scopesentry-redis
       REDIS_PORT: 6379
       REDIS_PASSWORD: ${REDIS_PASSWORD}
+      GYBASE_ENABLE: ${GYBASE_ENABLE:-false}
+      GYBASE_IP: ${GYBASE_IP:-127.0.0.1}
+      GYBASE_PORT: ${GYBASE_PORT:-2881}
+      GYBASE_DATABASE: ${GYBASE_DATABASE:-gybase}
+      GYBASE_USER: ${GYBASE_USER:-}
+      GYBASE_PASSWORD: ${GYBASE_PASSWORD:-}
+      GYBASE_PARAMS: ${GYBASE_PARAMS:-charset=utf8mb4&parseTime=true&loc=Local&timeout=5s&readTimeout=15s}
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://127.0.0.1:8082 || exit 1"]
       interval: 30s
