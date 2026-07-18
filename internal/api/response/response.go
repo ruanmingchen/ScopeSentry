@@ -48,6 +48,12 @@ type InternalServerErrorResponse struct {
 	Message string `json:"message" example:"服务器内部错误"` // 错误消息
 }
 
+// ServiceUnavailableResponse 服务不可用响应示例
+type ServiceUnavailableResponse struct {
+	Code    int    `json:"code" example:"503"`
+	Message string `json:"message" example:"服务暂时不可用"`
+}
+
 type PageResponse struct {
 	Total    int64       `json:"total"`
 	List     interface{} `json:"list"`
@@ -111,7 +117,13 @@ func InternalServerError(c *gin.Context, msgKey string, err error) {
 	c.JSON(http.StatusInternalServerError, Response{
 		Code:    http.StatusInternalServerError,
 		Message: i18n.Translate(getLocale(c), msgKey),
-		Data:    fmt.Sprintf("%v", err),
+	})
+}
+
+func ServiceUnavailable(c *gin.Context, msgKey string) {
+	c.JSON(http.StatusServiceUnavailable, Response{
+		Code:    http.StatusServiceUnavailable,
+		Message: i18n.Translate(getLocale(c), msgKey),
 	})
 }
 

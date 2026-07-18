@@ -18,6 +18,7 @@ const (
 	PrefixTask    = "task"    // 任务管理
 	PrefixProject = "project" // 项目管理
 	PrefixSystem  = "system"  // 系统管理
+	PrefixTraffic = "traffic" // 流量检测
 )
 
 // 操作类型定义
@@ -91,6 +92,9 @@ const (
 	PermissionSystemConfig = PrefixSystem + ":config"
 	PermissionSystemLog    = PrefixSystem + ":log"
 	PermissionSystemBackup = PrefixSystem + ":backup"
+
+	// 流量检测权限
+	PermissionTrafficRead = PrefixTraffic + ":" + ActionRead
 )
 
 // 角色权限映射
@@ -154,6 +158,9 @@ var RolePermissions = map[string][]string{
 		PermissionSystemConfig,
 		PermissionSystemLog,
 		PermissionSystemBackup,
+
+		// 流量检测
+		PermissionTrafficRead,
 	},
 	RoleAdmin: {
 		// 用户管理
@@ -185,6 +192,9 @@ var RolePermissions = map[string][]string{
 		PermissionProjectRead,
 		PermissionProjectUpdate,
 		PermissionProjectList,
+
+		// 流量检测
+		PermissionTrafficRead,
 	},
 	RoleUser: {
 		// 资产管理
@@ -215,4 +225,4 @@ var RolePermissions = map[string][]string{
 		PermissionTaskRead,
 		PermissionProjectRead,
 	},
-} 
+}

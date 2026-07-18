@@ -18,5 +18,10 @@
     "api.role.list.success": "Role list retrieved successfully",
     "api.role.list.failed": "Failed to retrieve role list",
     "api.role.get.success": "Role details retrieved successfully",
-    "api.role.get.failed": "Failed to retrieve role details"
+    "api.role.get.failed": "Failed to retrieve role details",
+    "api.traffic.success": "Operation succeeded",
+    "api.traffic.bad_request": "Invalid traffic alert request",
+    "api.traffic.not_found": "Traffic alert not found",
+    "api.traffic.unavailable": "Traffic data source is temporarily unavailable",
+    "api.traffic.internal_error": "Internal traffic alert service error"
 }

@@ -3,19 +3,22 @@ package middleware
 import (
 	"net/http"
 	"strings"
+	"sync"
 
 	"github.com/Autumn-27/ScopeSentry/internal/services/apikey"
 	"github.com/gin-gonic/gin"
 )
 
-var mcpApiKeyService apikey.Service
-
-func init() {
-	mcpApiKeyService = apikey.NewService()
-}
+var (
+	mcpApiKeyService     apikey.Service
+	mcpApiKeyServiceOnce sync.Once
+)
 
 // MCPAPIKeyMiddleware MCP 端点 API Key 认证中间件
 func MCPAPIKeyMiddleware() gin.HandlerFunc {
+	mcpApiKeyServiceOnce.Do(func() {
+		mcpApiKeyService = apikey.NewService()
+	})
 	return func(c *gin.Context) {
 		rawKey := extractAPIKey(c)
 		if rawKey == "" {

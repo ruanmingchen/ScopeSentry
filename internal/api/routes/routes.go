@@ -15,6 +15,7 @@ import (
 	sroutes "github.com/Autumn-27/ScopeSentry/internal/api/routes/sensitive_rule"
 	"github.com/Autumn-27/ScopeSentry/internal/api/routes/system"
 	"github.com/Autumn-27/ScopeSentry/internal/api/routes/task"
+	trafficRoutes "github.com/Autumn-27/ScopeSentry/internal/api/routes/traffic"
 	"github.com/Autumn-27/ScopeSentry/internal/api/routes/user"
 	"github.com/gin-gonic/gin"
 
@@ -95,6 +96,9 @@ func SetupRouter() *gin.Engine {
 
 		// 注册字典路由
 		dictRoutes.RegisterDictionaryRoutes(api)
+
+		// 注册流量告警只读接口。
+		trafficRoutes.RegisterTrafficRoutes(api)
 
 		// 注册 API Key 管理路由
 		apikeyRoutes.RegisterApiKeyRoutes(api)
