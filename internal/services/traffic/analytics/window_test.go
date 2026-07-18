@@ -84,7 +84,7 @@ func TestWindowMetaReusesNormalizedBounds(t *testing.T) {
 		End:   time.Date(2026, 7, 18, 10, 0, 0, 0, location),
 	}
 	dataAsOf := time.Date(2026, 7, 18, 10, 0, 1, 0, location)
-	meta := NewAnalyticsMeta(window, dataAsOf, []string{"trend"})
+	meta := NewAnalyticsMeta(window, dataAsOf, "api_vulnerabilities", []string{"trend"})
 
 	if meta.BeginTime != "2026-07-17 10:00:00" || meta.EndTime != "2026-07-18 10:00:00" {
 		t.Fatalf("meta window = %s..%s", meta.BeginTime, meta.EndTime)
@@ -92,7 +92,7 @@ func TestWindowMetaReusesNormalizedBounds(t *testing.T) {
 	if !meta.DataAsOf.Equal(dataAsOf) {
 		t.Fatalf("DataAsOf = %v, want %v", meta.DataAsOf, dataAsOf)
 	}
-	if meta.Source != "api_vulnerabilities,network_flow,network_flow_tx,workbench_data,block_host" {
+	if meta.Source != "api_vulnerabilities" {
 		t.Fatalf("Source = %q", meta.Source)
 	}
 	if len(meta.DegradedItems) != 1 || meta.DegradedItems[0] != "trend" {

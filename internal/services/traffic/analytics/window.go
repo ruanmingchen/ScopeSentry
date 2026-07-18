@@ -12,7 +12,6 @@ const (
 	analyticsTimeLayout = "2006-01-02 15:04:05"
 	defaultTopN         = 20
 	maximumTopN         = 50
-	analyticsSource     = "api_vulnerabilities,network_flow,network_flow_tx,workbench_data,block_host"
 )
 
 // TimeWindow is the normalized query boundary shared by every analytics component.
@@ -66,7 +65,7 @@ func ResolveBucket(window TimeWindow) time.Duration {
 }
 
 // NewAnalyticsMeta preserves one normalized window across a complete response.
-func NewAnalyticsMeta(window TimeWindow, dataAsOf time.Time, degradedItems []string) models.TrafficAnalyticsMeta {
+func NewAnalyticsMeta(window TimeWindow, dataAsOf time.Time, source string, degradedItems []string) models.TrafficAnalyticsMeta {
 	if degradedItems == nil {
 		degradedItems = []string{}
 	}
@@ -74,7 +73,7 @@ func NewAnalyticsMeta(window TimeWindow, dataAsOf time.Time, degradedItems []str
 		BeginTime:     window.Begin.Format(analyticsTimeLayout),
 		EndTime:       window.End.Format(analyticsTimeLayout),
 		DataAsOf:      dataAsOf,
-		Source:        analyticsSource,
+		Source:        source,
 		DegradedItems: degradedItems,
 	}
 }
