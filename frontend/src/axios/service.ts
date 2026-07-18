@@ -23,34 +23,12 @@ axiosInstance.interceptors.request.use((res: InternalAxiosRequestConfig) => {
   return res
 })
 
-axiosInstance.interceptors.response.use(
-  (res: AxiosResponse) => {
-    const url = res.config.url || ''
-    abortControllerMap.delete(url)
-    // 这里不能做任何处理，否则后面的 interceptors 拿不到完整的上下文了
-    return res
-  },
-  (error: AxiosError) => {
-    console.log('err： ' + error) // for debug
-    if (error.response?.data) {
-      const responseData = error.response.data as { message: string; data: string }
-      // 显示后端返回的具体错误消息
-      const errorMsg =
-        responseData.data && responseData.data !== ''
-          ? responseData.message + ':' + responseData.data
-          : responseData.message
-      ElMessage.error(errorMsg || 'Request failed')
-      if (error.response?.status === 401) {
-        const userStore = useUserStoreWithOut()
-        userStore.logout()
-      }
-    } else {
-      // 如果没有响应数据，显示网络错误或其他错误
-      ElMessage.error(error.message || 'NetworkError')
-    }
-    return Promise.reject(error)
-  }
-)
+axiosInstance.interceptors.response.use((res: AxiosResponse) => {
+  const url = res.config.url || ''
+  abortControllerMap.delete(url)
+  // 这里不能做任何处理，否则后面的 interceptors 拿不到完整的上下文了
+  return res
+}, handleResponseError)
 
 axiosInstance.interceptors.request.use(defaultRequestInterceptors)
 axiosInstance.interceptors.response.use(defaultResponseInterceptors)
@@ -88,3 +66,23 @@ const service = {
 }
 
 export default service
+
+export function handleResponseError(error: AxiosError): Promise<never> {
+  const feedback = (error.config as RequestConfig | undefined)?.feedback ?? 'default'
+  if (error.response?.data) {
+    const responseData = error.response.data as { message: string; data: string }
+    const errorMsg =
+      responseData.data && responseData.data !== ''
+        ? responseData.message + ':' + responseData.data
+        : responseData.message
+    if (feedback !== 'silent') {
+      ElMessage.error(errorMsg || 'Request failed')
+    }
+  } else if (feedback !== 'silent') {
+    ElMessage.error(error.message || 'NetworkError')
+  }
+  if (error.response?.status === 401) {
+    useUserStoreWithOut().logout()
+  }
+  return Promise.reject(error)
+}

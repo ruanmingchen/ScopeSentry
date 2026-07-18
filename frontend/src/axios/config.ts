@@ -1,4 +1,9 @@
-import { AxiosResponse, AxiosRequestHeaders, InternalAxiosRequestConfig } from './types'
+import {
+  AxiosResponse,
+  AxiosRequestHeaders,
+  InternalAxiosRequestConfig,
+  RequestConfig
+} from './types'
 import { ElMessage } from 'element-plus'
 import qs from 'qs'
 import { SUCCESS_CODE } from '@/constants'
@@ -28,6 +33,7 @@ const defaultRequestInterceptors = (config: InternalAxiosRequestConfig) => {
 }
 
 const defaultResponseInterceptors = (response: AxiosResponse) => {
+  const feedback = (response.config as RequestConfig).feedback ?? 'default'
   if (response?.headers['content-type'] == 'application/octet-stream') {
     return response
   }
@@ -35,12 +41,14 @@ const defaultResponseInterceptors = (response: AxiosResponse) => {
     // 如果是文件流，直接过
     return response
   } else if (response.data.code === SUCCESS_CODE) {
-    if (response?.data?.message) {
+    if (response?.data?.message && feedback !== 'silent') {
       ElMessage.success(response?.data?.message)
     }
     return response.data
   } else {
-    ElMessage.error(response?.data?.message)
+    if (feedback !== 'silent') {
+      ElMessage.error(response?.data?.message)
+    }
     if (response?.data?.code === 401) {
       const userStore = useUserStoreWithOut()
       userStore.logout()

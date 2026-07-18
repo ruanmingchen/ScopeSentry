@@ -31,7 +31,9 @@ declare global {
     | 'application/x-www-form-urlencoded'
     | 'multipart/form-data'
 
-  declare type AxiosMethod = 'get' | 'post' | 'delete' | 'put'
+  declare type AxiosMethod = 'get' | 'post' | 'delete' | 'put' | 'patch'
+
+  declare type RequestFeedback = 'default' | 'silent'
 
   declare type AxiosResponseType = 'arraybuffer' | 'blob' | 'document' | 'json' | 'text' | 'stream'
 
@@ -42,6 +44,7 @@ declare global {
     method?: AxiosMethod
     headers?: AxiosRequestHeaders
     responseType?: AxiosResponseType
+    feedback?: RequestFeedback
   }
 
   declare interface IResponse<T = any> {

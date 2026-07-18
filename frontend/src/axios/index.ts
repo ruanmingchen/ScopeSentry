@@ -3,7 +3,7 @@ import { CONTENT_TYPE } from '@/constants'
 import { useUserStoreWithOut } from '@/store/modules/user'
 
 const request = (option: AxiosConfig) => {
-  const { url, method, params, data, headers, responseType } = option
+  const { url, method, params, data, headers, responseType, feedback } = option
   const userStore = useUserStoreWithOut()
   return service.request({
     url: url,
@@ -11,6 +11,7 @@ const request = (option: AxiosConfig) => {
     params,
     data,
     responseType: responseType,
+    feedback,
     headers: {
       'Content-Type': CONTENT_TYPE,
       [userStore.getTokenKey ?? 'Authorization']: userStore.getToken ?? '',
@@ -31,6 +32,9 @@ export default {
   },
   put: <T = any>(option: AxiosConfig) => {
     return request({ method: 'put', ...option }) as Promise<IResponse<T>>
+  },
+  patch: <T = any>(option: AxiosConfig) => {
+    return request({ method: 'patch', ...option }) as Promise<IResponse<T>>
   },
   cancelRequest: (url: string | string[]) => {
     return service.cancelRequest(url)
