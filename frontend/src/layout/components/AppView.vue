@@ -3,6 +3,7 @@ import { useTagsViewStore } from '@/store/modules/tagsView'
 import { useAppStore } from '@/store/modules/app'
 import { Footer } from '@/components/Footer'
 import { computed } from 'vue'
+import type { RouteLocationNormalizedLoaded } from 'vue-router'
 
 const appStore = useAppStore()
 
@@ -19,6 +20,9 @@ const getCaches = computed((): string[] => {
 })
 
 const tagsView = computed(() => appStore.getTagsView)
+
+const getRouteViewKey = (route: RouteLocationNormalizedLoaded) =>
+  route.name === 'Asset-Information' ? route.path : route.fullPath
 </script>
 
 <template>
@@ -55,7 +59,7 @@ const tagsView = computed(() => appStore.getTagsView)
     <router-view>
       <template #default="{ Component, route }">
         <keep-alive :include="getCaches">
-          <component :is="Component" :key="route.fullPath" />
+          <component :is="Component" :key="getRouteViewKey(route)" />
         </keep-alive>
       </template>
     </router-view>

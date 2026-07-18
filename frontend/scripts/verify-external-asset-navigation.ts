@@ -107,6 +107,15 @@ assert.match(taskSource, /task\.externalAssetResults/)
 assert.match(taskSource, /task\.webRiskResults/)
 assert.doesNotMatch(taskSource, /\/asset-information\/index\?task=\$\{/)
 
+const appViewPath = fileURLToPath(new URL('../src/layout/components/AppView.vue', import.meta.url))
+const appViewSource = readFileSync(appViewPath, 'utf8')
+assert.match(appViewSource, /:key="getRouteViewKey\(route\)"/)
+assert.match(
+  appViewSource,
+  /route\.name === 'Asset-Information'\s*\? route\.path\s*:\s*route\.fullPath/,
+  'asset query changes must preserve the mounted route component'
+)
+
 const assetVuePath = fileURLToPath(new URL('../src/views/Asset/Asset.vue', import.meta.url))
 if (readFileSync(assetVuePath, 'utf8').includes('asset-navigation')) {
   const source = readFileSync(assetVuePath, 'utf8')
