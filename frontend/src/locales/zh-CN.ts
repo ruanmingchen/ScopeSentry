@@ -286,6 +286,7 @@ export default {
     trafficEngineRules: '引擎与规则',
     trafficKnowledgeBase: '规则知识库',
     trafficWhitelists: '全局白名单',
+    trafficBlocks: '响应处置',
     trafficAlerts: '流量告警',
     trafficFlows: '流量会话',
     dashboard: '首页',
@@ -414,6 +415,23 @@ export default {
       updatedAt: '更新时间',
       editable: '后端可编辑',
       readOnly: '只读'
+    },
+    blocks: {
+      title: '流量响应处置',
+      active: '生效记录',
+      inactive: '历史记录',
+      history: '处置历史',
+      ipPlaceholder: '单个 IPv4 地址',
+      invalidIp: '仅支持单个合法 IPv4 地址',
+      loading: '正在加载响应记录…',
+      loadFailed: '响应记录读取失败，已保留现有数据',
+      executionState: '执行状态',
+      reason: '处置原因',
+      operator: '操作人',
+      startedAt: '开始时间',
+      endedAt: '结束时间',
+      policyName: '策略名称',
+      sourceLocation: '来源位置'
     },
     alerts: {
       title: '流量告警',

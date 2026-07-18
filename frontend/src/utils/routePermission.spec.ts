@@ -132,4 +132,13 @@ describe('traffic analytics routes', () => {
     expect(whitelist?.meta?.requiredPermissions).toEqual(['traffic:read'])
     expect(whitelist?.meta?.noCache).toBe(false)
   })
+
+  it('registers the cached read-only response page behind traffic:read', () => {
+    const traffic = asyncRouterMap.find((route) => route.path === '/traffic')
+    const blocks = traffic?.children?.find((route) => route.name === 'TrafficBlocks')
+
+    expect(blocks?.path).toBe('blocks')
+    expect(blocks?.meta?.requiredPermissions).toEqual(['traffic:read'])
+    expect(blocks?.meta?.noCache).toBe(false)
+  })
 })

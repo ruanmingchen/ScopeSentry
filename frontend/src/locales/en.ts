@@ -287,6 +287,7 @@ export default {
     trafficEngineRules: 'Engines and Rules',
     trafficKnowledgeBase: 'Rule Knowledge',
     trafficWhitelists: 'Global Whitelists',
+    trafficBlocks: 'Response Actions',
     trafficAlerts: 'Traffic Alerts',
     trafficFlows: 'Traffic Flows',
     dashboard: 'Dashboard',
@@ -415,6 +416,23 @@ export default {
       updatedAt: 'Updated at',
       editable: 'Backend editable',
       readOnly: 'Read only'
+    },
+    blocks: {
+      title: 'Traffic Response Actions',
+      active: 'Active records',
+      inactive: 'Historical record',
+      history: 'Response history',
+      ipPlaceholder: 'Single IPv4 address',
+      invalidIp: 'Enter one valid IPv4 address',
+      loading: 'Loading response records…',
+      loadFailed: 'Unable to load response records; existing data has been retained',
+      executionState: 'Execution state',
+      reason: 'Reason',
+      operator: 'Operator',
+      startedAt: 'Started at',
+      endedAt: 'Ended at',
+      policyName: 'Policy name',
+      sourceLocation: 'Source location'
     },
     alerts: {
       title: 'Traffic Alerts',

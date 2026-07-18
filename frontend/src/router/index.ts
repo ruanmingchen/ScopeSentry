@@ -163,6 +163,17 @@ export const asyncRouterMap: AppRouteRecordRaw[] = [
         }
       },
       {
+        path: 'blocks',
+        component: () => import('@/views/Traffic/Blocks.vue'),
+        name: 'TrafficBlocks',
+        meta: {
+          title: t('router.trafficBlocks'),
+          icon: 'mdi:shield-lock-outline',
+          noCache: false,
+          requiredPermissions: ['traffic:read']
+        }
+      },
+      {
         path: 'alerts',
         component: () => import('@/views/Traffic/Alerts.vue'),
         name: 'TrafficAlerts',
