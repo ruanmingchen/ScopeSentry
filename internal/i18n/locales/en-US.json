@@ -24,5 +24,9 @@
 	"api.traffic.not_found": "Traffic alert not found",
 	"api.traffic.flow_not_found": "Traffic flow not found",
 	"api.traffic.unavailable": "Traffic data source is temporarily unavailable",
-	"api.traffic.internal_error": "Internal traffic service error"
+	"api.traffic.internal_error": "Internal traffic service error",
+	"api.traffic.analytics.success": "Traffic analytics query succeeded",
+	"api.traffic.analytics.bad_request": "Invalid traffic analytics window",
+	"api.traffic.analytics.unavailable": "Traffic analytics data source is temporarily unavailable",
+	"api.traffic.analytics.internal_error": "Internal traffic analytics service error"
 }

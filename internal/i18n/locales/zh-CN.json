@@ -24,5 +24,9 @@
 	"api.traffic.not_found": "流量告警不存在",
 	"api.traffic.flow_not_found": "流量日志不存在",
 	"api.traffic.unavailable": "流量数据源暂时不可用",
-	"api.traffic.internal_error": "流量服务内部错误"
+	"api.traffic.internal_error": "流量服务内部错误",
+	"api.traffic.analytics.success": "流量统计查询成功",
+	"api.traffic.analytics.bad_request": "流量统计窗口参数错误",
+	"api.traffic.analytics.unavailable": "流量统计数据源暂时不可用",
+	"api.traffic.analytics.internal_error": "流量统计服务内部错误"
 }

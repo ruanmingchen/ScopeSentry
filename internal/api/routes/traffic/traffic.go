@@ -8,11 +8,15 @@ import (
 	"github.com/Autumn-27/ScopeSentry/internal/api/routes/common"
 	"github.com/Autumn-27/ScopeSentry/internal/config"
 	"github.com/Autumn-27/ScopeSentry/internal/constants"
+	"github.com/Autumn-27/ScopeSentry/internal/database/mongodb"
 	"github.com/Autumn-27/ScopeSentry/internal/models"
 	"github.com/Autumn-27/ScopeSentry/internal/platform/db/gybase"
+	iprepo "github.com/Autumn-27/ScopeSentry/internal/repositories/assets/ip"
 	alertsrepo "github.com/Autumn-27/ScopeSentry/internal/repositories/traffic/alerts"
+	analyticsrepo "github.com/Autumn-27/ScopeSentry/internal/repositories/traffic/analytics"
 	flowsrepo "github.com/Autumn-27/ScopeSentry/internal/repositories/traffic/flows"
 	alertservice "github.com/Autumn-27/ScopeSentry/internal/services/traffic/alerts"
+	analyticsservice "github.com/Autumn-27/ScopeSentry/internal/services/traffic/analytics"
 	flowservice "github.com/Autumn-27/ScopeSentry/internal/services/traffic/flows"
 	"github.com/gin-gonic/gin"
 )
@@ -21,12 +25,15 @@ func RegisterTrafficRoutes(api *gin.RouterGroup) {
 	database, err := gybase.DB()
 	var alertRepository alertsrepo.Repository
 	var flowRepository flowsrepo.Repository
+	var analyticsRepository analyticsrepo.Repository
 	if err != nil {
 		alertRepository = unavailableRepository{}
 		flowRepository = unavailableFlowRepository{}
+		analyticsRepository = unavailableAnalyticsRepository{}
 	} else {
 		alertRepository = alertsrepo.New(database)
 		flowRepository = flowsrepo.New(database)
+		analyticsRepository = analyticsrepo.New(database)
 	}
 	location, locationErr := time.LoadLocation(config.GetTimezone())
 	if locationErr != nil {
@@ -38,6 +45,14 @@ func RegisterTrafficRoutes(api *gin.RouterGroup) {
 	})
 	handler := traffichandler.NewHandler(service)
 	flowHandler := traffichandler.NewFlowHandler(flowservice.NewService(flowRepository, flowservice.ServiceOptions{Location: location}))
+	var assetLookup analyticsservice.AssetLookup = unavailableAssetLookup{}
+	if mongodb.DB != nil {
+		assetLookup = analyticsservice.NewAssetLookup(iprepo.NewRepository())
+	}
+	analyticsHandler := traffichandler.NewAnalyticsHandler(analyticsservice.NewDashboardService(
+		analyticsRepository,
+		analyticsservice.DashboardOptions{Location: location, AssetLookup: assetLookup},
+	))
 	common.RegisterRouteGroup(api, models.RouteGroup{
 		Path:        "/traffic",
 		Middlewares: common.WithAuthAndPermission(constants.PermissionTrafficRead),
@@ -46,6 +61,12 @@ func RegisterTrafficRoutes(api *gin.RouterGroup) {
 			{Method: httpMethodGet, Path: "/alerts/:id", Handler: handler.GetAlertDetail},
 			{Method: httpMethodPost, Path: "/flows/search", Handler: flowHandler.SearchFlows},
 			{Method: httpMethodGet, Path: "/flows/:flowId", Handler: flowHandler.GetFlowDetail},
+			{Method: httpMethodPost, Path: "/dashboard/overview", Handler: analyticsHandler.Overview},
+			{Method: httpMethodPost, Path: "/dashboard/source-profiles", Handler: analyticsHandler.SourceProfiles},
+			{Method: httpMethodPost, Path: "/dashboard/login-analysis", Handler: analyticsHandler.LoginAnalysis},
+			{Method: httpMethodPost, Path: "/dashboard/workbench-kpi", Handler: analyticsHandler.WorkbenchKPI},
+			{Method: httpMethodPost, Path: "/dashboard/latest-disposition", Handler: analyticsHandler.LatestDisposition},
+			{Method: httpMethodPost, Path: "/dashboard/stats-report", Handler: analyticsHandler.Statistics},
 			{Method: httpMethodGet, Path: "/status", Handler: handler.Status},
 		},
 	})
@@ -103,5 +124,65 @@ func (unavailableFlowRepository) CountTransactions(context.Context, uint64, flow
 }
 
 func (unavailableFlowRepository) ListTransactions(context.Context, uint64, flowsrepo.TimeWindow, int, int) ([]flowsrepo.TransactionRecord, error) {
+	return nil, gybase.ErrUnavailable
+}
+
+type unavailableAnalyticsRepository struct{}
+
+func (unavailableAnalyticsRepository) CountAlerts(context.Context, analyticsrepo.TimeWindow) (int64, error) {
+	return 0, gybase.ErrUnavailable
+}
+
+func (unavailableAnalyticsRepository) CountDistinctSources(context.Context, analyticsrepo.TimeWindow) (int64, error) {
+	return 0, gybase.ErrUnavailable
+}
+
+func (unavailableAnalyticsRepository) CountDistinctRules(context.Context, analyticsrepo.TimeWindow) (int64, error) {
+	return 0, gybase.ErrUnavailable
+}
+
+func (unavailableAnalyticsRepository) AlertTrend(context.Context, analyticsrepo.TimeWindow, time.Duration) ([]analyticsrepo.TrendRecord, error) {
+	return nil, gybase.ErrUnavailable
+}
+
+func (unavailableAnalyticsRepository) TopSources(context.Context, analyticsrepo.TimeWindow, int) ([]analyticsrepo.SourceRecord, error) {
+	return nil, gybase.ErrUnavailable
+}
+
+func (unavailableAnalyticsRepository) TopRules(context.Context, analyticsrepo.TimeWindow, int) ([]analyticsrepo.RuleRecord, error) {
+	return nil, gybase.ErrUnavailable
+}
+
+func (unavailableAnalyticsRepository) SeverityDistribution(context.Context, analyticsrepo.TimeWindow) ([]analyticsrepo.BucketRecord, error) {
+	return nil, gybase.ErrUnavailable
+}
+
+func (unavailableAnalyticsRepository) ThreatDistribution(context.Context, analyticsrepo.TimeWindow) ([]analyticsrepo.BucketRecord, error) {
+	return nil, gybase.ErrUnavailable
+}
+
+func (unavailableAnalyticsRepository) DailyStatistics(context.Context, analyticsrepo.TimeWindow) ([]analyticsrepo.DailyRecord, error) {
+	return nil, gybase.ErrUnavailable
+}
+
+func (unavailableAnalyticsRepository) LatestAlerts(context.Context, analyticsrepo.TimeWindow, int) ([]analyticsrepo.AlertRecord, error) {
+	return nil, gybase.ErrUnavailable
+}
+
+func (unavailableAnalyticsRepository) LatestBlockRecords(context.Context, analyticsrepo.TimeWindow, int) ([]analyticsrepo.BlockRecord, error) {
+	return nil, gybase.ErrUnavailable
+}
+
+func (unavailableAnalyticsRepository) WorkbenchKPI(context.Context, analyticsrepo.TimeWindow) (*analyticsrepo.WorkbenchRecord, error) {
+	return nil, gybase.ErrUnavailable
+}
+
+func (unavailableAnalyticsRepository) TransactionsForLoginAnalysis(context.Context, analyticsrepo.TimeWindow, int) ([]analyticsrepo.TransactionRecord, error) {
+	return nil, gybase.ErrUnavailable
+}
+
+type unavailableAssetLookup struct{}
+
+func (unavailableAssetLookup) FindIPAssets(context.Context, []string) (map[string]models.IPAsset, error) {
 	return nil, gybase.ErrUnavailable
 }
