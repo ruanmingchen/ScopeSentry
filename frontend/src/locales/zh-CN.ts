@@ -253,6 +253,7 @@ export default {
   },
   router: {
     assetinfo: '资产信息',
+    externalAssetWebRisk: '外部资产与网站风险',
     taskManagement: '任务管理',
     scanOrchestration: '扫描编排',
     scanCapability: '扫描能力配置',
@@ -374,6 +375,8 @@ export default {
     start: '开始',
     finish: '完成',
     result: '结果',
+    externalAssetResults: '外部资产结果',
+    webRiskResults: '网站风险结果',
     select: '选中数据',
     targetNumber: '目标数量',
     targetSource: '目标来源',
@@ -407,6 +410,27 @@ export default {
     syncToExisting: '已有项目',
     createNewProject: '创建项目',
     selectProject: '选择项目'
+  },
+  assetNavigation: {
+    externalAssets: '外部资产',
+    webRisk: '网站风险',
+    overview: '资产总览',
+    ipServices: 'IP 与服务',
+    rootDomains: '根域名',
+    subdomains: '子域名',
+    urlAssets: 'URL 资产',
+    applications: '应用',
+    miniPrograms: '小程序',
+    vulnerability: '漏洞',
+    sensitiveInformation: '敏感信息',
+    directories: '目录与敏感路径',
+    subdomainTakeover: '子域名接管',
+    pageMonitoring: '页面监测',
+    crawlerData: '爬虫数据',
+    detectionData: '检测数据',
+    sectionTablistLabel: '业务分组',
+    resultTablistLabel: '结果类型',
+    mapEntry: '资产地图'
   },
   scanTemplate: {
     TargetHandler: '目标处理',
@@ -555,7 +579,8 @@ export default {
     copied: '已复制',
     deleteConfirm: '确定要删除 API Key「{name}」吗？删除后使用该 Key 的 MCP 客户端将无法连接。',
     usageTitle: 'MCP 集成说明',
-    usageDesc: 'API Key 用于 MCP 客户端（如 Cursor）连接 ScopeSentry。创建后请将 Key 配置到 MCP 客户端的 headers 中。'
+    usageDesc:
+      'API Key 用于 MCP 客户端（如 Cursor）连接 ScopeSentry。创建后请将 Key 配置到 MCP 客户端的 headers 中。'
   },
   configuration: {
     subfinder: 'subfinder配置',

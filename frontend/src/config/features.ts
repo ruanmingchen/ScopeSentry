@@ -7,7 +7,9 @@ export const features = {
   // F4:服务端插件(Yaegi)编辑 / 市场导入 UI。默认冻结。
   serverPluginUI: false,
   // F5:远程云外连(在线插件市场 / 指纹在线同步)。默认冻结, 改用本地导入 / 内网源。
-  remoteCloudSync: false
+  remoteCloudSync: false,
+  // 外部资产页 Map 入口。仅控制 UI，修改后需重新构建，不是权限开关。
+  assetMapEntry: false
 }
 
 export default features

@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import features from '../src/config/features'
+import en from '../src/locales/en'
+import zhCN from '../src/locales/zh-CN'
 import {
   ASSET_TABS_BY_SECTION,
   DEFAULT_ASSET_NAVIGATION,
@@ -62,6 +65,47 @@ assert.deepEqual(
     tab: 'vulnerability'
   }
 )
+
+assert.equal(features.assetMapEntry, false)
+assert.equal(zhCN.router.externalAssetWebRisk, '外部资产与网站风险')
+assert.equal(en.router.externalAssetWebRisk, 'External Assets & Web Risk')
+assert.equal(zhCN.task.externalAssetResults, '外部资产结果')
+assert.equal(zhCN.task.webRiskResults, '网站风险结果')
+assert.equal(en.task.externalAssetResults, 'External Asset Results')
+assert.equal(en.task.webRiskResults, 'Web Risk Results')
+
+const navigationLocaleKeys = [
+  'externalAssets',
+  'webRisk',
+  'overview',
+  'ipServices',
+  'rootDomains',
+  'subdomains',
+  'urlAssets',
+  'applications',
+  'miniPrograms',
+  'vulnerability',
+  'sensitiveInformation',
+  'directories',
+  'subdomainTakeover',
+  'pageMonitoring',
+  'crawlerData',
+  'detectionData',
+  'sectionTablistLabel',
+  'resultTablistLabel',
+  'mapEntry'
+] as const
+for (const key of navigationLocaleKeys) {
+  assert.ok(zhCN.assetNavigation[key], `missing zh-CN assetNavigation.${key}`)
+  assert.ok(en.assetNavigation[key], `missing en assetNavigation.${key}`)
+}
+
+const taskVuePath = fileURLToPath(new URL('../src/views/Task/Task.vue', import.meta.url))
+const taskSource = readFileSync(taskVuePath, 'utf8')
+assert.match(taskSource, /TASK_RESULT_DESTINATIONS/)
+assert.match(taskSource, /task\.externalAssetResults/)
+assert.match(taskSource, /task\.webRiskResults/)
+assert.doesNotMatch(taskSource, /\/asset-information\/index\?task=\$\{/)
 
 const assetVuePath = fileURLToPath(new URL('../src/views/Asset/Asset.vue', import.meta.url))
 if (readFileSync(assetVuePath, 'utf8').includes('asset-navigation')) {
