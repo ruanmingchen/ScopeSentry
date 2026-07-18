@@ -123,4 +123,13 @@ describe('traffic analytics routes', () => {
       { name: 'TrafficKnowledgeBase', permissions: ['traffic:read'], noCache: false }
     ])
   })
+
+  it('registers the cached read-only whitelist page behind traffic:read', () => {
+    const traffic = asyncRouterMap.find((route) => route.path === '/traffic')
+    const whitelist = traffic?.children?.find((route) => route.name === 'TrafficWhitelists')
+
+    expect(whitelist?.path).toBe('whitelists')
+    expect(whitelist?.meta?.requiredPermissions).toEqual(['traffic:read'])
+    expect(whitelist?.meta?.noCache).toBe(false)
+  })
 })

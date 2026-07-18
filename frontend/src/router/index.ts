@@ -152,6 +152,17 @@ export const asyncRouterMap: AppRouteRecordRaw[] = [
         }
       },
       {
+        path: 'whitelists',
+        component: () => import('@/views/Traffic/Whitelists.vue'),
+        name: 'TrafficWhitelists',
+        meta: {
+          title: t('router.trafficWhitelists'),
+          icon: 'mdi:shield-check-outline',
+          noCache: false,
+          requiredPermissions: ['traffic:read']
+        }
+      },
+      {
         path: 'alerts',
         component: () => import('@/views/Traffic/Alerts.vue'),
         name: 'TrafficAlerts',
