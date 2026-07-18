@@ -279,8 +279,37 @@ export default {
     apiKeyManagement: 'API Key 管理',
     login: '登录',
     pluginsManager: '插件管理',
+    traffic: '流量安全',
+    trafficAlerts: '流量告警',
     dashboard: '首页',
     document: '文档'
+  },
+  traffic: {
+    alerts: {
+      title: '流量告警',
+      statusUnknown: '状态未知',
+      statusChecking: '状态检查中',
+      statusAvailable: '数据源可用',
+      statusUnavailable: '数据源不可用',
+      checkedAt: '检查时间',
+      silentRefreshing: '后台刷新中',
+      sourceUnavailable: '流量数据源当前不可用',
+      statusLoadFailed: '流量数据源状态读取失败',
+      alertLoadFailed: '告警列表读取失败，已保留现有数据',
+      queryHint: '默认查询最近 7 天，最大时间范围为 7 天。',
+      timeRange: '时间范围',
+      severity: '等级',
+      sourceIp: '来源 IP',
+      destinationIp: '目的 IP',
+      keyword: '关键字',
+      loading: '正在加载流量告警…',
+      occurredAt: '发生时间',
+      alertTitle: '告警名称',
+      source: '来源',
+      destination: '目的',
+      protocolApplication: '协议 / 应用',
+      summary: '摘要'
+    }
   },
   permission: {
     hasPermission: '请设置操作权限值'
@@ -555,7 +584,8 @@ export default {
     copied: '已复制',
     deleteConfirm: '确定要删除 API Key「{name}」吗？删除后使用该 Key 的 MCP 客户端将无法连接。',
     usageTitle: 'MCP 集成说明',
-    usageDesc: 'API Key 用于 MCP 客户端（如 Cursor）连接 ScopeSentry。创建后请将 Key 配置到 MCP 客户端的 headers 中。'
+    usageDesc:
+      'API Key 用于 MCP 客户端（如 Cursor）连接 ScopeSentry。创建后请将 Key 配置到 MCP 客户端的 headers 中。'
   },
   configuration: {
     subfinder: 'subfinder配置',

@@ -87,6 +87,29 @@ export const asyncRouterMap: AppRouteRecordRaw[] = [
     ]
   },
   {
+    path: '/traffic',
+    component: Layout,
+    redirect: '/traffic/alerts',
+    name: 'Traffic',
+    meta: {
+      title: t('router.traffic'),
+      icon: 'mdi:network-outline'
+    },
+    children: [
+      {
+        path: 'alerts',
+        component: () => import('@/views/Traffic/Alerts.vue'),
+        name: 'TrafficAlerts',
+        meta: {
+          title: t('router.trafficAlerts'),
+          icon: 'mdi:shield-alert-outline',
+          noCache: false,
+          requiredPermissions: ['traffic:read']
+        }
+      }
+    ]
+  },
+  {
     path: '/asset-information',
     component: Layout,
     name: 'AssetInformation',

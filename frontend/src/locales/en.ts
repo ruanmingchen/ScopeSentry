@@ -280,8 +280,37 @@ export default {
     apiKeyManagement: 'API Key Management',
     login: 'Login',
     pluginsManager: 'Plugins Manager',
+    traffic: 'Traffic Security',
+    trafficAlerts: 'Traffic Alerts',
     dashboard: 'Dashboard',
     document: 'Document'
+  },
+  traffic: {
+    alerts: {
+      title: 'Traffic Alerts',
+      statusUnknown: 'Status unknown',
+      statusChecking: 'Checking status',
+      statusAvailable: 'Data source available',
+      statusUnavailable: 'Data source unavailable',
+      checkedAt: 'Checked at',
+      silentRefreshing: 'Refreshing in background',
+      sourceUnavailable: 'The traffic data source is currently unavailable',
+      statusLoadFailed: 'Unable to read traffic data source status',
+      alertLoadFailed: 'Unable to load alerts; existing data has been retained',
+      queryHint: 'The default and maximum query window is the latest seven days.',
+      timeRange: 'Time range',
+      severity: 'Severity',
+      sourceIp: 'Source IP',
+      destinationIp: 'Destination IP',
+      keyword: 'Keyword',
+      loading: 'Loading traffic alerts…',
+      occurredAt: 'Occurred at',
+      alertTitle: 'Alert title',
+      source: 'Source',
+      destination: 'Destination',
+      protocolApplication: 'Protocol / Application',
+      summary: 'Summary'
+    }
   },
   permission: {
     hasPermission: 'Please set the operation permission value'
