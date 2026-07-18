@@ -15,14 +15,15 @@ import (
 
 // Config 全局配置结构体
 type Config struct {
-	System    SystemConfig    `mapstructure:"system"`
-	Server    ServerConfig    `mapstructure:"server"`
-	MongoDB   MongoDBConfig   `mapstructure:"mongodb"`
-	Redis     RedisConfig     `mapstructure:"redis"`
-	JWT       JWTConfig       `mapstructure:"jwt"`
-	Log       LogConfig       `mapstructure:"logs"`
-	OceanBase OceanBaseConfig `mapstructure:"oceanbase"`
-	Gybase    GybaseConfig    `mapstructure:"gybase"`
+	System        SystemConfig        `mapstructure:"system"`
+	Server        ServerConfig        `mapstructure:"server"`
+	MongoDB       MongoDBConfig       `mapstructure:"mongodb"`
+	Redis         RedisConfig         `mapstructure:"redis"`
+	JWT           JWTConfig           `mapstructure:"jwt"`
+	Log           LogConfig           `mapstructure:"logs"`
+	OceanBase     OceanBaseConfig     `mapstructure:"oceanbase"`
+	Gybase        GybaseConfig        `mapstructure:"gybase"`
+	TrafficEngine TrafficEngineConfig `mapstructure:"traffic_engine"`
 }
 
 // SystemConfig 系统配置
@@ -243,6 +244,11 @@ func setDefaults() {
 	viper.SetDefault("gybase.max_open_conns", 10)
 	viper.SetDefault("gybase.max_idle_conns", 2)
 	viper.SetDefault("gybase.conn_max_lifetime", 900)
+
+	// External traffic engine control is disabled until explicitly configured.
+	viper.SetDefault("traffic_engine.enabled", false)
+	viper.SetDefault("traffic_engine.base_url", "")
+	viper.SetDefault("traffic_engine.storage_dir", "")
 }
 
 // loadFromEnv 从环境变量加载配置
@@ -321,6 +327,17 @@ func loadFromEnv() {
 	}
 	if params := os.Getenv("GYBASE_PARAMS"); params != "" {
 		viper.Set("gybase.params", params)
+	}
+
+	// External traffic engine RPC.
+	if enabled := os.Getenv("TRAFFIC_ENGINE_ENABLED"); enabled != "" {
+		viper.Set("traffic_engine.enabled", enabled == "true" || enabled == "1")
+	}
+	if baseURL := os.Getenv("TRAFFIC_ENGINE_BASE_URL"); baseURL != "" {
+		viper.Set("traffic_engine.base_url", baseURL)
+	}
+	if storageDir := os.Getenv("TRAFFIC_ENGINE_STORAGE_DIR"); storageDir != "" {
+		viper.Set("traffic_engine.storage_dir", storageDir)
 	}
 }
 
