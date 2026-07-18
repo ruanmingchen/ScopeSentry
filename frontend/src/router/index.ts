@@ -130,6 +130,28 @@ export const asyncRouterMap: AppRouteRecordRaw[] = [
         }
       },
       {
+        path: 'engine-rules',
+        component: () => import('@/views/Traffic/EngineRules.vue'),
+        name: 'TrafficEngineRules',
+        meta: {
+          title: t('router.trafficEngineRules'),
+          icon: 'mdi:engine-outline',
+          noCache: false,
+          requiredPermissions: ['traffic:read']
+        }
+      },
+      {
+        path: 'knowledge-base',
+        component: () => import('@/views/Traffic/KnowledgeBase.vue'),
+        name: 'TrafficKnowledgeBase',
+        meta: {
+          title: t('router.trafficKnowledgeBase'),
+          icon: 'mdi:book-open-page-variant-outline',
+          noCache: false,
+          requiredPermissions: ['traffic:read']
+        }
+      },
+      {
         path: 'alerts',
         component: () => import('@/views/Traffic/Alerts.vue'),
         name: 'TrafficAlerts',

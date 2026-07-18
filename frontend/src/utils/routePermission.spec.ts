@@ -104,4 +104,23 @@ describe('traffic analytics routes', () => {
       { name: 'TrafficStatistics', permissions: ['traffic:read'], noCache: false }
     ])
   })
+
+  it('registers the two cached control read pages behind traffic:read', () => {
+    const traffic = asyncRouterMap.find((route) => route.path === '/traffic')
+
+    expect(
+      traffic?.children
+        ?.filter((route) =>
+          ['TrafficEngineRules', 'TrafficKnowledgeBase'].includes(String(route.name))
+        )
+        .map((route) => ({
+          name: route.name,
+          permissions: route.meta?.requiredPermissions,
+          noCache: route.meta?.noCache
+        }))
+    ).toEqual([
+      { name: 'TrafficEngineRules', permissions: ['traffic:read'], noCache: false },
+      { name: 'TrafficKnowledgeBase', permissions: ['traffic:read'], noCache: false }
+    ])
+  })
 })
