@@ -27,6 +27,7 @@ export default ({ command, mode }: ConfigEnv): UserConfig => {
   } else {
     env = loadEnv(mode, root)
   }
+  const proxyTarget = env.VITE_PROXY_TARGET || 'http://127.0.0.1:8082'
   return {
     base: env.VITE_BASE_PATH,
     plugins: [
@@ -118,15 +119,15 @@ export default ({ command, mode }: ConfigEnv): UserConfig => {
       proxy: {
         // 选项写法
         '/api': {
-          target: 'http://127.0.0.1:8082',
+          target: proxyTarget,
           changeOrigin: true
         },
         '/mcp': {
-          target: 'http://127.0.0.1:8082',
+          target: proxyTarget,
           changeOrigin: true
         },
         '/images': {
-          target: 'http://127.0.0.1:8082',
+          target: proxyTarget,
           changeOrigin: true
         }
       },
