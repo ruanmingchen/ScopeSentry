@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net/netip"
 	"strings"
 	"time"
 
@@ -63,6 +64,45 @@ func (service *Service) Search(ctx context.Context, query models.WhitelistQuery)
 		rows = append(rows, ToModel(sourceFromRepository(record)))
 	}
 	return models.TrafficWhitelistPage{Rows: rows, Total: total, Page: query.Page, PageSize: query.PageSize}, nil
+}
+
+// MatchesIP reports whether an address is covered by an exact IP, CIDR, or IP
+// range in one of the requested product categories.
+func (service *Service) MatchesIP(
+	ctx context.Context,
+	ip netip.Addr,
+	categories ...models.WhitelistCategory,
+) (bool, error) {
+	ip = ip.Unmap()
+	if !ip.IsValid() {
+		return false, ErrInvalidWhitelist
+	}
+	for _, category := range categories {
+		whiteType := categoryCode(category)
+		if whiteType == 0 {
+			return false, ErrInvalidWhitelist
+		}
+		records, err := service.repository.FindOverlaps(ctx, whitelistrepo.NormalizedTarget{
+			WhiteType: whiteType, ThreatType: "ip",
+		}, nil)
+		if err != nil {
+			return false, fmt.Errorf("%w: match IP", ErrWhitelistUnavailable)
+		}
+		for _, record := range records {
+			model := ToModel(sourceFromRepository(record))
+			if model.Category != category || model.TargetType != models.WhitelistTargetIP {
+				continue
+			}
+			_, start, end, err := normalizeIPTarget(model.Target)
+			if err != nil {
+				return false, fmt.Errorf("%w: invalid stored IP target", ErrWhitelistUnavailable)
+			}
+			if ip.BitLen() == start.BitLen() && start.Compare(ip) <= 0 && ip.Compare(end) <= 0 {
+				return true, nil
+			}
+		}
+	}
+	return false, nil
 }
 
 func (service *Service) Create(

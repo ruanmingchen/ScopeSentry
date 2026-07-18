@@ -3,11 +3,45 @@ package whitelist
 import (
 	"context"
 	"errors"
+	"net/netip"
 	"testing"
 
 	"github.com/Autumn-27/ScopeSentry/internal/models"
 	whitelistrepo "github.com/Autumn-27/ScopeSentry/internal/repositories/traffic/whitelist"
 )
+
+func TestServiceMatchesIPAcrossExactCIDRAndRangeTargets(t *testing.T) {
+	repository := &fakeRepository{overlapRows: []whitelistrepo.Record{
+		{ID: 1, Value: "192.0.2.10", ThreatType: "ip", ThreatTypeSub: "src", WhiteType: 2},
+		{ID: 2, Value: "198.51.100.0/24", ThreatType: "ip", ThreatTypeSub: "both", WhiteType: 3},
+		{ID: 3, Value: "203.0.113.10-203.0.113.20", ThreatType: "ip", ThreatTypeSub: "both", WhiteType: 3},
+	}}
+	service := NewService(repository, nil)
+
+	for _, value := range []string{"192.0.2.10", "198.51.100.99", "203.0.113.15"} {
+		matched, err := service.MatchesIP(
+			context.Background(), netip.MustParseAddr(value),
+			models.WhitelistInternalAssetIP, models.WhitelistMonitoredIPRange,
+		)
+		if err != nil || !matched {
+			t.Fatalf("MatchesIP(%s) = %v, %v", value, matched, err)
+		}
+	}
+}
+
+func TestServiceMatchesIPReturnsFalseOutsideProtectedTargets(t *testing.T) {
+	repository := &fakeRepository{overlapRows: []whitelistrepo.Record{
+		{ID: 2, Value: "198.51.100.0/24", ThreatType: "ip", ThreatTypeSub: "both", WhiteType: 3},
+	}}
+	service := NewService(repository, nil)
+	matched, err := service.MatchesIP(
+		context.Background(), netip.MustParseAddr("192.0.2.1"),
+		models.WhitelistInternalAssetIP, models.WhitelistMonitoredIPRange,
+	)
+	if err != nil || matched {
+		t.Fatalf("MatchesIP = %v, %v", matched, err)
+	}
+}
 
 func TestServiceSearchMapsProductPage(t *testing.T) {
 	repository := &fakeRepository{
