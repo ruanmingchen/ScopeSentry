@@ -119,6 +119,12 @@ assert.match(
 const assetVuePath = fileURLToPath(new URL('../src/views/Asset/Asset.vue', import.meta.url))
 if (readFileSync(assetVuePath, 'utf8').includes('asset-navigation')) {
   const source = readFileSync(assetVuePath, 'utf8')
+  const paneTags = source.match(/<ElTabPane\b[\s\S]*?>/g) || []
+  assert.equal(paneTags.length, 15, 'exactly two section panes and 13 result panes must exist')
+  for (const paneTag of paneTags) {
+    assert.match(paneTag, /:lazy="true"/, 'every asset section and result pane must be lazy')
+  }
+  assert.doesNotMatch(source, /:lazy="false"/, 'eager asset panes are forbidden')
   const components = [
     'AssetInfo2',
     'IP',

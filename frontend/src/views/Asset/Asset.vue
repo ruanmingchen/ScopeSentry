@@ -150,72 +150,72 @@ onUpdated(labelTablists)
       type="card"
       @tab-change="handleSectionChange"
     >
-      <ElTabPane :label="t('assetNavigation.externalAssets')" name="external-assets" :lazy="false">
+      <ElTabPane :label="t('assetNavigation.externalAssets')" name="external-assets" :lazy="true">
         <ElTabs
           ref="externalTabsRef"
           v-model="externalAssetTab"
           class="asset-navigation__results"
           @tab-change="handleExternalTabChange"
         >
-          <ElTabPane :label="t('assetNavigation.overview')" name="overview" :lazy="false">
+          <ElTabPane :label="t('assetNavigation.overview')" name="overview" :lazy="true">
             <AssetInfo2 :projectList="projectList" :taskList="taskList" />
           </ElTabPane>
-          <ElTabPane :label="t('assetNavigation.ipServices')" name="ip-services" :lazy="false">
+          <ElTabPane :label="t('assetNavigation.ipServices')" name="ip-services" :lazy="true">
             <IP :projectList="projectList" :taskList="taskList" />
           </ElTabPane>
-          <ElTabPane :label="t('assetNavigation.rootDomains')" name="root-domains" :lazy="false">
+          <ElTabPane :label="t('assetNavigation.rootDomains')" name="root-domains" :lazy="true">
             <RootDomain :projectList="projectList" :taskList="taskList" />
           </ElTabPane>
-          <ElTabPane :label="t('assetNavigation.subdomains')" name="subdomains" :lazy="false">
+          <ElTabPane :label="t('assetNavigation.subdomains')" name="subdomains" :lazy="true">
             <Subdomain :projectList="projectList" :taskList="taskList" />
           </ElTabPane>
-          <ElTabPane :label="t('assetNavigation.urlAssets')" name="url-assets" :lazy="false">
+          <ElTabPane :label="t('assetNavigation.urlAssets')" name="url-assets" :lazy="true">
             <URL :projectList="projectList" :taskList="taskList" />
           </ElTabPane>
-          <ElTabPane :label="t('assetNavigation.applications')" name="applications" :lazy="false">
+          <ElTabPane :label="t('assetNavigation.applications')" name="applications" :lazy="true">
             <APP :projectList="projectList" :taskList="taskList" />
           </ElTabPane>
-          <ElTabPane :label="t('assetNavigation.miniPrograms')" name="mini-programs" :lazy="false">
+          <ElTabPane :label="t('assetNavigation.miniPrograms')" name="mini-programs" :lazy="true">
             <MP :projectList="projectList" :taskList="taskList" />
           </ElTabPane>
         </ElTabs>
       </ElTabPane>
 
-      <ElTabPane :label="t('assetNavigation.webRisk')" name="web-risk" :lazy="false">
+      <ElTabPane :label="t('assetNavigation.webRisk')" name="web-risk" :lazy="true">
         <ElTabs
           ref="webRiskTabsRef"
           v-model="webRiskTab"
           class="asset-navigation__results"
           @tab-change="handleWebRiskTabChange"
         >
-          <ElTabPane :label="t('assetNavigation.vulnerability')" name="vulnerability" :lazy="false">
+          <ElTabPane :label="t('assetNavigation.vulnerability')" name="vulnerability" :lazy="true">
             <vul :projectList="projectList" :taskList="taskList" />
           </ElTabPane>
           <ElTabPane
             :label="t('assetNavigation.sensitiveInformation')"
             name="sensitive-information"
-            :lazy="false"
+            :lazy="true"
           >
             <SensitiveInformation :projectList="projectList" :taskList="taskList" />
           </ElTabPane>
-          <ElTabPane :label="t('assetNavigation.directories')" name="directories" :lazy="false">
+          <ElTabPane :label="t('assetNavigation.directories')" name="directories" :lazy="true">
             <DirScan :projectList="projectList" :taskList="taskList" />
           </ElTabPane>
           <ElTabPane
             :label="t('assetNavigation.subdomainTakeover')"
             name="subdomain-takeover"
-            :lazy="false"
+            :lazy="true"
           >
             <SubdomainTakeover :projectList="projectList" :taskList="taskList" />
           </ElTabPane>
           <ElTabPane
             :label="t('assetNavigation.pageMonitoring')"
             name="page-monitoring"
-            :lazy="false"
+            :lazy="true"
           >
             <PageMonitoring :projectList="projectList" :taskList="taskList" />
           </ElTabPane>
-          <ElTabPane name="crawler-data" :lazy="false">
+          <ElTabPane name="crawler-data" :lazy="true">
             <template #label>
               <span>{{ t('assetNavigation.crawlerData') }}</span>
               <ElTag class="asset-navigation__data-tag" size="small" type="info" effect="plain">
