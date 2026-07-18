@@ -1,6 +1,6 @@
 <script setup lang="tsx">
 import { useI18n } from '@/hooks/web/useI18n'
-import { reactive, Ref, ref, watch } from 'vue'
+import { reactive, Ref, ref } from 'vue'
 import { Echart } from '@/components/Echart'
 import {
   ElRow,
@@ -17,9 +17,7 @@ import {
   ElTable,
   ElTableColumn,
   ElText,
-  ElSpace,
-  ElCollapseItem,
-  ElCollapse
+  ElSpace
 } from 'element-plus'
 import { useRoute } from 'vue-router'
 import { useIcon } from '@/hooks/web/useIcon'
@@ -123,7 +121,7 @@ const getProjectVulLevelInfo = async () => {
     chartData = res.data
       .map((item) => {
         if (item._id && item.count && levelMap[item._id]) {
-          const { color, flag } = levelMap[item._id]
+          const { color } = levelMap[item._id]
           return {
             value: item.count,
             name: item._id,
@@ -287,7 +285,7 @@ getAllApi()
                     </div>
                   </template>
                   <ElScrollbar max-height="50px" always>
-                    <template v-for="(o, index) in projectInfo.domain" :key="index">
+                    <template v-for="(o, _index) in projectInfo.domain" :key="_index">
                       <div class="text item">{{ o }}</div>
                     </template>
                   </ElScrollbar>

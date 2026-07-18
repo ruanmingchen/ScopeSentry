@@ -1,7 +1,7 @@
 <script setup lang="tsx">
 import { ContentWrap } from '@/components/ContentWrap'
 import { useI18n } from '@/hooks/web/useI18n'
-import { ref, reactive, h, onMounted, resolveComponent } from 'vue'
+import { ref, reactive, h, onMounted } from 'vue'
 import { ArrowDown } from '@element-plus/icons-vue'
 import {
   ElButton,
@@ -19,8 +19,6 @@ import {
   ElIcon,
   ElRadioGroup,
   ElRadioButton,
-  ElSelect,
-  ElOption,
   ElTreeSelect
 } from 'element-plus'
 import { Table, TableColumn } from '@/components/Table'

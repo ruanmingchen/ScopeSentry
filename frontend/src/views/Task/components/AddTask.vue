@@ -18,14 +18,12 @@ import {
   FormInstance,
   ElSelect,
   ElMessage,
-  ElInputNumber,
   CheckboxValueType,
-  ElText,
   ElTreeSelect,
   ElDrawer
 } from 'element-plus'
 import { useI18n } from '@/hooks/web/useI18n'
-import { onMounted, reactive, ref, toRefs, watch } from 'vue'
+import { onMounted, reactive, ref, watch } from 'vue'
 import { getNodeDataOnlineApi } from '@/api/node'
 import {
   addScheduledTaskApi,
@@ -95,7 +93,7 @@ const rules = reactive<FormRules<RuleForm>>({
     {
       message: '0-24',
       trigger: 'change',
-      validator: (rule, value, callback) => {
+      validator: (_rule, value, callback) => {
         console.log(value)
         if (!value) {
           callback(new Error('0-24'))
@@ -113,7 +111,7 @@ const rules = reactive<FormRules<RuleForm>>({
     {
       message: '0-60',
       trigger: 'change',
-      validator: (rule, value, callback) => {
+      validator: (_rule, value, callback) => {
         console.log(value)
         if (!value) {
           callback(new Error('0-60'))
