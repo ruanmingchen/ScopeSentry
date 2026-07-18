@@ -376,7 +376,7 @@ const delSelect = async () => {
     v-model="dialogVisible"
     :title="t('configuration.newWebhookConfig')"
     center
-    style="border-radius: 15px; box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.3)"
+    style="border-radius: 15px; box-shadow: 5px 5px 10px rgb(0 0 0 / 30%)"
     maxHeight="100"
   >
     <ElText class="mx-2" type="danger" size="small" style="position: relative; left: 2rem">{{

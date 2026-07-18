@@ -275,12 +275,12 @@ const handleUpdate = async () => {
     v-model="dialogVisible"
     :title="fingerprintForm.id ? $t('common.edit') : $t('common.new')"
     width="800px"
-    style="border-radius: 15px; box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.3)"
+    style="border-radius: 15px; box-shadow: 5px 5px 10px rgb(0 0 0 / 30%)"
     :maxHeight="550"
   >
     <ElRow style="margin-bottom: 15px">
       <ElCol :span="24">
-        <ElText class="mx-1" style="color: #409eff; font-size: 14px">
+        <ElText class="mx-1" style="font-size: 14px; color: #409eff">
           {{ t('fingerprint.visualGeneratorTip') }}
           <a
             href="https://plugin.scope-sentry.top/fingers"

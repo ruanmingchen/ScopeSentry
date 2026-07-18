@@ -528,7 +528,7 @@ const save = async () => {
                 readonly
                 style="background-color: #f5f5f5"
               />
-              <div style="font-size: 12px; color: #909399; margin-top: 4px">
+              <div style="margin-top: 4px; font-size: 12px; color: #909399">
                 {{ t('plugin.parameterTip') }}
               </div>
             </ElFormItem>
@@ -563,6 +563,8 @@ const save = async () => {
 </template>
 
 <style scoped>
+/* stylelint-disable order/order -- responsive overrides must follow base rules */
+
 .header-container {
   display: flex;
   justify-content: center;
@@ -574,29 +576,29 @@ const save = async () => {
 .code-editor-container {
   height: calc(100vh - 300px);
   min-height: 500px;
+  overflow: hidden;
   background: #1e1e1e;
   border-radius: 8px;
-  overflow: hidden;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 12px rgb(0 0 0 / 10%);
 }
 
 .code-editor {
-  height: 100%;
   width: 100%;
+  height: 100%;
 }
 
 /* 固定底部操作栏 */
 .action-bar {
   position: sticky;
   bottom: 0;
+  z-index: 10;
   display: flex;
-  justify-content: flex-end;
-  gap: 12px;
   padding: 16px 0;
+  margin-top: 20px;
   background: var(--el-bg-color);
   border-top: 1px solid var(--el-border-color-light);
-  margin-top: 20px;
-  z-index: 10;
+  justify-content: flex-end;
+  gap: 12px;
 }
 
 /* 确保标签页内容有足够的内边距 */
@@ -612,7 +614,7 @@ const save = async () => {
 }
 
 :deep(.cm-scroller) {
-  font-family: 'Fira Code', 'Consolas', 'Monaco', 'Courier New', monospace;
+  font-family: 'Fira Code', Consolas, Monaco, 'Courier New', monospace;
 }
 
 :deep(.cm-focused) {
@@ -620,10 +622,12 @@ const save = async () => {
 }
 
 /* 响应式调整 */
-@media (max-height: 800px) {
+@media (height <= 800px) {
   .code-editor-container {
     height: calc(100vh - 250px);
     min-height: 400px;
   }
 }
+
+/* stylelint-enable order/order */
 </style>

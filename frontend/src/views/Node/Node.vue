@@ -1,7 +1,7 @@
 <script setup lang="tsx">
 import { ContentWrap } from '@/components/ContentWrap'
 import { useI18n } from '@/hooks/web/useI18n'
-import { ref, reactive, h, watch } from 'vue'
+import { ref, reactive, h } from 'vue'
 import { ElCol, ElRow, ElScrollbar, ElTag, ElTooltip } from 'element-plus'
 import { Table, TableColumn } from '@/components/Table'
 import { useTable } from '@/hooks/web/useTable'
@@ -83,7 +83,7 @@ const nodeColums = reactive<TableColumn[]>([
           round: true,
           effect: 'plain',
           hit: true,
-          type: numericValue < 50 ? '' : numericValue < 80 ? 'warning' : 'danger'
+          type: numericValue < 50 ? undefined : numericValue < 80 ? 'warning' : 'danger'
         },
         () => numericValue + '%'
       )
@@ -102,7 +102,7 @@ const nodeColums = reactive<TableColumn[]>([
           round: true,
           effect: 'plain',
           hit: true,
-          type: numericValue < 50 ? '' : numericValue < 80 ? 'warning' : 'danger'
+          type: numericValue < 50 ? undefined : numericValue < 80 ? 'warning' : 'danger'
         },
         () => numericValue + '%'
       )
@@ -299,7 +299,7 @@ const closepluginDialogVisible = () => {
     v-model="dialogVisible"
     :title="$t('common.config')"
     center
-    style="border-radius: 15px; box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.3)"
+    style="border-radius: 15px; box-shadow: 5px 5px 10px rgb(0 0 0 / 30%)"
     :maxHeight="maxHeight"
   >
     <Configuration :closeDialog="closeDialog" :nodeConfForm="detailData" :getList="getList" />
@@ -308,7 +308,7 @@ const closepluginDialogVisible = () => {
     v-model="logDialogVisible"
     :title="t('node.log')"
     center
-    style="border-radius: 15px; box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.3)"
+    style="border-radius: 15px; box-shadow: 5px 5px 10px rgb(0 0 0 / 30%)"
     :maxHeight="maxHeight"
   >
     <ElScrollbar ref="scrollbarRef">
@@ -323,7 +323,7 @@ const closepluginDialogVisible = () => {
     v-model="pluginDialogVisible"
     :title="t('node.plugin')"
     center
-    style="border-radius: 15px; box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.3)"
+    style="border-radius: 15px; box-shadow: 5px 5px 10px rgb(0 0 0 / 30%)"
     :maxHeight="maxHeight"
   >
     <plugin :closeDialog="closepluginDialogVisible" :name="nodeName" />

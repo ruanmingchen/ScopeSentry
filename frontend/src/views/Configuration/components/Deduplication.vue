@@ -228,9 +228,11 @@ const DeduplicationConfigLoading = ref(false)
   align-items: center;
   height: 100%;
 }
+
 .el-alert {
   margin: 20px 0 0;
 }
+
 .el-alert:first-child {
   margin: 0;
 }

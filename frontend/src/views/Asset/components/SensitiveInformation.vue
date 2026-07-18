@@ -17,8 +17,7 @@ import {
   ElButton,
   InputInstance,
   ElSelect,
-  ElOption,
-  ElLink
+  ElOption
 } from 'element-plus'
 import { Dialog } from '@/components/Dialog'
 import { Table, TableColumn } from '@/components/Table'
@@ -33,7 +32,6 @@ import {
   getSensitiveResultNumberApi,
   updateStatusApi
 } from '@/api/asset'
-import { Icon } from '@iconify/vue'
 import { BaseButton } from '@/components/Button'
 import Csearch from '../search/Csearch.vue'
 import { RowState } from '@/api/asset/types'
@@ -43,7 +41,7 @@ interface Project {
   label: string
   children?: Project[]
 }
-const props = defineProps<{
+defineProps<{
   projectList: Project[]
   taskList: { id: string; name: string }[]
 }>()
@@ -576,7 +574,7 @@ const drawerAggregationData = computed<SensitiveAggregation[]>(() => {
             <div
               v-for="item in aggregationData"
               :key="item.name"
-              style="display: flex; align-items: center; cursor: pointer; margin-bottom: 10px"
+              style="display: flex; margin-bottom: 10px; cursor: pointer; align-items: center"
               @click="changeTags('sname', item.name)"
             >
               <ElTag
@@ -649,7 +647,7 @@ const drawerAggregationData = computed<SensitiveAggregation[]>(() => {
     v-model="DialogVisible"
     :title="t('asset.detail')"
     center
-    style="border-radius: 15px; box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.3)"
+    style="border-radius: 15px; box-shadow: 5px 5px 10px rgb(0 0 0 / 30%)"
     width="70%"
     :max-height="maxHeight"
   >
@@ -693,7 +691,7 @@ const drawerAggregationData = computed<SensitiveAggregation[]>(() => {
     </ElTable>
   </ElDrawer>
   <Dialog v-model="ViewInfoDialogVisible" :title="infNmae">
-    <div v-for="(item, index) in infoArray" :key="index">
+    <div v-for="(item, itemIndex) in infoArray" :key="itemIndex">
       <p>{{ item }}</p>
     </div>
   </Dialog>
@@ -712,24 +710,27 @@ const drawerAggregationData = computed<SensitiveAggregation[]>(() => {
 .colored-select-popper .el-select-dropdown__item {
   color: inherit;
 }
+
 .agg-scroll {
+  // Firefox
+  scrollbar-width: thin;
+  scrollbar-color: rgb(0 0 0 / 30%) transparent;
   // WebKit 美化
   &::-webkit-scrollbar {
     width: 8px;
   }
+
   &::-webkit-scrollbar-track {
     background: transparent;
   }
+
   &::-webkit-scrollbar-thumb {
-    background-color: rgba(0, 0, 0, 0.2);
+    background-color: rgb(0 0 0 / 20%);
     border-radius: 6px;
   }
-  &::-webkit-scrollbar-thumb:hover {
-    background-color: rgba(0, 0, 0, 0.3);
-  }
 
-  // Firefox
-  scrollbar-width: thin;
-  scrollbar-color: rgba(0, 0, 0, 0.3) transparent;
+  &::-webkit-scrollbar-thumb:hover {
+    background-color: rgb(0 0 0 / 30%);
+  }
 }
 </style>

@@ -1,6 +1,6 @@
 <script setup lang="tsx">
 import { useI18n } from '@/hooks/web/useI18n'
-import { Ref, h, nextTick, onMounted, reactive, ref, watch } from 'vue'
+import { Ref, h, nextTick, reactive, ref } from 'vue'
 import { useTable } from '@/hooks/web/useTable'
 import { Dialog } from '@/components/Dialog'
 import {
@@ -27,7 +27,6 @@ import {
   deleteTagApi,
   getAssetApi,
   getAssetCardApi,
-  getAssetScreenshotApi,
   getAssetStatisticsPortApi,
   getAssetStatisticsTypeApi,
   getAssetStatisticsappApi,
@@ -36,20 +35,17 @@ import {
 } from '@/api/asset'
 import { Icon } from '@/components/Icon'
 import { BaseButton } from '@/components/Button'
-import { useRouter } from 'vue-router'
 import Csearch from '../search/Csearch.vue'
 import { createImageViewer } from '@/components/ImageViewer'
 import { AssetData, RowState } from '@/api/asset/types'
 import AssetDetail2 from '../detail/AssetDetail2.vue'
-import { url } from 'inspector'
-const { push } = useRouter()
 const { t } = useI18n()
 interface Project {
   value: string
   label: string
   children?: Project[]
 }
-const props = defineProps<{
+defineProps<{
   projectList: Project[]
   taskList: { id: string; name: string }[]
 }>()
@@ -583,18 +579,10 @@ let crudSchemas = reactive<CrudSchema[]>([
   }
 ])
 
-const getScreenshot = async (id) => {
-  const response = await getAssetScreenshotApi(id)
-  return response.data.screenshot
-}
 const filterChange = async (newFilters: any) => {
   Object.assign(filter, newFilters)
   getList()
 }
-const action = (id: string) => {
-  push(`/asset-information/asset-detail?id=${id}`)
-}
-
 const handleImageClick = (screenshot: string) => {
   createImageViewer({
     urlList: [screenshot]
@@ -984,7 +972,7 @@ const confirmSelectedIcons = () => {
               <div
                 class="icon-collapse-title"
                 ref="iconTitleRef"
-                style="display: inline-block; position: relative"
+                style="position: relative; display: inline-block"
               >
                 <ElText tag="b" size="small">Icon</ElText>
               </div>
@@ -1073,9 +1061,9 @@ const confirmSelectedIcons = () => {
     <ElRow :gutter="20" type="flex" justify="start" wrap>
       <ElCol
         :span="6"
-        v-for="(site, index) in websites"
-        :key="index"
-        style="margin-bottom: 20px; display: flex; flex-direction: column; height: 350px"
+        v-for="(site, siteIndex) in websites"
+        :key="siteIndex"
+        style="display: flex; height: 350px; margin-bottom: 20px; flex-direction: column"
       >
         <ElCard
           :body-style="{ padding: '0px', height: '100%', width: '100%' }"
@@ -1085,14 +1073,14 @@ const confirmSelectedIcons = () => {
           <div
             v-if="imageLoadStates[site.ResponseBodyHash] !== 'loaded'"
             style="
+              display: flex;
               width: 100%;
               height: 100%;
               max-height: 270px;
+              color: #ccc;
               background-color: #f0f0f0;
-              display: flex;
               justify-content: center;
               align-items: center;
-              color: #ccc;
             "
           >
             <span v-if="site.type == 'http'">No pictures available</span>
@@ -1182,7 +1170,7 @@ const confirmSelectedIcons = () => {
     v-model="detailVisible"
     :title="t('asset.detail')"
     center
-    style="border-radius: 15px; box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.3)"
+    style="border-radius: 15px; box-shadow: 5px 5px 10px rgb(0 0 0 / 30%)"
     width="50%"
   >
     <AssetDetail2 :id="detailId" :host="detailhost" :ip="detailip" :port="detailport" />
@@ -1197,73 +1185,84 @@ const confirmSelectedIcons = () => {
 </style>
 <style lang="less" scoped>
 .icon-selection-float-abs {
-  left: 0; // 靠左对齐icon块
   bottom: 100%; // 下边界紧贴icon块上边界
-  margin-bottom: 4px; // 微小间隔
+  left: 0; // 靠左对齐icon块
   z-index: 220;
+  min-width: 120px;
+  padding: 8px 14px 10px;
+  margin-bottom: 4px; // 微小间隔
   background: #fff;
+  border: 1px solid #e3e4e6;
   border-radius: 10px;
   box-shadow: 0 2px 8px #aaa;
-  padding: 8px 14px 10px 14px;
-  min-width: 120px;
-  border: 1px solid #e3e4e6;
 }
+
 .icon-collapse-title {
   position: relative;
   z-index: 10;
 }
+
 .selected-icon {
   border: 2px solid #409eff;
-  box-shadow: 0 0 4px #409eff;
   border-radius: 5px;
+  box-shadow: 0 0 4px #409eff;
 }
+
 .icon-selection-float {
   position: absolute;
-  right: 8px;
   top: 2px;
+  right: 8px;
   z-index: 100;
+  min-width: 120px;
+  padding: 8px 14px 10px;
   background: #fff;
+  border: 1px solid #e3e4e6;
   border-radius: 10px;
   box-shadow: 0 2px 8px #aaa;
-  padding: 8px 14px 10px 14px;
-  min-width: 120px;
-  border: 1px solid #e3e4e6;
+
   /* 可根据实际位置微调 */
 }
+
 .float-header {
   display: flex;
+  margin-bottom: 4px;
+  font-size: 12px;
+  color: #555;
   justify-content: space-between;
   align-items: center;
-  color: #555;
-  font-size: 12px;
-  margin-bottom: 4px;
 }
+
 .icon-selection-close {
-  color: #bbb;
-  font-size: 18px;
-  cursor: pointer;
   margin-left: 12px;
+  font-size: 18px;
+  color: #bbb;
+  cursor: pointer;
   transition: color 0.2s;
 }
+
 .icon-selection-close:hover {
   color: #ff4949;
 }
+
 .float-body {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
 }
+
 .icon-selection-img {
   margin: 0 2px 2px 0;
 }
+
 .icon-selection-img img {
   width: 22px;
   height: 22px;
-  border-radius: 4px;
-  border: 1px solid #e3e3e3;
   margin-right: 2px;
   background: #fafafa;
+  border: 1px solid #e3e3e3;
+  border-radius: 4px;
 }
+
 .float-confirm {
   margin-left: 10px;
 }
@@ -1273,7 +1272,6 @@ const confirmSelectedIcons = () => {
   .el-table__body-wrapper {
     // 启用硬件加速
     transform: translateZ(0);
-    -webkit-transform: translateZ(0);
     will-change: scroll-position;
     // 优化滚动性能
     -webkit-overflow-scrolling: touch;
@@ -1282,7 +1280,6 @@ const confirmSelectedIcons = () => {
     // 防止滚动时重排
     .el-table__body {
       transform: translateZ(0);
-      -webkit-transform: translateZ(0);
     }
   }
 
@@ -1291,7 +1288,6 @@ const confirmSelectedIcons = () => {
     .el-scrollbar__wrap {
       // 启用硬件加速
       transform: translateZ(0);
-      -webkit-transform: translateZ(0);
       will-change: scroll-position;
       -webkit-overflow-scrolling: touch;
     }
@@ -1301,7 +1297,6 @@ const confirmSelectedIcons = () => {
   .el-scrollbar__bar {
     // 启用硬件加速
     transform: translateZ(0);
-    -webkit-transform: translateZ(0);
   }
 }
 
@@ -1313,7 +1308,6 @@ const confirmSelectedIcons = () => {
   .scrollbar-demo-item {
     // 启用硬件加速
     transform: translateZ(0);
-    -webkit-transform: translateZ(0);
   }
 }
 </style>

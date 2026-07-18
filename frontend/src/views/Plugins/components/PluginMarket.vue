@@ -424,13 +424,13 @@ const confirmTokenAndInstall = async () => {
 }
 
 .plugin-market-card {
-  border-radius: 12px;
   overflow: hidden;
+  border-radius: 12px;
 
   :deep(.el-card__body) {
-    border-radius: 12px;
-    overflow: hidden;
     padding: 0;
+    overflow: hidden;
+    border-radius: 12px;
   }
 }
 
@@ -450,9 +450,9 @@ const confirmTokenAndInstall = async () => {
   line-height: 1.6;
 
   .label {
+    margin-right: 5px;
     font-weight: 600;
     color: #606266;
-    margin-right: 5px;
   }
 
   .value {
@@ -462,12 +462,12 @@ const confirmTokenAndInstall = async () => {
   &.introduction {
     .value {
       display: -webkit-box;
+      overflow: hidden;
+      color: #909399;
+      text-overflow: ellipsis;
+      -webkit-box-orient: vertical;
       -webkit-line-clamp: 2;
       line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      color: #909399;
     }
   }
 }
@@ -481,9 +481,9 @@ const confirmTokenAndInstall = async () => {
 }
 
 .empty-state {
-  text-align: center;
   padding: 60px 20px;
-  color: #909399;
   font-size: 16px;
+  color: #909399;
+  text-align: center;
 }
 </style>

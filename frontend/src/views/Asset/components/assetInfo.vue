@@ -98,7 +98,7 @@ const getAssetData = async () => {
   console.log(currentPage.value)
   console.log(searchParams.value)
   try {
-    const res = await getAssetApi(searchParams.value, currentPage.value, pageSize.value)
+    const res = await getAssetApi(searchParams.value, currentPage.value, pageSize.value, {})
     console.log(res)
   } catch (error) {
     console.error('Error fetching node data:', error)
@@ -112,10 +112,10 @@ const textarea = ref(
   '111111111111xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx111111111111xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx11111111111111111xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx11111111111111111xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx11111111111111111xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx11111111111111111xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx11111111111111111xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx11111111111111111xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx11111xxxxxxxxxxxxxxxxxxx11111'
 )
 
-type Item = { type: TagProps['type']; label: string }
+type Item = { type?: TagProps['type']; label: string }
 
 const items = ref<Array<Item>>([
-  { type: '', label: 'Tag 1' },
+  { label: 'Tag 1' },
   { type: 'success', label: 'Tag 2' },
   { type: 'info', label: 'Tag 3' },
   { type: 'danger', label: 'Tag 4' },
@@ -169,7 +169,7 @@ const items = ref<Array<Item>>([
                 <ElLink
                   :underline="false"
                   href="https://xxxxxxxx.top"
-                  style="color: var(--el-color-primary); font-size: large"
+                  style="font-size: large; color: var(--el-color-primary)"
                 >
                   127.0.0.1
                 </ElLink>
@@ -231,14 +231,16 @@ const items = ref<Array<Item>>([
 .el-button {
   margin-top: 10px;
 }
+
 .el-textarea {
   --el-input-focus-border-color: #a8abb2;
 }
+
 .el-tabs__item {
-  flex: 1;
-  text-align: center;
-  height: 100%;
   display: flex;
+  height: 100%;
+  text-align: center;
+  flex: 1;
   align-items: center;
   justify-content: center;
 }

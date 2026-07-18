@@ -1,17 +1,8 @@
 <script setup lang="tsx">
 import { ContentWrap } from '@/components/ContentWrap'
 import { useI18n } from '@/hooks/web/useI18n'
-import { ref, reactive, h, onMounted } from 'vue'
-import {
-  ElButton,
-  ElCol,
-  ElInput,
-  ElRow,
-  ElText,
-  ElMessageBox,
-  ElSwitch,
-  ElDrawer
-} from 'element-plus'
+import { ref, reactive, onMounted } from 'vue'
+import { ElButton, ElCol, ElInput, ElRow, ElText, ElMessageBox, ElDrawer } from 'element-plus'
 import { Table, TableColumn } from '@/components/Table'
 import { useTable } from '@/hooks/web/useTable'
 import { useIcon } from '@/hooks/web/useIcon'

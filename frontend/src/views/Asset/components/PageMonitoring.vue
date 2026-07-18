@@ -34,7 +34,7 @@ interface Project {
   label: string
   children?: Project[]
 }
-const props = defineProps<{
+defineProps<{
   projectList: Project[]
   taskList: { id: string; name: string }[]
 }>()
@@ -329,10 +329,6 @@ const setMaxHeight = () => {
   maxHeight.value = screenHeight * 0.7
 }
 const filter = reactive<{ [key: string]: any }>({})
-const filterChange = async (newFilters: any) => {
-  Object.assign(filter, newFilters)
-  getList()
-}
 const handleFilterSearch = (data: any, newFilters: any) => {
   Object.assign(filter, newFilters)
   searchParams.value = data
@@ -428,7 +424,7 @@ const getFilter = () => {
     v-model="HistoryDiffDialogVisible"
     title="Body Diff  (Last -> Current)"
     center
-    style="border-radius: 15px; box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.3)"
+    style="border-radius: 15px; box-shadow: 5px 5px 10px rgb(0 0 0 / 30%)"
     width="80%"
     :max-height="maxHeight"
   >

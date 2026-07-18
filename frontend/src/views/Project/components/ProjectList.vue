@@ -9,8 +9,6 @@ import {
   ElPagination,
   ElCheckbox,
   ElSwitch,
-  ElForm,
-  ElFormItem,
   ElCheckboxGroup
 } from 'element-plus'
 import { useI18n } from '@/hooks/web/useI18n'
@@ -212,7 +210,7 @@ const action = (id: string) => {
     v-model="dialogVisible"
     :title="t('common.edit')"
     center
-    style="border-radius: 15px; box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.3)"
+    style="border-radius: 15px; box-shadow: 5px 5px 10px rgb(0 0 0 / 30%)"
   >
     <AddProject
       :closeDialog="closeDialog"
@@ -226,29 +224,31 @@ const action = (id: string) => {
 .avatar {
   width: 45px;
   height: 45px;
-  line-height: 45px;
   font-size: 24px;
+  line-height: 45px;
 }
 
 .avatar-placeholder {
   background-color: cornflowerblue;
 }
+
 .demo-tabs > .el-tabs__content {
   padding: 32px;
-  color: #6b778c;
   font-size: 32px;
   font-weight: 600;
+  color: #6b778c;
 }
+
 .name {
   margin-bottom: 12px;
-  font-weight: 700;
   font-size: 16px;
+  font-weight: 700;
 }
 
 .assets-info {
-  color: #b1b3b8;
-  font-size: 11px;
   position: relative;
   top: -6px;
+  font-size: 11px;
+  color: #b1b3b8;
 }
 </style>

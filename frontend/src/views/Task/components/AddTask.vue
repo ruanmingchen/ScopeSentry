@@ -18,14 +18,12 @@ import {
   FormInstance,
   ElSelect,
   ElMessage,
-  ElInputNumber,
   CheckboxValueType,
-  ElText,
   ElTreeSelect,
   ElDrawer
 } from 'element-plus'
 import { useI18n } from '@/hooks/web/useI18n'
-import { onMounted, reactive, ref, toRefs, watch } from 'vue'
+import { onMounted, reactive, ref, watch } from 'vue'
 import { getNodeDataOnlineApi } from '@/api/node'
 import {
   addScheduledTaskApi,
@@ -95,7 +93,7 @@ const rules = reactive<FormRules<RuleForm>>({
     {
       message: '0-24',
       trigger: 'change',
-      validator: (rule, value, callback) => {
+      validator: (_rule, value, callback) => {
         console.log(value)
         if (!value) {
           callback(new Error('0-24'))
@@ -113,7 +111,7 @@ const rules = reactive<FormRules<RuleForm>>({
     {
       message: '0-60',
       trigger: 'change',
-      validator: (rule, value, callback) => {
+      validator: (_rule, value, callback) => {
         console.log(value)
         if (!value) {
           callback(new Error('0-60'))
@@ -625,7 +623,7 @@ getProjectList()
         </ElCol>
       </ElRow>
     </ElFormItem>
-    <ElDivider content-position="center" style="width: 60%; left: 20%">{{
+    <ElDivider content-position="center" style="left: 20%; width: 60%">{{
       t('task.duplicates')
     }}</ElDivider>
     <ElRow>
@@ -640,7 +638,7 @@ getProjectList()
         </ElFormItem>
       </ElCol>
     </ElRow>
-    <ElDivider content-position="center" style="width: 60%; left: 20%">{{
+    <ElDivider content-position="center" style="left: 20%; width: 60%">{{
       t('router.scanTemplate')
     }}</ElDivider>
     <ElFormItem :label="t('router.scanTemplate')" prop="template">
@@ -658,10 +656,10 @@ getProjectList()
                 <span
                   style="
                     float: left;
+                    width: 100%;
                     overflow: hidden;
                     text-overflow: ellipsis;
                     white-space: nowrap;
-                    width: 100%;
                   "
                 >
                   {{ item.label }}

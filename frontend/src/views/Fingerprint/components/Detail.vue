@@ -139,10 +139,10 @@ const submitForm = async () => {
 }
 
 .editor-wrapper {
-  flex: 1;
+  display: flex;
   min-height: 0;
   margin-bottom: 0;
-  display: flex;
+  flex: 1;
   flex-direction: column;
 }
 
@@ -150,19 +150,19 @@ const submitForm = async () => {
   width: 100%;
   height: 100%;
   min-height: 350px;
-  border-radius: 8px;
   overflow: hidden;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
   border: 1px solid var(--el-border-color);
+  border-radius: 8px;
+  box-shadow: 0 2px 12px rgb(0 0 0 / 15%);
 }
 
 .action-bar {
   display: flex;
+  padding: 4px 0;
+  margin-top: 8px;
+  border-top: 1px solid var(--el-border-color-light);
   justify-content: flex-end;
   gap: 12px;
-  padding: 4px 0;
-  border-top: 1px solid var(--el-border-color-light);
-  margin-top: 8px;
   flex-shrink: 0;
 }
 

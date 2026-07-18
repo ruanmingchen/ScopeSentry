@@ -178,7 +178,7 @@ const selectedRowIds = ref([])
     v-model="dialogVisible"
     :title="t('project.addProject')"
     center
-    style="border-radius: 15px; box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.3)"
+    style="border-radius: 15px; box-shadow: 5px 5px 10px rgb(0 0 0 / 30%)"
   >
     <AddProject
       :closeDialog="closeDialog"
@@ -191,8 +191,8 @@ const selectedRowIds = ref([])
 <style>
 .demo-tabs > .el-tabs__content {
   padding: 32px;
-  color: #6b778c;
   font-size: 32px;
   font-weight: 600;
+  color: #6b778c;
 }
 </style>

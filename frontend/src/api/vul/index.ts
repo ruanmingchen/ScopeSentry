@@ -23,9 +23,7 @@ export const getVulResultDataApi = (
 }
 
 // eslint-disable-next-line prettier/prettier
-export const getVulDetailApi = (
-  hash: string
-): Promise<IResponse<vulDetailResponse>> => {
+export const getVulDetailApi = (hash: string): Promise<IResponse<vulDetailResponse>> => {
   return request.post({
     url: '/api/assets/vulnerability/detail',
     data: { hash }

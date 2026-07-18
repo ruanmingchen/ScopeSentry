@@ -580,7 +580,7 @@ defineExpose({
     <template #title>
       <div style="display: flex; align-items: center; gap: 16px; width: 100%">
         <span style="font-weight: 500; white-space: nowrap">{{ DialogTitle }}</span>
-        <span style="color: #f56c6c; font-size: 12px; font-weight: normal; line-height: 1.4">
+        <span style="font-size: 12px; font-weight: normal; line-height: 1.4; color: #f56c6c">
           {{ t('plugin.parameterConfigTip') }}
         </span>
       </div>
@@ -616,15 +616,15 @@ defineExpose({
       <ElScrollbar ref="logScrollbarRef" style="flex: 1; height: 0">
         <div
           style="
+            min-height: 100%;
             padding: 16px;
-            background: #1e1e1e;
-            color: #d4d4d4;
-            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-family: Consolas, Monaco, 'Courier New', monospace;
             font-size: 13px;
             line-height: 1.6;
-            min-height: 100%;
-            white-space: pre-wrap;
+            color: #d4d4d4;
             word-wrap: break-word;
+            white-space: pre-wrap;
+            background: #1e1e1e;
           "
         >
           <div v-if="logSearchText && filteredLogContent">
@@ -637,21 +637,21 @@ defineExpose({
           <div v-else-if="logContent">
             {{ logContent }}
           </div>
-          <div v-else style="color: #888; text-align: center; padding: 40px">
+          <div v-else style="padding: 40px; color: #888; text-align: center">
             {{ t('common.noData') }}
           </div>
         </div>
       </ElScrollbar>
       <div
         style="
+          display: flex;
           padding: 16px;
           border-top: 1px solid var(--el-border-color);
-          display: flex;
           justify-content: space-between;
           align-items: center;
         "
       >
-        <div style="color: var(--el-text-color-secondary); font-size: 12px">
+        <div style="font-size: 12px; color: var(--el-text-color-secondary)">
           <span v-if="logSearchText">
             {{ t('common.searchResult') }}:
             {{ filteredLogContent.split('\n').filter((l) => l).length }}
@@ -679,7 +679,7 @@ defineExpose({
     :title="t('plugin.key')"
     center
     width="30%"
-    style="max-width: 400px; height: 200px"
+    style="height: 200px; max-width: 400px"
   >
     <div class="flex flex-col gap-2">
       <el-tooltip class="item" effect="dark" :content="t('plugin.keyMsg')" placement="top">

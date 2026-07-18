@@ -1,12 +1,12 @@
 <script setup lang="tsx">
 import { useI18n } from '@/hooks/web/useI18n'
-import { h, nextTick, reactive, Ref, ref } from 'vue'
+import { reactive, ref } from 'vue'
 import { onMounted, onUnmounted } from 'vue'
 import { useTable } from '@/hooks/web/useTable'
 import { ElCard, ElPagination, ElRow, ElCol, ElTag } from 'element-plus'
 import { Table, TableColumn } from '@/components/Table'
 import { CrudSchema, useCrudSchemas } from '@/hooks/web/useCrudSchemas'
-import { addTagApi, deleteTagApi, getIPAssetApi } from '@/api/asset'
+import { getIPAssetApi } from '@/api/asset'
 import Csearch from '../search/Csearch.vue'
 const { t } = useI18n()
 interface Project {
@@ -14,7 +14,7 @@ interface Project {
   label: string
   children?: Project[]
 }
-const props = defineProps<{
+defineProps<{
   projectList: Project[]
   taskList: { id: string; name: string }[]
 }>()
@@ -209,7 +209,7 @@ const handleClose = (tag: string) => {
 const getFilter = () => {
   return filter
 }
-const spanMethod = ({ row, column, rowIndex, columnIndex }) => {
+const spanMethod = ({ row, columnIndex }) => {
   // columnIndex:
   // 0 = selection (复选框列)
   // 1 = IP
@@ -307,6 +307,7 @@ const spanMethod = ({ row, column, rowIndex, columnIndex }) => {
 .el-button {
   margin-top: 10px;
 }
+
 :deep(.el-table .cell.el-tooltip) {
   white-space: pre-line;
 }

@@ -257,6 +257,7 @@ const changeDeleteDisplay = async () => {
 .el-button {
   margin-top: 10px;
 }
+
 :deep(.el-table .cell.el-tooltip) {
   white-space: pre-line;
 }

@@ -1,7 +1,7 @@
 <script setup lang="tsx">
 import { ContentWrap } from '@/components/ContentWrap'
 import { useI18n } from '@/hooks/web/useI18n'
-import { nextTick, onMounted, reactive, ref, watch } from 'vue'
+import { reactive, ref, watch } from 'vue'
 import {
   ElCol,
   ElRow,
@@ -43,7 +43,7 @@ const props = defineProps<{
     explain: string
   }[]
   index: string
-  getElTableExpose: () => void
+  getElTableExpose: () => Promise<ComponentRef<typeof ElTable> | undefined>
   handleFilterSearch: (string, any) => void
   projectList: Project[]
   taskList: { id: string; name: string }[]
@@ -165,7 +165,7 @@ const ids = ref<string[]>([])
 
 const getIds = async () => {
   const elTableExpose = await props.getElTableExpose()
-  const selectedRows = elTableExpose?.getSelectionRows() || []
+  const selectedRows = elTableExpose?.getSelectionRows() ?? []
   ids.value = selectedRows.map((row) => row.id)
   return ids.value
 }
@@ -277,14 +277,14 @@ const filterChange = async () => {
 }
 watch(
   () => projectValue.value,
-  (newValue) => {
+  () => {
     filterChange()
   }
 )
 
 watch(
   () => taskValue.value,
-  (newValue) => {
+  () => {
     filterChange()
   }
 )
@@ -343,21 +343,15 @@ function handleCloseTag(tag: string) {
     console.warn('handleClose function is not defined')
   }
 }
-function getIconByHash(hash: string) {
-  return props.iconData?.find((item) => item.icon_hash === hash)
-}
-function clearAllTags() {
-  localDynamicTags.value = []
-  if (props.handleClose) {
-    props.handleClose('close')
-  }
-}
 const emit = defineEmits<{
   (event: 'update-column-visibility', payload: { field: string; hidden: boolean }): void
 }>()
 // 处理开关变化，通知父组件
 const handleSwitchChange = (field) => {
   emit('update-column-visibility', { field: field.field, hidden: field.hidden })
+}
+const handleStatisticsHiddenChange = () => {
+  props.changeStatisticsHidden?.(localStatisticsHidden.value)
 }
 const localStatisticsHidden = ref(props.statisticsHidden)
 const refreshPage = () => {
@@ -422,7 +416,7 @@ const openCreateTask = async () => {
           </template>
           <template #default="{ item }">
             <span style="float: left">{{ item.keyword || item.operator }}</span>
-            <span style="float: right; color: var(--el-text-color-secondary); font-size: 13px">
+            <span style="float: right; font-size: 13px; color: var(--el-text-color-secondary)">
               {{ item.explain || item.meaning }}
             </span>
           </template>
@@ -513,7 +507,7 @@ const openCreateTask = async () => {
                 v-model="localStatisticsHidden"
                 :active-value="false"
                 :inactive-value="true"
-                @change="changeStatisticsHidden(localStatisticsHidden)"
+                @change="handleStatisticsHiddenChange"
               />
             </ElDropdownItem>
             <ElDropdownItem divided>
@@ -558,7 +552,7 @@ const openCreateTask = async () => {
       <ElCol :span="24">
         <div class="flex gap-2" style="flex-wrap: wrap">
           <span style="color: #888">{{ t('asset.total') }}</span>
-          <span style="font-weight: bold; color: #333333">{{ props.searchResultCount }}</span>
+          <span style="font-weight: bold; color: #333">{{ props.searchResultCount }}</span>
           <span style="color: #888">{{ t('asset.result') }}</span>
           <!-- <div v-if="index == 'SensitiveResult'">
             <span style="color: #888">{{ t('asset.total') }}</span>
@@ -602,7 +596,7 @@ const openCreateTask = async () => {
     v-model="dialogVisible"
     :title="t('common.querysyntax')"
     center
-    style="border-radius: 15px; box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.3)"
+    style="border-radius: 15px; box-shadow: 5px 5px 10px rgb(0 0 0 / 30%)"
   >
     <ElRow>
       <ElCol>
@@ -634,7 +628,7 @@ const openCreateTask = async () => {
     center
     max-height="300"
     width="70%"
-    style="border-radius: 15px; box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.3)"
+    style="border-radius: 15px; box-shadow: 5px 5px 10px rgb(0 0 0 / 30%)"
   >
     <exportData :index="$props.index" :searchParams="searchParams" :getFilter="$props.getFilter" />
   </Dialog>
@@ -642,7 +636,7 @@ const openCreateTask = async () => {
     v-model="taskDialogVisible"
     :title="DialogTitle"
     center
-    style="border-radius: 15px; box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.3)"
+    style="border-radius: 15px; box-shadow: 5px 5px 10px rgb(0 0 0 / 30%)"
   >
     <AddTask
       :closeDialog="taskCloseDialog"
@@ -658,45 +652,47 @@ const openCreateTask = async () => {
   </Dialog>
 </template>
 <style scoped>
+/* stylelint-disable order/order -- responsive overrides must follow base rules */
+
 /* 搜索工具栏 - 使用 flexbox 布局 */
 .search-toolbar {
   display: flex;
+  width: 100%;
+  min-height: 40px;
+  padding: 0;
+  margin-bottom: 10px;
   align-items: center;
   flex-wrap: nowrap;
-  width: 100%;
-  padding: 0;
-  min-height: 40px;
-  margin-bottom: 10px;
 }
 
 /* 搜索框容器 - 占据主要空间但有限制 */
 .search-input-container {
-  flex: 1 1 600px;
-  min-width: 500px;
-  max-width: 700px;
-  height: 40px;
   display: flex;
-  align-items: center;
+  height: 40px;
+  max-width: 700px;
+  min-width: 500px;
   margin-right: 6px;
+  flex: 1 1 600px;
+  align-items: center;
 }
 
 .search-autocomplete {
   width: 100% !important;
-  min-width: 100% !important;
   max-width: 100% !important;
+  min-width: 100% !important;
 }
 
 /* 确保 ElAutocomplete 输入框高度一致 */
 .search-autocomplete :deep(.el-input__wrapper) {
+  width: 100% !important;
   height: 40px;
   box-shadow: 0 0 0 1px var(--el-input-border-color, var(--el-border-color)) inset;
-  width: 100% !important;
 }
 
 /* 确保 ElAutocomplete 容器宽度 */
 .search-autocomplete :deep(.el-autocomplete) {
-  width: 100% !important;
   display: block;
+  width: 100% !important;
 }
 
 .search-autocomplete :deep(.el-input) {
@@ -710,27 +706,27 @@ const openCreateTask = async () => {
 
 /* 工具栏按钮 */
 .toolbar-btn {
-  flex-shrink: 1;
-  white-space: nowrap;
   height: 40px;
+  min-width: fit-content;
   padding: 0 20px;
   margin: 0;
   margin-right: 6px;
-  min-width: fit-content;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
+  flex-shrink: 1;
 }
 
 /* 任务选择器 */
 .task-select-container {
-  flex-shrink: 1;
-  width: 200px;
-  min-width: 150px;
-  max-width: 200px;
-  height: 40px;
   display: flex;
-  align-items: center;
+  width: 200px;
+  height: 40px;
+  max-width: 200px;
+  min-width: 150px;
   margin-right: 6px;
+  flex-shrink: 1;
+  align-items: center;
 }
 
 .task-select {
@@ -749,14 +745,14 @@ const openCreateTask = async () => {
 
 /* 项目选择器 */
 .project-select-container {
-  flex-shrink: 1;
-  width: 200px;
-  min-width: 150px;
-  max-width: 200px;
-  height: 40px;
   display: flex;
-  align-items: center;
+  width: 200px;
+  height: 40px;
+  max-width: 200px;
+  min-width: 150px;
   margin-right: 6px;
+  flex-shrink: 1;
+  align-items: center;
 }
 
 .project-select {
@@ -775,21 +771,21 @@ const openCreateTask = async () => {
 
 /* 下拉菜单 */
 .toolbar-dropdown {
-  flex-shrink: 1;
-  height: 40px;
   display: flex;
-  align-items: center;
-  margin-right: 6px;
+  height: 40px;
   min-width: fit-content;
+  margin-right: 6px;
+  flex-shrink: 1;
+  align-items: center;
 }
 
 /* 确保下拉菜单中的按钮高度一致 */
 .toolbar-dropdown :deep(.el-button) {
   height: 40px;
   padding: 0 15px;
-  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .toolbar-dropdown .custom-button {
@@ -798,15 +794,15 @@ const openCreateTask = async () => {
 }
 
 .toolbar-dropdown .custom-dropdown {
-  height: 40px;
-  width: 40px;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  width: 40px;
+  height: 40px;
   cursor: pointer;
+  border: 1px solid var(--el-border-color);
   border-radius: 4px;
   transition: background-color 0.3s;
-  border: 1px solid var(--el-border-color);
+  align-items: center;
+  justify-content: center;
 }
 
 .toolbar-dropdown .custom-dropdown:hover {
@@ -816,33 +812,33 @@ const openCreateTask = async () => {
 
 /* 分段控制器 */
 .segment-container {
-  flex-shrink: 0;
   display: flex;
-  align-items: center;
   height: 40px;
-  margin-right: 6px;
   min-width: 80px;
+  margin-right: 6px;
+  flex-shrink: 0;
+  align-items: center;
   order: 999;
 }
 
 .segment-control {
   display: flex;
+  height: 40px;
+  overflow: hidden;
   border: 1px solid #dcdfe6;
   border-radius: 4px;
-  overflow: hidden;
-  height: 40px;
 }
 
 .segment {
-  flex: 1;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  min-width: 40px;
   padding: 0 12px;
   cursor: pointer;
-  transition: all 0.3s;
   background-color: #fff;
-  min-width: 40px;
+  transition: all 0.3s;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
 }
 
 .segment:hover {
@@ -850,20 +846,26 @@ const openCreateTask = async () => {
 }
 
 .segment.active {
-  background-color: var(--el-color-primary);
   color: #fff;
+  background-color: var(--el-color-primary);
 }
 
 .segment.active:hover {
   background-color: var(--el-color-primary);
 }
 
+/* 结果信息行 */
+.result-info-row {
+  margin-top: 10px;
+  clear: both;
+}
+
 /* 响应式设计 */
-@media (max-width: 1600px) {
+@media (width <= 1600px) {
   .search-input-container {
-    flex: 1 1 550px;
-    min-width: 500px;
     max-width: 650px;
+    min-width: 500px;
+    flex: 1 1 550px;
   }
 
   .task-select-container {
@@ -882,11 +884,11 @@ const openCreateTask = async () => {
   }
 }
 
-@media (max-width: 1500px) {
+@media (width <= 1500px) {
   .search-input-container {
-    flex: 1 1 450px;
-    min-width: 350px;
     max-width: 550px;
+    min-width: 350px;
+    flex: 1 1 450px;
   }
 
   .toolbar-btn {
@@ -910,11 +912,11 @@ const openCreateTask = async () => {
   }
 }
 
-@media (max-width: 1400px) {
+@media (width <= 1400px) {
   .search-input-container {
-    flex: 1 1 380px;
-    min-width: 300px;
     max-width: 450px;
+    min-width: 300px;
+    flex: 1 1 380px;
   }
 
   .toolbar-btn {
@@ -938,18 +940,18 @@ const openCreateTask = async () => {
   }
 }
 
-@media (max-width: 1450px) {
+@media (width <= 1450px) {
   .search-toolbar {
     flex-wrap: wrap;
     gap: 8px;
   }
 
   .search-input-container {
-    flex: 1 1 100%;
-    min-width: 100%;
     max-width: 100%;
-    order: 1;
+    min-width: 100%;
     margin-bottom: 8px;
+    flex: 1 1 100%;
+    order: 1;
   }
 
   .toolbar-btn,
@@ -966,7 +968,7 @@ const openCreateTask = async () => {
   }
 }
 
-@media (max-width: 1300px) {
+@media (width <= 1300px) {
   .search-toolbar {
     flex-wrap: wrap;
     gap: 8px;
@@ -974,11 +976,11 @@ const openCreateTask = async () => {
   }
 
   .search-input-container {
-    flex: 1 1 100%;
-    min-width: 100%;
     max-width: 100%;
-    order: 1;
+    min-width: 100%;
     margin-bottom: 8px;
+    flex: 1 1 100%;
+    order: 1;
   }
 
   .toolbar-btn,
@@ -1001,13 +1003,13 @@ const openCreateTask = async () => {
   }
 }
 
-@media (max-width: 1200px) {
+@media (width <= 1200px) {
   .search-toolbar {
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 16px;
     min-height: auto;
     padding-bottom: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    gap: 8px;
   }
 
   .search-input-container {
@@ -1026,11 +1028,11 @@ const openCreateTask = async () => {
   }
 }
 
-@media (max-width: 768px) {
+@media (width <= 768px) {
   .search-toolbar {
-    gap: 6px;
-    margin-bottom: 16px;
     padding-bottom: 8px;
+    margin-bottom: 16px;
+    gap: 6px;
   }
 
   .toolbar-btn {
@@ -1053,13 +1055,7 @@ const openCreateTask = async () => {
   }
 }
 
-/* 结果信息行 */
-.result-info-row {
-  margin-top: 10px;
-  clear: both;
-}
-
-@media (max-width: 1200px) {
+@media (width <= 1200px) {
   .result-info-row {
     margin-top: 16px;
   }
@@ -1067,11 +1063,11 @@ const openCreateTask = async () => {
 
 /* 原有样式 */
 .custom-button:hover {
-  background-color: transparent !important;
   color: inherit !important;
-  box-shadow: none !important;
+  background-color: transparent !important;
   border-color: inherit !important;
   border-width: 1px !important;
+  box-shadow: none !important;
 }
 
 .my-autocomplete .el-scrollbar__view {
@@ -1080,13 +1076,13 @@ const openCreateTask = async () => {
 }
 
 .my-autocomplete li {
-  line-height: normal;
   padding: 7px;
+  line-height: normal;
 }
 
 .my-autocomplete li .name {
-  text-overflow: ellipsis;
   overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .my-autocomplete li .addr {
@@ -1111,4 +1107,6 @@ const openCreateTask = async () => {
 .label-text {
   margin-right: 10px;
 }
+
+/* stylelint-enable order/order */
 </style>

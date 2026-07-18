@@ -1,5 +1,5 @@
 export type DashboardTotalTypes = {
-  asetCount: number
+  assetCount: number
   subdomainCount: number
   sensitiveCount: number
   urlCount: number

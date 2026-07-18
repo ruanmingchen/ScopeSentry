@@ -49,7 +49,7 @@ const nodeColums = reactive<TableColumn[]>([
     field: 'category',
     label: t('common.category'),
     minWidth: 40,
-    formatter: (row, __: TableColumn, value: string) => {
+    formatter: (_row, __: TableColumn, value: string) => {
       return (
         <ElTag type="success" effect="light" size="large">
           {value}
@@ -258,7 +258,7 @@ const downloadFile = async (id, name) => {
     v-model="dialogVisible"
     :title="t('common.new')"
     center
-    style="border-radius: 15px; box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.3)"
+    style="border-radius: 15px; box-shadow: 5px 5px 10px rgb(0 0 0 / 30%)"
     :maxHeight="430"
   >
     <ElForm :model="form" label-width="120px" class="upload-form">
@@ -288,19 +288,19 @@ const downloadFile = async (id, name) => {
 </template>
 <style scoped>
 .avatar-uploader .avatar {
+  display: block;
   width: 178px;
   height: 130px;
-  display: block;
 }
 </style>
 
 <style>
 .avatar-uploader .el-upload {
-  border: 1px dashed var(--el-border-color);
-  border-radius: 6px;
-  cursor: pointer;
   position: relative;
   overflow: hidden;
+  cursor: pointer;
+  border: 1px dashed var(--el-border-color);
+  border-radius: 6px;
   transition: var(--el-transition-duration-fast);
 }
 
@@ -309,10 +309,10 @@ const downloadFile = async (id, name) => {
 }
 
 .el-icon.avatar-uploader-icon {
-  font-size: 28px;
-  color: #8c939d;
   width: 178px;
   height: 130px;
+  font-size: 28px;
+  color: #8c939d;
   text-align: center;
 }
 </style>

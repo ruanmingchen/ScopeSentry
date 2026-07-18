@@ -1,7 +1,7 @@
 <script setup lang="tsx">
 import { ContentWrap } from '@/components/ContentWrap'
 import { useI18n } from '@/hooks/web/useI18n'
-import { ref, reactive, h, onMounted, resolveComponent } from 'vue'
+import { ref, reactive, h, onMounted } from 'vue'
 import { ArrowDown } from '@element-plus/icons-vue'
 import {
   ElButton,
@@ -19,8 +19,6 @@ import {
   ElIcon,
   ElRadioGroup,
   ElRadioButton,
-  ElSelect,
-  ElOption,
   ElTreeSelect
 } from 'element-plus'
 import { Table, TableColumn } from '@/components/Table'
@@ -599,7 +597,7 @@ const setMaxHeight = () => {
     v-model="dialogVisible"
     :title="DialogTitle"
     center
-    style="border-radius: 15px; box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.3)"
+    style="border-radius: 15px; box-shadow: 5px 5px 10px rgb(0 0 0 / 30%)"
   >
     <AddTask
       :closeDialog="closeDialog"
@@ -615,7 +613,7 @@ const setMaxHeight = () => {
     v-model="progressDialogVisible"
     :title="t('task.taskProgress')"
     center
-    style="border-radius: 15px; box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.3)"
+    style="border-radius: 15px; box-shadow: 5px 5px 10px rgb(0 0 0 / 30%)"
     width="70%"
     max-height="700"
   >

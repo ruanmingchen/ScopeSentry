@@ -260,7 +260,7 @@ const filetype = ref('csv')
           <ElButton
             type="primary"
             @click="create"
-            style="left: 40%; position: relative"
+            style="position: relative; left: 40%"
             :loading="createLoading"
           >
             Create

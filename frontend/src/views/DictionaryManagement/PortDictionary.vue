@@ -182,7 +182,7 @@ const confirmDelete = async () => {
     v-model="dialogVisible"
     :title="t('common.new')"
     center
-    style="border-radius: 15px; box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.3)"
+    style="border-radius: 15px; box-shadow: 5px 5px 10px rgb(0 0 0 / 30%)"
     :maxHeight="400"
   >
     <PortDetail :closeDialog="closeDialog" :portDictForm="portDictForm" :getList="getList" />

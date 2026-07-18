@@ -23,20 +23,20 @@ import { InfoFilled } from '@element-plus/icons-vue'
 <style scoped>
 .about-container {
   max-width: 1200px;
-  margin: 0 auto;
   min-height: 100vh;
+  margin: 0 auto;
   background-color: #f5f7fa;
 }
 
 .el-card {
-  border-radius: 12px;
-  border: none;
   overflow: hidden;
+  border: none;
+  border-radius: 12px;
 }
 
 :deep(.el-card__header) {
-  border-bottom: 2px solid #f0f0f0;
   padding: 1rem 1.5rem;
+  border-bottom: 2px solid #f0f0f0;
 }
 
 :deep(.el-card__body) {

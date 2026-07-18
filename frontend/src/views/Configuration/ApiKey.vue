@@ -140,15 +140,11 @@ const handleCopyKey = () => {
 }
 
 const handleDelete = async (row: { id: string; name: string }) => {
-  await ElMessageBox.confirm(
-    t('apiKey.deleteConfirm', { name: row.name }),
-    t('common.reminder'),
-    {
-      confirmButtonText: t('common.ok'),
-      cancelButtonText: t('common.cancel'),
-      type: 'warning'
-    }
-  )
+  await ElMessageBox.confirm(t('apiKey.deleteConfirm', { name: row.name }), t('common.reminder'), {
+    confirmButtonText: t('common.ok'),
+    cancelButtonText: t('common.cancel'),
+    type: 'warning'
+  })
   await deleteApiKeyApi(row.id)
   getList()
 }
@@ -198,7 +194,7 @@ const closeKeyDialog = () => {
     v-model="createDialogVisible"
     :title="t('apiKey.createTitle')"
     center
-    style="border-radius: 15px; box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.3)"
+    style="border-radius: 15px; box-shadow: 5px 5px 10px rgb(0 0 0 / 30%)"
     :maxHeight="280"
   >
     <ElForm :model="form" label-width="80px" @submit.prevent>
@@ -223,11 +219,17 @@ const closeKeyDialog = () => {
     v-model="keyDialogVisible"
     :title="t('apiKey.keyCreatedTitle')"
     center
-    style="border-radius: 15px; box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.3)"
+    style="border-radius: 15px; box-shadow: 5px 5px 10px rgb(0 0 0 / 30%)"
     :maxHeight="360"
     @close="closeKeyDialog"
   >
-    <ElAlert :title="t('apiKey.keyShowOnce')" type="warning" :closable="false" show-icon class="mb-16px" />
+    <ElAlert
+      :title="t('apiKey.keyShowOnce')"
+      type="warning"
+      :closable="false"
+      show-icon
+      class="mb-16px"
+    />
     <ElForm label-width="80px">
       <ElFormItem :label="t('apiKey.fullKey')">
         <ElInput v-model="createdKey" readonly>
@@ -252,14 +254,14 @@ const closeKeyDialog = () => {
 }
 
 .api-key-example {
-  margin: 0;
   padding: 12px;
-  border-radius: 8px;
-  background: var(--el-fill-color-light);
-  white-space: pre-wrap;
-  word-break: break-all;
+  margin: 0;
   font-size: 12px;
   line-height: 1.5;
+  word-break: break-all;
+  white-space: pre-wrap;
+  background: var(--el-fill-color-light);
+  border-radius: 8px;
 }
 
 .dialog-footer {

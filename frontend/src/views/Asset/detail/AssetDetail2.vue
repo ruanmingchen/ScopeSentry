@@ -103,8 +103,8 @@ const handleImageClick = (screenshot: string) => {
                     <ArrowDown v-if="log.isExpanded" />
                   </ElIcon>
                   <ElTag
-                    v-for="(change, index) in log.change"
-                    :key="index"
+                    v-for="(change, changeIndex) in log.change"
+                    :key="changeIndex"
                     type="danger"
                     :style="{ marginBottom: '10px' }"
                   >
@@ -124,7 +124,10 @@ const handleImageClick = (screenshot: string) => {
                         </div>
                         <div class="p-4 text-sm whitespace-pre-wrap">
                           <!-- 遍历并输出 fieldname: old -->
-                          <div v-for="(change, index) in log.change" :key="'old-' + index">
+                          <div
+                            v-for="(change, changeIndex) in log.change"
+                            :key="'old-' + changeIndex"
+                          >
                             <strong>{{ change.fieldname }}:</strong>
                             <template v-if="change.fieldname === 'Screenshot'">
                               <img
@@ -152,7 +155,10 @@ const handleImageClick = (screenshot: string) => {
                         </div>
                         <div class="p-4 text-sm whitespace-pre-wrap">
                           <!-- 遍历并输出 fieldname: new -->
-                          <div v-for="(change, index) in log.change" :key="'new-' + index">
+                          <div
+                            v-for="(change, changeIndex) in log.change"
+                            :key="'new-' + changeIndex"
+                          >
                             <strong>{{ change.fieldname }}:</strong>
                             <template v-if="change.fieldname === 'Screenshot'">
                               <img

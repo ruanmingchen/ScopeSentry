@@ -122,12 +122,6 @@ const taskColums = reactive<TableColumn[]>([
     label: t('tableDemo.action'),
     minWidth: 40,
     formatter: (row, __: TableColumn, _: number) => {
-      let type = ''
-      if (row.type == 'Scan') {
-        type = 'scan'
-      } else {
-        type = 'project'
-      }
       return (
         <>
           {row.id === 'page_monitoring' ? (
@@ -363,7 +357,7 @@ getNodeList()
       v-model="dialogVisible"
       :title="DialogTitle"
       center
-      style="border-radius: 15px; box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.3)"
+      style="border-radius: 15px; box-shadow: 5px 5px 10px rgb(0 0 0 / 30%)"
     >
       <AddTask
         :closeDialog="closeDialog"
@@ -371,13 +365,15 @@ getNodeList()
         :create="Create"
         :taskid="TaskId"
         :schedule="true"
+        tp="scan"
+        :target-ids="[]"
       />
     </Dialog>
     <Dialog
       v-model="pageMontDialogVisible"
       :title="t('common.edit')"
       center
-      style="border-radius: 15px; box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.3)"
+      style="border-radius: 15px; box-shadow: 5px 5px 10px rgb(0 0 0 / 30%)"
     >
       <ElTabs type="card">
         <ElTabPane :label="t('router.configuration')">

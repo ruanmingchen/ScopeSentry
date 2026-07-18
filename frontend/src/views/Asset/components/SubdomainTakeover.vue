@@ -25,7 +25,7 @@ interface Project {
   label: string
   children?: Project[]
 }
-const props = defineProps<{
+defineProps<{
   projectList: Project[]
   taskList: { id: string; name: string }[]
 }>()
@@ -371,6 +371,7 @@ const getFilter = () => {
 .el-button {
   margin-top: 10px;
 }
+
 :deep(.el-table .cell.el-tooltip) {
   white-space: pre-line;
 }

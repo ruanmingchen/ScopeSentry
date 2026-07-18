@@ -3,7 +3,6 @@ import { ref, reactive, watch, nextTick } from 'vue'
 import {
   ElMessage,
   ElTooltip,
-  ElTag,
   ElCard,
   ElInput,
   ElSwitch,
@@ -674,11 +673,11 @@ const handleCheckChange = (data, checked) => {
         <div
           style="
             display: flex;
-            justify-content: space-between;
-            align-items: center;
+            padding-bottom: 15px;
             margin-bottom: 20px;
             border-bottom: 1px solid #f0f2f5;
-            padding-bottom: 15px;
+            justify-content: space-between;
+            align-items: center;
           "
         >
           <div style="display: flex; align-items: center; gap: 10px">
@@ -690,7 +689,7 @@ const handleCheckChange = (data, checked) => {
                 borderRadius: '2px'
               }"
             ></div>
-            <span style="font-weight: 600; font-size: 16px; color: #303133">
+            <span style="font-size: 16px; font-weight: 600; color: #303133">
               {{ t(`scanTemplate.${module}`) }}
             </span>
           </div>
@@ -715,11 +714,7 @@ const handleCheckChange = (data, checked) => {
                   effect="dark"
                   :content="plugin.enabled ? t('common.enabled') : t('common.disabled')"
                 >
-                  <ElSwitch
-                    v-model="plugin.enabled"
-                    class="plugin-switch"
-                    style="--el-switch-on-color: var(--card-accent-color)"
-                  />
+                  <ElSwitch v-model="plugin.enabled" class="plugin-switch" />
                 </ElTooltip>
               </div>
               <div class="plugin-desc" v-if="plugin.introduction">
@@ -785,7 +780,7 @@ const handleCheckChange = (data, checked) => {
     title="POC"
     center
     fullscreen
-    style="border-radius: 15px; box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.3)"
+    style="border-radius: 15px; box-shadow: 5px 5px 10px rgb(0 0 0 / 30%)"
   >
     <ElTreeV2
       ref="treeRef"
@@ -819,7 +814,7 @@ const handleCheckChange = (data, checked) => {
               <span style="font-weight: 600; color: #409eff; flex-shrink: 0">
                 {{ t('plugin.help') }}:
               </span>
-              <span style="color: #606266; line-height: 1.6">{{ currentPluginHelp }}</span>
+              <span style="line-height: 1.6; color: #606266">{{ currentPluginHelp }}</span>
             </div>
           </ElCard>
         </ElCol>
@@ -964,7 +959,7 @@ const handleCheckChange = (data, checked) => {
           </ElCol>
         </template>
       </ElRow>
-      <div v-else style="text-align: center; padding: 40px; color: #909399">
+      <div v-else style="padding: 40px; color: #909399; text-align: center">
         {{ t('plugin.noParameters') }}
       </div>
 
@@ -990,7 +985,7 @@ const handleCheckChange = (data, checked) => {
           type="textarea"
           :rows="3"
         />
-        <div style="font-size: 12px; color: #909399; margin-top: 4px">
+        <div style="margin-top: 4px; font-size: 12px; color: #909399">
           {{ t('plugin.parameterTip') }}
         </div>
       </ElFormItem>
@@ -1015,14 +1010,14 @@ const handleCheckChange = (data, checked) => {
 
 .module-card {
   margin-bottom: 24px;
-  border-radius: 4px;
+  background: #fff;
   border: 1px solid #ebeef5;
-  background: #ffffff;
+  border-radius: 4px;
   box-shadow: none;
 }
 
 .module-card:hover {
-  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.05);
+  box-shadow: 0 2px 12px 0 rgb(0 0 0 / 5%);
 }
 
 .plugins-container {
@@ -1032,18 +1027,18 @@ const handleCheckChange = (data, checked) => {
 }
 
 .plugin-card {
-  border-radius: 4px;
-  border: 1px solid #e4e7ed;
-  background-color: #ffffff;
-  transition: all 0.2s ease-in-out;
   position: relative;
+  background-color: #fff;
+  border: 1px solid #e4e7ed;
   border-left: 4px solid var(--card-accent-color, #409eff);
+  border-radius: 4px;
+  transition: all 0.2s ease-in-out;
 }
 
 .plugin-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   border-color: #c0c4cc;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 10%);
 }
 
 .plugin-card-enabled {
@@ -1052,8 +1047,8 @@ const handleCheckChange = (data, checked) => {
 
 .plugin-card-header {
   padding: 12px 16px;
-  border-bottom: 1px solid #f2f6fc;
   background: #fff;
+  border-bottom: 1px solid #f2f6fc;
   border-radius: 4px 4px 0 0;
 }
 
@@ -1065,57 +1060,58 @@ const handleCheckChange = (data, checked) => {
 }
 
 .plugin-name-wrapper {
-  flex: 1;
-  overflow: hidden;
   margin-right: 12px;
+  overflow: hidden;
+  flex: 1;
 }
 
 .plugin-name {
-  font-weight: 600;
-  font-size: 14px;
-  color: #303133;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
   display: block;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  color: #303133;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .plugin-desc {
   font-size: 12px;
-  color: #909399;
   line-height: 1.5;
+  color: #909399;
 }
 
 .text-truncate {
   display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  -webkit-box-orient: vertical;
   overflow: hidden;
   text-overflow: ellipsis;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
 .plugin-card-body {
-  padding: 16px;
-  background-color: #ffffff;
-  flex: 1;
   display: flex;
+  padding: 16px;
+  background-color: #fff;
+  border-radius: 0 0 4px 4px;
+  flex: 1;
   flex-direction: column;
   justify-content: flex-start;
-  border-radius: 0 0 4px 4px;
 }
 
 .plugin-switch {
   --el-switch-on-color: var(--card-accent-color);
 }
+
 /* Customizing the parameter input area */
 .plugin-card-body :deep(.el-textarea__inner) {
+  font-family: Menlo, Monaco, 'Courier New', monospace;
+  font-size: 12px;
+  color: #475569;
   background-color: #f8fafc !important;
   border: 1px solid #e2e8f0;
   border-radius: 6px;
-  font-family: 'Menlo', 'Monaco', 'Courier New', monospace;
-  font-size: 12px;
-  color: #475569;
   box-shadow: none;
 }
 

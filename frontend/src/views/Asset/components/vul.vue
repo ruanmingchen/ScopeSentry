@@ -16,8 +16,7 @@ import {
   ElTag,
   InputInstance,
   ElSelect,
-  ElOption,
-  ElMessage
+  ElOption
 } from 'element-plus'
 import { Dialog } from '@/components/Dialog'
 import { Table, TableColumn } from '@/components/Table'
@@ -29,14 +28,14 @@ import { BaseButton } from '@/components/Button'
 import { addTagApi, deleteTagApi, updateStatusApi } from '@/api/asset'
 import { RowState } from '@/api/asset/types'
 import Detail from '../../Poc/components/Detail.vue'
-import { getPocContentApi, getPocDetailApi } from '@/api/poc'
+import { getPocDetailApi } from '@/api/poc'
 const { t } = useI18n()
 interface Project {
   value: string
   label: string
   children?: Project[]
 }
-const props = defineProps<{
+defineProps<{
   projectList: Project[]
   taskList: { id: string; name: string }[]
 }>()
@@ -581,7 +580,7 @@ const getFilter = () => {
     v-model="DialogVisible"
     :title="t('asset.detail')"
     center
-    style="border-radius: 15px; box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.3)"
+    style="border-radius: 15px; box-shadow: 5px 5px 10px rgb(0 0 0 / 30%)"
     width="70%"
     :max-height="maxHeight"
   >
@@ -610,7 +609,7 @@ const getFilter = () => {
     v-model="dialogVisible"
     :title="pocForm.id ? $t('common.edit') : $t('common.new')"
     center
-    style="border-radius: 15px; box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.3)"
+    style="border-radius: 15px; box-shadow: 5px 5px 10px rgb(0 0 0 / 30%)"
     :maxHeight="800"
   >
     <Detail :closeDialog="closeDialog" :pocForm="pocForm" :getList="getList" />
@@ -621,9 +620,11 @@ const getFilter = () => {
 .el-button {
   margin-top: 10px;
 }
+
 .el-descriptions {
   margin-top: 20px;
 }
+
 ::v-deep(.colored-select .el-select__selected-item) {
   color: var(--select-text-color) !important;
 }
@@ -631,10 +632,12 @@ const getFilter = () => {
 .colored-select-popper .el-select-dropdown__item {
   color: inherit;
 }
+
 .cell-item {
   display: flex;
   align-items: center;
 }
+
 .margin-top {
   margin-top: 20px;
 }

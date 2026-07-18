@@ -252,7 +252,7 @@ const updateState = async (state) => {
     v-model="dialogVisible"
     :title="sensitiveForm.id ? $t('common.edit') : $t('common.new')"
     center
-    style="border-radius: 15px; box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.3)"
+    style="border-radius: 15px; box-shadow: 5px 5px 10px rgb(0 0 0 / 30%)"
     :maxHeight="300"
   >
     <Detail :closeDialog="closeDialog" :sensitiveForm="sensitiveForm" :getList="getList" />

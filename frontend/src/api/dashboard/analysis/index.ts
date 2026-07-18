@@ -7,11 +7,7 @@ import type {
   VersionData
 } from './types'
 
-interface DashboardTotalTypesResponse {
-  data: DashboardTotalTypes
-}
-
-export const getAssetStatisticsApi = (): Promise<IResponse<DashboardTotalTypesResponse[]>> => {
+export const getAssetStatisticsApi = (): Promise<IResponse<DashboardTotalTypes>> => {
   return request.get({ url: '/api/assets/statistics' })
 }
 

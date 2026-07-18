@@ -370,7 +370,7 @@ const addTask = async () => {
       v-model="dialogVisible"
       :title="DialogTitle"
       center
-      style="border-radius: 15px; box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.3)"
+      style="border-radius: 15px; box-shadow: 5px 5px 10px rgb(0 0 0 / 30%)"
     >
       <AddTask
         :closeDialog="closeDialog"
@@ -386,7 +386,7 @@ const addTask = async () => {
       v-model="projectDialogVisible"
       :title="t('common.edit')"
       center
-      style="border-radius: 15px; box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.3)"
+      style="border-radius: 15px; box-shadow: 5px 5px 10px rgb(0 0 0 / 30%)"
     >
       <AddProject
         :closeDialog="closeProjectDialog"
@@ -399,7 +399,7 @@ const addTask = async () => {
       v-model="pageMontDialogVisible"
       :title="t('common.edit')"
       center
-      style="border-radius: 15px; box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.3)"
+      style="border-radius: 15px; box-shadow: 5px 5px 10px rgb(0 0 0 / 30%)"
     >
       <ElTabs type="card">
         <ElTabPane :label="t('router.configuration')">

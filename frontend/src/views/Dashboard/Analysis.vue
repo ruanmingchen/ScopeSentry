@@ -8,7 +8,6 @@ import {
   ElText,
   ElTooltip,
   ElButton,
-  ElPopconfirm,
   ElForm,
   ElFormItem,
   ElInput
@@ -294,14 +293,6 @@ onBeforeUnmount(() => {
 })
 
 const pluginKey = ref('')
-const updateSystem = async () => {
-  const key = localStorage.getItem(`plugin_key`) as string
-  if (!key) {
-    keyDialogVisible.value = true
-  } else {
-    UpdatedialogVisible.value = true
-  }
-}
 const savePluginKey = async () => {
   if (pluginKey.value) {
     const res = await checkKeyApi(pluginKey.value)
@@ -418,7 +409,7 @@ async function handleSubmit() {
     v-model="UpdatedialogVisible"
     title="Update"
     center
-    style="border-radius: 15px; box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.3)"
+    style="border-radius: 15px; box-shadow: 5px 5px 10px rgb(0 0 0 / 30%)"
     :maxHeight="430"
   >
     <ElText type="danger" size="small" style="position: relative; left: 1rem"
@@ -444,7 +435,7 @@ async function handleSubmit() {
     :title="t('plugin.key')"
     center
     width="30%"
-    style="max-width: 400px; height: 200px"
+    style="height: 200px; max-width: 400px"
   >
     <div class="flex flex-col gap-2">
       <el-tooltip class="item" effect="dark" :content="t('plugin.keyMsg')" placement="top">
@@ -462,6 +453,7 @@ async function handleSubmit() {
   align-items: center;
   height: 100%;
 }
+
 .tooltip-content {
   white-space: pre-line !important;
 }
