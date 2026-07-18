@@ -11,33 +11,41 @@ import (
 	"github.com/Autumn-27/ScopeSentry/internal/models"
 	"github.com/Autumn-27/ScopeSentry/internal/platform/db/gybase"
 	alertsrepo "github.com/Autumn-27/ScopeSentry/internal/repositories/traffic/alerts"
+	flowsrepo "github.com/Autumn-27/ScopeSentry/internal/repositories/traffic/flows"
 	alertservice "github.com/Autumn-27/ScopeSentry/internal/services/traffic/alerts"
+	flowservice "github.com/Autumn-27/ScopeSentry/internal/services/traffic/flows"
 	"github.com/gin-gonic/gin"
 )
 
 func RegisterTrafficRoutes(api *gin.RouterGroup) {
 	database, err := gybase.DB()
-	var repository alertsrepo.Repository
+	var alertRepository alertsrepo.Repository
+	var flowRepository flowsrepo.Repository
 	if err != nil {
-		repository = unavailableRepository{}
+		alertRepository = unavailableRepository{}
+		flowRepository = unavailableFlowRepository{}
 	} else {
-		repository = alertsrepo.New(database)
+		alertRepository = alertsrepo.New(database)
+		flowRepository = flowsrepo.New(database)
 	}
 	location, locationErr := time.LoadLocation(config.GetTimezone())
 	if locationErr != nil {
 		location = time.Local
 	}
-	service := alertservice.NewService(repository, alertservice.ServiceOptions{
+	service := alertservice.NewService(alertRepository, alertservice.ServiceOptions{
 		Location:      location,
 		SourceChecker: sourceChecker{},
 	})
 	handler := traffichandler.NewHandler(service)
+	flowHandler := traffichandler.NewFlowHandler(flowservice.NewService(flowRepository, flowservice.ServiceOptions{Location: location}))
 	common.RegisterRouteGroup(api, models.RouteGroup{
 		Path:        "/traffic",
 		Middlewares: common.WithAuthAndPermission(constants.PermissionTrafficRead),
 		Routes: []models.Route{
 			{Method: httpMethodPost, Path: "/alerts/search", Handler: handler.SearchAlerts},
 			{Method: httpMethodGet, Path: "/alerts/:id", Handler: handler.GetAlertDetail},
+			{Method: httpMethodPost, Path: "/flows/search", Handler: flowHandler.SearchFlows},
+			{Method: httpMethodGet, Path: "/flows/:flowId", Handler: flowHandler.GetFlowDetail},
 			{Method: httpMethodGet, Path: "/status", Handler: handler.Status},
 		},
 	})
@@ -77,5 +85,23 @@ func (unavailableRepository) FindTransaction(context.Context, uint64, uint64, al
 }
 
 func (unavailableRepository) FindDNSCandidates(context.Context, uint64, alertsrepo.TimeWindow, int) ([]alertsrepo.TransactionRecord, error) {
+	return nil, gybase.ErrUnavailable
+}
+
+type unavailableFlowRepository struct{}
+
+func (unavailableFlowRepository) SearchFlows(context.Context, models.TrafficFlowQuery) ([]flowsrepo.FlowRecord, int64, error) {
+	return nil, 0, gybase.ErrUnavailable
+}
+
+func (unavailableFlowRepository) FindFlow(context.Context, uint64, flowsrepo.TimeWindow) (*flowsrepo.FlowRecord, error) {
+	return nil, gybase.ErrUnavailable
+}
+
+func (unavailableFlowRepository) CountTransactions(context.Context, uint64, flowsrepo.TimeWindow) (int64, error) {
+	return 0, gybase.ErrUnavailable
+}
+
+func (unavailableFlowRepository) ListTransactions(context.Context, uint64, flowsrepo.TimeWindow, int, int) ([]flowsrepo.TransactionRecord, error) {
 	return nil, gybase.ErrUnavailable
 }

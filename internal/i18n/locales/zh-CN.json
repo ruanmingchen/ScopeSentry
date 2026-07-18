@@ -20,8 +20,9 @@
     "api.role.get.success": "获取角色详情成功",
     "api.role.get.failed": "获取角色详情失败",
     "api.traffic.success": "操作成功",
-    "api.traffic.bad_request": "流量告警请求参数错误",
-    "api.traffic.not_found": "流量告警不存在",
-    "api.traffic.unavailable": "流量数据源暂时不可用",
-    "api.traffic.internal_error": "流量告警服务内部错误"
+    "api.traffic.bad_request": "流量请求参数错误",
+	"api.traffic.not_found": "流量告警不存在",
+	"api.traffic.flow_not_found": "流量日志不存在",
+	"api.traffic.unavailable": "流量数据源暂时不可用",
+	"api.traffic.internal_error": "流量服务内部错误"
 }
