@@ -28,5 +28,9 @@
 	"api.traffic.analytics.success": "流量统计查询成功",
 	"api.traffic.analytics.bad_request": "流量统计窗口参数错误",
 	"api.traffic.analytics.unavailable": "流量统计数据源暂时不可用",
-	"api.traffic.analytics.internal_error": "流量统计服务内部错误"
+	"api.traffic.analytics.internal_error": "流量统计服务内部错误",
+	"api.traffic.whitelist.success": "流量白名单查询成功",
+	"api.traffic.whitelist.bad_request": "流量白名单查询参数错误",
+	"api.traffic.whitelist.unavailable": "流量白名单数据源暂时不可用",
+	"api.traffic.whitelist.internal_error": "流量白名单服务内部错误"
 }

@@ -468,6 +468,80 @@ const docTemplate = `{
                 }
             }
         },
+        "/traffic/whitelists/search": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Traffic Whitelist"
+                ],
+                "summary": "Search traffic whitelists",
+                "parameters": [
+                    {
+                        "description": "Whitelist filters",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/models.WhitelistQuery"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.SuccessResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/models.TrafficWhitelistPage"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/response.BadRequestResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/response.UnauthorizedResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/response.Response"
+                        }
+                    },
+                    "503": {
+                        "description": "Service Unavailable",
+                        "schema": {
+                            "$ref": "#/definitions/response.ServiceUnavailableResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/api/assets": {
             "post": {
                 "description": "创建新的资产",
@@ -3462,6 +3536,208 @@ const docTemplate = `{
                 },
                 "reasonCode": {
                     "type": "string"
+                }
+            }
+        },
+        "models.TrafficWhitelist": {
+            "type": "object",
+            "properties": {
+                "category": {
+                    "$ref": "#/definitions/models.WhitelistCategory"
+                },
+                "createdAt": {
+                    "type": "string"
+                },
+                "createdBy": {
+                    "type": "string"
+                },
+                "direction": {
+                    "$ref": "#/definitions/models.WhitelistDirection"
+                },
+                "domainWildcard": {
+                    "type": "boolean"
+                },
+                "editable": {
+                    "type": "boolean"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "remark": {
+                    "type": "string"
+                },
+                "target": {
+                    "type": "string"
+                },
+                "targetType": {
+                    "$ref": "#/definitions/models.WhitelistTargetType"
+                },
+                "updatedAt": {
+                    "type": "string"
+                }
+            }
+        },
+        "models.TrafficWhitelistPage": {
+            "type": "object",
+            "properties": {
+                "page": {
+                    "type": "integer"
+                },
+                "pageSize": {
+                    "type": "integer"
+                },
+                "rows": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/models.TrafficWhitelist"
+                    }
+                },
+                "total": {
+                    "type": "integer"
+                }
+            }
+        },
+        "models.WhitelistCategory": {
+            "type": "string",
+            "enum": [
+                "TARGET_INTELLIGENCE",
+                "INTERNAL_ASSET_IP",
+                "MONITORED_IP_RANGE",
+                "UNKNOWN"
+            ],
+            "x-enum-varnames": [
+                "WhitelistTargetIntelligence",
+                "WhitelistInternalAssetIP",
+                "WhitelistMonitoredIPRange",
+                "WhitelistCategoryUnknown"
+            ]
+        },
+        "models.WhitelistDirection": {
+            "type": "string",
+            "enum": [
+                "SOURCE",
+                "DESTINATION",
+                "ANY",
+                "UNKNOWN"
+            ],
+            "x-enum-varnames": [
+                "DirectionSource",
+                "DirectionDestination",
+                "DirectionAny",
+                "DirectionUnknown"
+            ]
+        },
+        "models.WhitelistQuery": {
+            "type": "object",
+            "properties": {
+                "category": {
+                    "$ref": "#/definitions/models.WhitelistCategory"
+                },
+                "keyword": {
+                    "type": "string"
+                },
+                "page": {
+                    "type": "integer"
+                },
+                "pageSize": {
+                    "type": "integer"
+                },
+                "targetType": {
+                    "$ref": "#/definitions/models.WhitelistTargetType"
+                }
+            }
+        },
+        "models.WhitelistTargetType": {
+            "type": "string",
+            "enum": [
+                "IP",
+                "DOMAIN",
+                "URL",
+                "UNKNOWN"
+            ],
+            "x-enum-varnames": [
+                "WhitelistTargetIP",
+                "WhitelistTargetDomain",
+                "WhitelistTargetURL",
+                "WhitelistTargetUnknown"
+            ]
+        },
+        "response.BadRequestResponse": {
+            "type": "object",
+            "properties": {
+                "code": {
+                    "description": "请求错误状态码",
+                    "type": "integer",
+                    "example": 400
+                },
+                "message": {
+                    "description": "错误消息",
+                    "type": "string",
+                    "example": "请求错误"
+                }
+            }
+        },
+        "response.PageResponse": {
+            "type": "object",
+            "properties": {
+                "list": {},
+                "page": {
+                    "type": "integer"
+                },
+                "pageSize": {
+                    "type": "integer"
+                },
+                "total": {
+                    "type": "integer"
+                }
+            }
+        },
+        "response.Response": {
+            "type": "object",
+            "properties": {
+                "code": {
+                    "description": "HTTP 状态码",
+                    "type": "integer"
+                },
+                "data": {
+                    "description": "响应数据"
+                },
+                "message": {
+                    "description": "响应消息",
+                    "type": "string"
+                }
+            }
+        },
+        "response.SuccessResponse": {
+            "type": "object",
+            "properties": {
+                "code": {
+                    "description": "成功状态码",
+                    "type": "integer",
+                    "example": 200
+                },
+                "data": {
+                    "description": "响应数据"
+                },
+                "message": {
+                    "description": "成功消息",
+                    "type": "string",
+                    "example": "操作成功"
+                }
+            }
+        },
+        "response.UnauthorizedResponse": {
+            "type": "object",
+            "properties": {
+                "code": {
+                    "description": "未授权状态码",
+                    "type": "integer",
+                    "example": 401
+                },
+                "message": {
+                    "description": "错误消息",
+                    "type": "string",
+                    "example": "未授权访问"
                 }
             }
         },

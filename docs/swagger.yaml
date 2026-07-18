@@ -255,6 +255,64 @@ definitions:
           reasonCode:
               type: string
       type: object
+  response.BadRequestResponse:
+    properties:
+      code:
+        description: 请求错误状态码
+        example: 400
+        type: integer
+      message:
+        description: 错误消息
+        example: 请求错误
+        type: string
+    type: object
+  response.PageResponse:
+    properties:
+      list: {}
+      page:
+        type: integer
+      pageSize:
+        type: integer
+      total:
+        type: integer
+    type: object
+  response.Response:
+    properties:
+      code:
+        description: HTTP 状态码
+        type: integer
+      data:
+        description: 响应数据
+      message:
+        description: 响应消息
+        type: string
+    type: object
+  response.SuccessResponse:
+    properties:
+      code:
+        description: 成功状态码
+        example: 200
+        type: integer
+      data:
+        description: 响应数据
+      message:
+        description: 成功消息
+        example: 操作成功
+        type: string
+    type: object
+  response.UnauthorizedResponse:
+    properties:
+      code:
+        description: 未授权状态码
+        example: 401
+        type: integer
+      message:
+        description: 错误消息
+        example: 未授权访问
+        type: string
+    type: object
+host: localhost:8082
+info:
   response.ServiceUnavailableResponse:
       properties:
           code:
@@ -977,6 +1035,93 @@ definitions:
       unit:
         type: string
     type: object
+  models.TrafficWhitelist:
+    properties:
+      category:
+        $ref: '#/definitions/models.WhitelistCategory'
+      createdAt:
+        type: string
+      createdBy:
+        type: string
+      direction:
+        $ref: '#/definitions/models.WhitelistDirection'
+      domainWildcard:
+        type: boolean
+      editable:
+        type: boolean
+      id:
+        type: integer
+      remark:
+        type: string
+      target:
+        type: string
+      targetType:
+        $ref: '#/definitions/models.WhitelistTargetType'
+      updatedAt:
+        type: string
+    type: object
+  models.TrafficWhitelistPage:
+    properties:
+      page:
+        type: integer
+      pageSize:
+        type: integer
+      rows:
+        items:
+          $ref: '#/definitions/models.TrafficWhitelist'
+        type: array
+      total:
+        type: integer
+    type: object
+  models.WhitelistCategory:
+    enum:
+    - TARGET_INTELLIGENCE
+    - INTERNAL_ASSET_IP
+    - MONITORED_IP_RANGE
+    - UNKNOWN
+    type: string
+    x-enum-varnames:
+    - WhitelistTargetIntelligence
+    - WhitelistInternalAssetIP
+    - WhitelistMonitoredIPRange
+    - WhitelistCategoryUnknown
+  models.WhitelistDirection:
+    enum:
+    - SOURCE
+    - DESTINATION
+    - ANY
+    - UNKNOWN
+    type: string
+    x-enum-varnames:
+    - DirectionSource
+    - DirectionDestination
+    - DirectionAny
+    - DirectionUnknown
+  models.WhitelistQuery:
+    properties:
+      category:
+        $ref: '#/definitions/models.WhitelistCategory'
+      keyword:
+        type: string
+      page:
+        type: integer
+      pageSize:
+        type: integer
+      targetType:
+        $ref: '#/definitions/models.WhitelistTargetType'
+    type: object
+  models.WhitelistTargetType:
+    enum:
+    - IP
+    - DOMAIN
+    - URL
+    - UNKNOWN
+    type: string
+    x-enum-varnames:
+    - WhitelistTargetIP
+    - WhitelistTargetDomain
+    - WhitelistTargetURL
+    - WhitelistTargetUnknown
 host: localhost:8080
 info:
   contact:
@@ -1229,6 +1374,51 @@ paths:
           summary: Get traffic source status
           tags:
               - Traffic
+  /traffic/whitelists/search:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Whitelist filters
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.WhitelistQuery'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.TrafficWhitelistPage'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.BadRequestResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.UnauthorizedResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Response'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/response.ServiceUnavailableResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Search traffic whitelists
+      tags:
+      - Traffic Whitelist
+securityDefinitions:
   /api/assets:
     post:
       consumes:

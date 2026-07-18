@@ -16,10 +16,12 @@ import (
 	analyticsrepo "github.com/Autumn-27/ScopeSentry/internal/repositories/traffic/analytics"
 	controlrepo "github.com/Autumn-27/ScopeSentry/internal/repositories/traffic/control"
 	flowsrepo "github.com/Autumn-27/ScopeSentry/internal/repositories/traffic/flows"
+	whitelistrepo "github.com/Autumn-27/ScopeSentry/internal/repositories/traffic/whitelist"
 	alertservice "github.com/Autumn-27/ScopeSentry/internal/services/traffic/alerts"
 	analyticsservice "github.com/Autumn-27/ScopeSentry/internal/services/traffic/analytics"
 	controlservice "github.com/Autumn-27/ScopeSentry/internal/services/traffic/control"
 	flowservice "github.com/Autumn-27/ScopeSentry/internal/services/traffic/flows"
+	whitelistservice "github.com/Autumn-27/ScopeSentry/internal/services/traffic/whitelist"
 	"github.com/gin-gonic/gin"
 )
 
@@ -57,9 +59,11 @@ func RegisterTrafficRoutes(api *gin.RouterGroup) {
 	))
 	var controlHandler *traffichandler.ControlHandler
 	var knowledgeHandler *traffichandler.KnowledgeHandler
+	var whitelistHandler *traffichandler.WhitelistHandler
 	if err != nil {
 		controlHandler = traffichandler.NewControlHandler(unavailableControlReadService{}, unavailableRuleReadService{})
 		knowledgeHandler = traffichandler.NewKnowledgeHandler(unavailableKnowledgeReadService{})
+		whitelistHandler = traffichandler.NewWhitelistHandler(unavailableWhitelistReadService{})
 	} else {
 		controlRepository := controlrepo.New(database)
 		controlHandler = traffichandler.NewControlHandler(
@@ -68,6 +72,9 @@ func RegisterTrafficRoutes(api *gin.RouterGroup) {
 		)
 		knowledgeHandler = traffichandler.NewKnowledgeHandler(
 			controlservice.NewKnowledgeService(controlRepository, nil, nil, nil),
+		)
+		whitelistHandler = traffichandler.NewWhitelistHandler(
+			whitelistservice.NewService(whitelistrepo.New(database), nil),
 		)
 	}
 	common.RegisterRouteGroup(api, models.RouteGroup{
@@ -90,6 +97,7 @@ func RegisterTrafficRoutes(api *gin.RouterGroup) {
 			{Method: httpMethodGet, Path: "/rules/:sid", Handler: controlHandler.GetRule},
 			{Method: httpMethodGet, Path: "/knowledge/packages", Handler: knowledgeHandler.ListPackages},
 			{Method: httpMethodGet, Path: "/knowledge/temp-rules", Handler: knowledgeHandler.ListTempRules},
+			{Method: httpMethodPost, Path: "/whitelists/search", Handler: whitelistHandler.Search},
 			{Method: httpMethodGet, Path: "/status", Handler: handler.Status},
 		},
 	})
@@ -238,4 +246,10 @@ func (unavailableKnowledgeReadService) ListPackages(context.Context) ([]models.T
 
 func (unavailableKnowledgeReadService) ListTempRules(context.Context) ([]models.TrafficTempRule, error) {
 	return nil, controlservice.ErrKnowledgeUnavailable
+}
+
+type unavailableWhitelistReadService struct{}
+
+func (unavailableWhitelistReadService) Search(context.Context, models.WhitelistQuery) (models.TrafficWhitelistPage, error) {
+	return models.TrafficWhitelistPage{}, whitelistservice.ErrWhitelistUnavailable
 }

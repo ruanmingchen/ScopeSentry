@@ -28,5 +28,9 @@
 	"api.traffic.analytics.success": "Traffic analytics query succeeded",
 	"api.traffic.analytics.bad_request": "Invalid traffic analytics window",
 	"api.traffic.analytics.unavailable": "Traffic analytics data source is temporarily unavailable",
-	"api.traffic.analytics.internal_error": "Internal traffic analytics service error"
+	"api.traffic.analytics.internal_error": "Internal traffic analytics service error",
+	"api.traffic.whitelist.success": "Traffic whitelist query succeeded",
+	"api.traffic.whitelist.bad_request": "Invalid traffic whitelist query",
+	"api.traffic.whitelist.unavailable": "Traffic whitelist data source is temporarily unavailable",
+	"api.traffic.whitelist.internal_error": "Internal traffic whitelist service error"
 }

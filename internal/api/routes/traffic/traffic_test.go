@@ -61,3 +61,27 @@ func TestRegisterTrafficRoutesIncludesControlReadsAndNoUnguardedWrites(t *testin
 		}
 	}
 }
+
+func TestRegisterTrafficRoutesIncludesWhitelistSearchAndNoWhitelistWrites(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	engine := gin.New()
+	RegisterTrafficRoutes(engine.Group("/api"))
+
+	searchRegistered := false
+	for _, route := range engine.Routes() {
+		key := route.Method + " " + route.Path
+		if key == "POST /api/traffic/whitelists/search" {
+			searchRegistered = true
+			continue
+		}
+		if strings.HasPrefix(route.Path, "/api/traffic/whitelists") {
+			t.Fatalf("whitelist write route registered without shared LicenseGuard: %s", key)
+		}
+		if strings.Contains(route.Path, "/whitelists/publish") {
+			t.Fatalf("whitelist publish route registered without shared LicenseGuard: %s", key)
+		}
+	}
+	if !searchRegistered {
+		t.Fatal("missing read route POST /api/traffic/whitelists/search")
+	}
+}
