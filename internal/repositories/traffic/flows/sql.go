@@ -12,7 +12,8 @@ const flowSelect = "SELECT " +
 	"CAST(CONV(HEX(destination_endpoint_ip), 16, 10) AS UNSIGNED) AS dst_ipv4, " +
 	"CASE WHEN protocol_layer3 = 6 THEN INET6_NTOA(source_endpoint_ip) ELSE '' END AS src_ipv6, " +
 	"CASE WHEN protocol_layer3 = 6 THEN INET6_NTOA(destination_endpoint_ip) ELSE '' END AS dst_ipv6, " +
-	"source_endpoint_port AS src_port, destination_endpoint_port AS dst_port, protocol_layer4 AS ip_proto, " +
+	"source_endpoint_port AS src_port, destination_endpoint_port AS dst_port, " +
+	"CASE protocol_layer4 WHEN 6 THEN 'TCP' WHEN 17 THEN 'UDP' WHEN 1 THEN 'ICMP' ELSE CAST(protocol_layer4 AS CHAR) END AS ip_proto, " +
 	"CASE traffic_log_type WHEN 6 THEN 'DNS' WHEN 4 THEN 'SMTP' WHEN 5 THEN 'TLS' WHEN 8 THEN 'HTTP' " +
 	"WHEN 11 THEN 'FTP' WHEN 46 THEN 'STUN' WHEN 3 THEN 'UDP' WHEN 31 THEN 'SSH' " +
 	"ELSE CONCAT('TYPE-', traffic_log_type) END AS application, " +
@@ -42,9 +43,9 @@ func buildFlowWhere(query models.TrafficFlowQuery) (string, []any) {
 		conditions = append(conditions, "destination_endpoint_ip = INET6_ATON(?)")
 		args = append(args, query.DestinationIPv6)
 	}
-	if query.Transport != "" {
+	if query.TransportProtocol != nil {
 		conditions = append(conditions, "protocol_layer4 = ?")
-		args = append(args, query.Transport)
+		args = append(args, *query.TransportProtocol)
 	}
 	if query.TrafficLogType != nil {
 		conditions = append(conditions, "traffic_log_type = ?")

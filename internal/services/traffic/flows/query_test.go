@@ -72,14 +72,14 @@ func TestNormalizeFlowQueryNormalizesIPv4AndIPv6(t *testing.T) {
 }
 
 func TestNormalizeFlowQueryMapsTransportProtocols(t *testing.T) {
-	for _, protocol := range []string{"TCP", "UDP", "ICMP"} {
+	for protocol, want := range map[string]int{"TCP": 6, "UDP": 17, "ICMP": 1} {
 		t.Run(protocol, func(t *testing.T) {
 			got, err := NormalizeFlowQuery(models.TrafficFlowSearchRequest{Transport: protocol}, time.Now(), time.UTC)
 			if err != nil {
 				t.Fatal(err)
 			}
-			if got.Transport != protocol {
-				t.Fatalf("unexpected transport: %q", got.Transport)
+			if got.TransportProtocol == nil || *got.TransportProtocol != want {
+				t.Fatalf("unexpected transport protocol: %v", got.TransportProtocol)
 			}
 		})
 	}

@@ -57,18 +57,18 @@ func TestRepositorySearchFlowsAppliesIndexedFilters(t *testing.T) {
 	destination := uint32(0xc633640a)
 	trafficLogType := 8
 	query := models.TrafficFlowQuery{
-		BeginTime:       begin,
-		EndTime:         end,
-		Page:            2,
-		PageSize:        20,
-		Offset:          20,
-		FlowID:          &flowID,
-		SourceIPv4:      &source,
-		DestinationIPv4: &destination,
-		Transport:       "TCP",
-		TrafficLogType:  &trafficLogType,
+		BeginTime:         begin,
+		EndTime:           end,
+		Page:              2,
+		PageSize:          20,
+		Offset:            20,
+		FlowID:            &flowID,
+		SourceIPv4:        &source,
+		DestinationIPv4:   &destination,
+		TransportProtocol: intPointer(6),
+		TrafficLogType:    &trafficLogType,
 	}
-	args := []driver.Value{begin, end, flowID, source, destination, "TCP", trafficLogType}
+	args := []driver.Value{begin, end, flowID, source, destination, 6, trafficLogType}
 	filterPattern := "(?s)flow_id = \\?.*source_endpoint_ip = UNHEX\\(LPAD\\(HEX\\(\\?\\), 8, '0'\\)\\).*" +
 		"destination_endpoint_ip = UNHEX\\(LPAD\\(HEX\\(\\?\\), 8, '0'\\)\\).*protocol_layer4 = \\?.*traffic_log_type = \\?"
 
@@ -208,4 +208,8 @@ func assertExpectations(t *testing.T, mock sqlmock.Sqlmock) {
 	if err := mock.ExpectationsWereMet(); err != nil {
 		t.Fatal(err)
 	}
+}
+
+func intPointer(value int) *int {
+	return &value
 }

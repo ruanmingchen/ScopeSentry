@@ -17,18 +17,18 @@ type TrafficFlowSearchRequest struct {
 
 // TrafficFlowQuery is the validated repository query.
 type TrafficFlowQuery struct {
-	Page            int
-	PageSize        int
-	Offset          int
-	BeginTime       time.Time
-	EndTime         time.Time
-	FlowID          *uint64
-	SourceIPv4      *uint32
-	SourceIPv6      string
-	DestinationIPv4 *uint32
-	DestinationIPv6 string
-	Transport       string
-	TrafficLogType  *int
+	Page              int
+	PageSize          int
+	Offset            int
+	BeginTime         time.Time
+	EndTime           time.Time
+	FlowID            *uint64
+	SourceIPv4        *uint32
+	SourceIPv6        string
+	DestinationIPv4   *uint32
+	DestinationIPv6   string
+	TransportProtocol *int
+	TrafficLogType    *int
 }
 
 // TrafficFlowListItem is the stable, presentation-ready flow summary.

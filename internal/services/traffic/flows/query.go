@@ -81,8 +81,12 @@ func NormalizeFlowQuery(req models.TrafficFlowSearchRequest, now time.Time, loca
 	}
 	if transport := strings.ToUpper(strings.TrimSpace(req.Transport)); transport != "" {
 		switch transport {
-		case "TCP", "UDP", "ICMP":
-			query.Transport = transport
+		case "TCP":
+			query.TransportProtocol = integerPointer(6)
+		case "UDP":
+			query.TransportProtocol = integerPointer(17)
+		case "ICMP":
+			query.TransportProtocol = integerPointer(1)
 		default:
 			return models.TrafficFlowQuery{}, fmt.Errorf("transportProtocol must be one of TCP, UDP, ICMP")
 		}
@@ -96,6 +100,10 @@ func NormalizeFlowQuery(req models.TrafficFlowSearchRequest, now time.Time, loca
 	}
 
 	return query, nil
+}
+
+func integerPointer(value int) *int {
+	return &value
 }
 
 func parseFlowTime(value string, fallback time.Time, location *time.Location) (time.Time, error) {
