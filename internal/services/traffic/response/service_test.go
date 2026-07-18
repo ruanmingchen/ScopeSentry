@@ -37,6 +37,21 @@ func TestServiceBlocksSingleIPWithConfirmedReceipt(t *testing.T) {
 	}
 }
 
+func TestServiceSearchReturnsBoundedProductPage(t *testing.T) {
+	repository := &fakeResponseRepository{
+		searchRows:  []models.BlockRecord{{ID: 7, IP: "192.0.2.1", Active: true}},
+		searchTotal: 1,
+	}
+	service, _ := newResponseService(repository, &fakeBlockRPC{}, &fakePrechecker{})
+	page, err := service.Search(context.Background(), models.BlockQuery{Page: 0, PageSize: 500})
+	if err != nil || page.Total != 1 || page.Page != 1 || page.PageSize != 200 || len(page.Rows) != 1 {
+		t.Fatalf("page = %#v, err = %v", page, err)
+	}
+	if repository.lastSearchQuery.Page != 1 || repository.lastSearchQuery.PageSize != 200 {
+		t.Fatalf("query = %#v", repository.lastSearchQuery)
+	}
+}
+
 func TestServiceRejectsDuplicateActiveIPBeforeInsert(t *testing.T) {
 	repository := &fakeResponseRepository{insertID: 23}
 	rpc := &fakeBlockRPC{}
@@ -197,6 +212,10 @@ func newResponseService(
 }
 
 type fakeResponseRepository struct {
+	searchRows         []models.BlockRecord
+	searchTotal        int64
+	searchErr          error
+	lastSearchQuery    models.BlockQuery
 	insertID           uint64
 	insertErr          error
 	setSIDErr          error
@@ -210,8 +229,9 @@ type fakeResponseRepository struct {
 	auditCalls         int
 }
 
-func (repository *fakeResponseRepository) Search(context.Context, models.BlockQuery) ([]models.BlockRecord, int64, error) {
-	return nil, 0, nil
+func (repository *fakeResponseRepository) Search(_ context.Context, query models.BlockQuery) ([]models.BlockRecord, int64, error) {
+	repository.lastSearchQuery = query
+	return repository.searchRows, repository.searchTotal, repository.searchErr
 }
 func (repository *fakeResponseRepository) FindByID(context.Context, uint64) (*models.BlockRecord, error) {
 	if repository.findRecord == nil {

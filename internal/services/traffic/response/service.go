@@ -15,16 +15,40 @@ import (
 )
 
 var (
-	ErrInvalidResponseRequest = errors.New("invalid traffic response request")
-	ErrResponseUnavailable    = errors.New("traffic response persistence unavailable")
-	ErrResponseEngine         = errors.New("traffic response engine did not confirm execution")
-	ErrResponseAudit          = errors.New("traffic response audit unavailable")
-	ErrResponseNotFound       = errors.New("active traffic block not found")
+	ErrInvalidResponseRequest  = errors.New("invalid traffic response request")
+	ErrResponseUnavailable     = errors.New("traffic response persistence unavailable")
+	ErrResponseEngine          = errors.New("traffic response engine did not confirm execution")
+	ErrResponseAudit           = errors.New("traffic response audit unavailable")
+	ErrResponseNotFound        = errors.New("active traffic block not found")
+	ErrInvalidResponseQuery    = errors.New("invalid traffic response query")
+	ErrResponseReadUnavailable = errors.New("traffic response read unavailable")
 )
 
 type responseRPC interface {
 	Block(context.Context, string, trafficengine.BlockHostCommand) (trafficengine.BlockReceipt, error)
 	Unblock(context.Context, string, uint64) (trafficengine.BlockReceipt, error)
+}
+
+func (service *Service) Search(ctx context.Context, query models.BlockQuery) (models.TrafficBlockPage, error) {
+	query.Page, query.PageSize = boundedResponsePage(query.Page, query.PageSize)
+	query.IP = strings.TrimSpace(query.IP)
+	if query.IP != "" {
+		ip, err := netip.ParseAddr(query.IP)
+		if err != nil || !ip.Is4() {
+			return models.TrafficBlockPage{}, ErrInvalidResponseQuery
+		}
+		query.IP = ip.Unmap().String()
+	}
+	rows, total, err := service.repository.Search(ctx, query)
+	if err != nil {
+		if errors.Is(err, responserepo.ErrInvalidQuery) || errors.Is(err, responserepo.ErrUnsupportedIP) {
+			return models.TrafficBlockPage{}, ErrInvalidResponseQuery
+		}
+		return models.TrafficBlockPage{}, fmt.Errorf("%w: search", ErrResponseReadUnavailable)
+	}
+	return models.TrafficBlockPage{
+		Rows: rows, Total: total, Page: query.Page, PageSize: query.PageSize,
+	}, nil
 }
 
 type blockPrechecker interface {
@@ -193,6 +217,19 @@ func validateBlockRequest(request *models.BlockRequest) (netip.Addr, error) {
 		return netip.Addr{}, ErrInvalidResponseRequest
 	}
 	return ip.Unmap(), nil
+}
+
+func boundedResponsePage(page, pageSize int) (int, int) {
+	if page < 1 {
+		page = 1
+	}
+	if pageSize < 1 {
+		pageSize = 20
+	}
+	if pageSize > 200 {
+		pageSize = 200
+	}
+	return page, pageSize
 }
 
 func validateUnblockRequest(id uint64, request *models.UnblockRequest) error {

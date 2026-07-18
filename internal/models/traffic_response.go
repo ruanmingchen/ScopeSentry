@@ -47,6 +47,14 @@ type BlockQuery struct {
 	Active   *bool  `json:"active,omitempty"`
 }
 
+// TrafficBlockPage contains a bounded block_host search result.
+type TrafficBlockPage struct {
+	Rows     []BlockRecord `json:"rows"`
+	Total    int64         `json:"total"`
+	Page     int           `json:"page"`
+	PageSize int           `json:"pageSize"`
+}
+
 // BlockRecord is the stable product view of one existing block_host row.
 type BlockRecord struct {
 	ID               uint64         `json:"id"`

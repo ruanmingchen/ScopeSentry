@@ -1035,6 +1035,83 @@ info:
       unit:
         type: string
     type: object
+  models.BlockQuery:
+    properties:
+      active:
+        type: boolean
+      ip:
+        type: string
+      page:
+        type: integer
+      pageSize:
+        type: integer
+    type: object
+  models.BlockRecord:
+    properties:
+      active:
+        type: boolean
+      alertId:
+        type: integer
+      destinationPort:
+        type: string
+      destinationRange:
+        type: string
+      endedAt:
+        type: string
+      executionState:
+        $ref: '#/definitions/models.ResponseStatus'
+      hostIpBlockType:
+        type: string
+      id:
+        type: integer
+      ip:
+        type: string
+      occurredAt:
+        type: string
+      operator:
+        type: string
+      policyName:
+        type: string
+      reason:
+        type: string
+      scheduleId:
+        type: string
+      sid:
+        type: integer
+      sourceLocation:
+        type: string
+      sourcePort:
+        type: integer
+      startedAt:
+        type: string
+    type: object
+  models.ResponseStatus:
+    enum:
+    - REQUESTED
+    - EXECUTING
+    - APPLIED
+    - FAILED
+    - UNKNOWN
+    type: string
+    x-enum-varnames:
+    - ResponseRequested
+    - ResponseExecuting
+    - ResponseApplied
+    - ResponseFailed
+    - ResponseUnknown
+  models.TrafficBlockPage:
+    properties:
+      page:
+        type: integer
+      pageSize:
+        type: integer
+      rows:
+        items:
+          $ref: '#/definitions/models.BlockRecord'
+        type: array
+      total:
+        type: integer
+    type: object
   models.TrafficWhitelist:
     properties:
       category:
@@ -1374,6 +1451,138 @@ paths:
           summary: Get traffic source status
           tags:
               - Traffic
+  /traffic/blocks/active/search:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Block filters
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.BlockQuery'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.TrafficBlockPage'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.BadRequestResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.UnauthorizedResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Response'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/response.ServiceUnavailableResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Search active traffic block records
+      tags:
+      - Traffic Response
+  /traffic/blocks/history/search:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Block filters
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.BlockQuery'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.TrafficBlockPage'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.BadRequestResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.UnauthorizedResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Response'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/response.ServiceUnavailableResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Search traffic block history
+      tags:
+      - Traffic Response
+  /traffic/blocks/search:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Block filters
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.BlockQuery'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.TrafficBlockPage'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.BadRequestResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.UnauthorizedResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Response'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/response.ServiceUnavailableResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Search traffic block records
+      tags:
+      - Traffic Response
   /traffic/whitelists/search:
     post:
       consumes:

@@ -32,5 +32,9 @@
 	"api.traffic.whitelist.success": "Traffic whitelist query succeeded",
 	"api.traffic.whitelist.bad_request": "Invalid traffic whitelist query",
 	"api.traffic.whitelist.unavailable": "Traffic whitelist data source is temporarily unavailable",
-	"api.traffic.whitelist.internal_error": "Internal traffic whitelist service error"
+	"api.traffic.whitelist.internal_error": "Internal traffic whitelist service error",
+	"api.traffic.response.success": "Traffic block query succeeded",
+	"api.traffic.response.bad_request": "Invalid traffic block query",
+	"api.traffic.response.unavailable": "Traffic block data source is temporarily unavailable",
+	"api.traffic.response.internal_error": "Internal traffic response service error"
 }

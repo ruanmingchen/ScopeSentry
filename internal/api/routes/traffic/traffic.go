@@ -16,11 +16,13 @@ import (
 	analyticsrepo "github.com/Autumn-27/ScopeSentry/internal/repositories/traffic/analytics"
 	controlrepo "github.com/Autumn-27/ScopeSentry/internal/repositories/traffic/control"
 	flowsrepo "github.com/Autumn-27/ScopeSentry/internal/repositories/traffic/flows"
+	responserepo "github.com/Autumn-27/ScopeSentry/internal/repositories/traffic/response"
 	whitelistrepo "github.com/Autumn-27/ScopeSentry/internal/repositories/traffic/whitelist"
 	alertservice "github.com/Autumn-27/ScopeSentry/internal/services/traffic/alerts"
 	analyticsservice "github.com/Autumn-27/ScopeSentry/internal/services/traffic/analytics"
 	controlservice "github.com/Autumn-27/ScopeSentry/internal/services/traffic/control"
 	flowservice "github.com/Autumn-27/ScopeSentry/internal/services/traffic/flows"
+	responseservice "github.com/Autumn-27/ScopeSentry/internal/services/traffic/response"
 	whitelistservice "github.com/Autumn-27/ScopeSentry/internal/services/traffic/whitelist"
 	"github.com/gin-gonic/gin"
 )
@@ -60,10 +62,12 @@ func RegisterTrafficRoutes(api *gin.RouterGroup) {
 	var controlHandler *traffichandler.ControlHandler
 	var knowledgeHandler *traffichandler.KnowledgeHandler
 	var whitelistHandler *traffichandler.WhitelistHandler
+	var responseHandler *traffichandler.ResponseHandler
 	if err != nil {
 		controlHandler = traffichandler.NewControlHandler(unavailableControlReadService{}, unavailableRuleReadService{})
 		knowledgeHandler = traffichandler.NewKnowledgeHandler(unavailableKnowledgeReadService{})
 		whitelistHandler = traffichandler.NewWhitelistHandler(unavailableWhitelistReadService{})
+		responseHandler = traffichandler.NewResponseHandler(unavailableResponseReadService{})
 	} else {
 		controlRepository := controlrepo.New(database)
 		controlHandler = traffichandler.NewControlHandler(
@@ -75,6 +79,9 @@ func RegisterTrafficRoutes(api *gin.RouterGroup) {
 		)
 		whitelistHandler = traffichandler.NewWhitelistHandler(
 			whitelistservice.NewService(whitelistrepo.New(database), nil),
+		)
+		responseHandler = traffichandler.NewResponseHandler(
+			responseservice.NewService(responserepo.New(database), nil, nil, nil),
 		)
 	}
 	common.RegisterRouteGroup(api, models.RouteGroup{
@@ -98,6 +105,9 @@ func RegisterTrafficRoutes(api *gin.RouterGroup) {
 			{Method: httpMethodGet, Path: "/knowledge/packages", Handler: knowledgeHandler.ListPackages},
 			{Method: httpMethodGet, Path: "/knowledge/temp-rules", Handler: knowledgeHandler.ListTempRules},
 			{Method: httpMethodPost, Path: "/whitelists/search", Handler: whitelistHandler.Search},
+			{Method: httpMethodPost, Path: "/blocks/search", Handler: responseHandler.Search},
+			{Method: httpMethodPost, Path: "/blocks/active/search", Handler: responseHandler.SearchActive},
+			{Method: httpMethodPost, Path: "/blocks/history/search", Handler: responseHandler.SearchHistory},
 			{Method: httpMethodGet, Path: "/status", Handler: handler.Status},
 		},
 	})
@@ -252,4 +262,10 @@ type unavailableWhitelistReadService struct{}
 
 func (unavailableWhitelistReadService) Search(context.Context, models.WhitelistQuery) (models.TrafficWhitelistPage, error) {
 	return models.TrafficWhitelistPage{}, whitelistservice.ErrWhitelistUnavailable
+}
+
+type unavailableResponseReadService struct{}
+
+func (unavailableResponseReadService) Search(context.Context, models.BlockQuery) (models.TrafficBlockPage, error) {
+	return models.TrafficBlockPage{}, responseservice.ErrResponseReadUnavailable
 }

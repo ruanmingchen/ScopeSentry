@@ -85,3 +85,29 @@ func TestRegisterTrafficRoutesIncludesWhitelistSearchAndNoWhitelistWrites(t *tes
 		t.Fatal("missing read route POST /api/traffic/whitelists/search")
 	}
 }
+
+func TestRegisterTrafficRoutesIncludesBlockReadsAndNoResponseWrites(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	engine := gin.New()
+	RegisterTrafficRoutes(engine.Group("/api"))
+
+	wantReads := map[string]bool{
+		"POST /api/traffic/blocks/search":         false,
+		"POST /api/traffic/blocks/active/search":  false,
+		"POST /api/traffic/blocks/history/search": false,
+	}
+	for _, route := range engine.Routes() {
+		key := route.Method + " " + route.Path
+		if _, exists := wantReads[key]; exists {
+			wantReads[key] = true
+		}
+		if key == "POST /api/traffic/blocks" || key == "PATCH /api/traffic/blocks/:id/unblock" {
+			t.Fatalf("response write route registered without shared LicenseGuard: %s", key)
+		}
+	}
+	for route, registered := range wantReads {
+		if !registered {
+			t.Fatalf("missing read route %s", route)
+		}
+	}
+}
