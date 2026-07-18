@@ -92,4 +92,17 @@ describe('TrafficAlertDetailDrawer', () => {
 
     expect(wrapper.emitted('update:modelValue')).toEqual([[false]])
   })
+
+  it('emits viewFlow only when the detail has a flow id', async () => {
+    const wrapper = mount(TrafficAlertDetailDrawer, {
+      props: { modelValue: true, detail, loading: false },
+      global: { stubs: { ElDrawer: DrawerStub } }
+    })
+
+    await wrapper.get('[data-testid="view-flow"]').trigger('click')
+    expect(wrapper.emitted('viewFlow')).toHaveLength(1)
+
+    await wrapper.setProps({ detail: { ...detail, flowId: undefined } })
+    expect(wrapper.find('[data-testid="view-flow"]').exists()).toBe(false)
+  })
 })

@@ -106,6 +106,17 @@ export const asyncRouterMap: AppRouteRecordRaw[] = [
           noCache: false,
           requiredPermissions: ['traffic:read']
         }
+      },
+      {
+        path: 'flows',
+        component: () => import('@/views/Traffic/Flows.vue'),
+        name: 'TrafficFlows',
+        meta: {
+          title: t('router.trafficFlows'),
+          icon: 'mdi:swap-horizontal-bold',
+          noCache: false,
+          requiredPermissions: ['traffic:read']
+        }
       }
     ]
   },

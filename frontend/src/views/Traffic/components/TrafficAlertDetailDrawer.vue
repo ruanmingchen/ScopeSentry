@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import {
+  ElButton,
   ElDescriptions,
   ElDescriptionsItem,
   ElDrawer,
@@ -21,6 +22,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   (event: 'update:modelValue', value: boolean): void
+  (event: 'viewFlow'): void
 }>()
 
 const visible = computed({
@@ -110,6 +112,12 @@ const severityType = (severity: TrafficSeverity): 'danger' | 'warning' | 'info' 
             }}</ElDescriptionsItem>
           </ElDescriptions>
         </section>
+
+        <div v-if="detail.flowId" class="traffic-detail-actions">
+          <ElButton data-testid="view-flow" type="primary" @click="emit('viewFlow')">
+            查看流量
+          </ElButton>
+        </div>
 
         <section class="traffic-detail-section">
           <h4 class="traffic-section-title">证据</h4>

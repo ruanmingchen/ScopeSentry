@@ -191,6 +191,24 @@ const openDetail = async (row: TrafficAlertListItem) => {
   }
 }
 
+const openFlow = () => {
+  if (!detail.value?.flowId) return
+  const center = parseDetailTime(detail.value.alert.occurredAt)
+  if (!center) return
+  const [beginTime, endTime] = normalizeTrafficTimeRange([
+    formatLocalTime(new Date(center.getTime() - 60 * 60 * 1000)),
+    formatLocalTime(new Date(center.getTime() + 60 * 60 * 1000))
+  ])
+  void router.push({
+    path: '/traffic/flows',
+    query: {
+      flowId: String(detail.value.flowId),
+      beginTime,
+      endTime
+    }
+  })
+}
+
 function parseSid(value: string): number | undefined {
   if (!value.trim()) return undefined
   const parsed = Number(value)
@@ -200,6 +218,20 @@ function parseSid(value: string): number | undefined {
 function toDetailOccurredAt(value: string): string {
   const match = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2}:\d{2})/.exec(value)
   return match ? `${match[1]} ${match[2]}` : value
+}
+
+function parseDetailTime(value: string): Date | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2}):(\d{2})/.exec(value)
+  if (!match) return null
+  const [, year, month, day, hour, minute, second] = match.map(Number)
+  return new Date(year, month - 1, day, hour, minute, second)
+}
+
+function formatLocalTime(value: Date): string {
+  const pad = (part: number) => String(part).padStart(2, '0')
+  return `${value.getFullYear()}-${pad(value.getMonth() + 1)}-${pad(value.getDate())} ${pad(
+    value.getHours()
+  )}:${pad(value.getMinutes())}:${pad(value.getSeconds())}`
 }
 </script>
 
@@ -243,7 +275,7 @@ function toDetailOccurredAt(value: string): string {
       :title="t('traffic.alerts.alertLoadFailed')"
     />
 
-    <TrafficQueryBar :model="filters" :hint="t('traffic.alerts.queryHint')">
+    <TrafficQueryBar :model="filters" :hint="t('traffic.alerts.queryHint')" :advanced-open="true">
       <template #primary>
         <ElFormItem :label="t('traffic.alerts.timeRange')">
           <TrafficTimeRangePicker v-model="filters.timeRange" />
@@ -328,7 +360,12 @@ function toDetailOccurredAt(value: string): string {
     />
   </ContentWrap>
 
-  <TrafficAlertDetailDrawer v-model="detailVisible" :detail="detail" :loading="detailLoading" />
+  <TrafficAlertDetailDrawer
+    v-model="detailVisible"
+    :detail="detail"
+    :loading="detailLoading"
+    @view-flow="openFlow"
+  />
 </template>
 
 <style scoped lang="less">

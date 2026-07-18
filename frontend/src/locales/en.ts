@@ -282,6 +282,7 @@ export default {
     pluginsManager: 'Plugins Manager',
     traffic: 'Traffic Security',
     trafficAlerts: 'Traffic Alerts',
+    trafficFlows: 'Traffic Flows',
     dashboard: 'Dashboard',
     document: 'Document'
   },
@@ -310,6 +311,28 @@ export default {
       destination: 'Destination',
       protocolApplication: 'Protocol / Application',
       summary: 'Summary'
+    },
+    flows: {
+      title: 'Traffic Flows',
+      silentRefreshing: 'Refreshing in background',
+      listLoadFailed: 'Unable to load flows; existing data has been retained',
+      detailNotFound: 'The requested flow detail was not found',
+      detailUnavailable: 'Flow detail is temporarily unavailable',
+      queryHint:
+        'The default query window is seven days. Transactions use database paging with at most 200 rows per page.',
+      timeRange: 'Time range',
+      flowId: 'Flow ID',
+      transport: 'Transport',
+      application: 'Application',
+      sourceIp: 'Source IP',
+      destinationIp: 'Destination IP',
+      loading: 'Loading traffic flows…',
+      occurredAt: 'Occurred at',
+      source: 'Source',
+      destination: 'Destination',
+      packetCount: 'Packets',
+      byteCount: 'Bytes',
+      duration: 'Duration'
     }
   },
   permission: {

@@ -52,6 +52,7 @@ vi.mock('@/api/traffic/flows', () => ({
 }))
 
 import Flows from './Flows.vue'
+import { asyncRouterMap } from '@/router'
 import type {
   TrafficFlowDetail,
   TrafficFlowListItem,
@@ -296,5 +297,13 @@ describe('TrafficFlows', () => {
       String(status)
     )
     wrapper.unmount()
+  })
+
+  it('declares the flow route as a cached traffic read page', () => {
+    const trafficRoute = asyncRouterMap.find((item) => item.path === '/traffic')
+    const flowRoute = trafficRoute?.children?.find((item) => item.name === 'TrafficFlows')
+
+    expect(flowRoute?.meta?.requiredPermissions).toEqual(['traffic:read'])
+    expect(flowRoute?.meta?.noCache).toBe(false)
   })
 })

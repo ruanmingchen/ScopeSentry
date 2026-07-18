@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mocks = vi.hoisted(() => ({
   detail: vi.fn(),
+  push: vi.fn(),
   query: {} as Record<string, string>,
   replace: vi.fn(),
   search: vi.fn(),
@@ -15,7 +16,7 @@ vi.mock('vue-router', async () => {
   return {
     ...actual,
     useRoute: () => ({ query: mocks.query }),
-    useRouter: () => ({ replace: mocks.replace })
+    useRouter: () => ({ push: mocks.push, replace: mocks.replace })
   }
 })
 
@@ -43,8 +44,9 @@ vi.mock('./components/TrafficTimeRangePicker.vue', () => ({
 vi.mock('./components/TrafficAlertDetailDrawer.vue', () => ({
   default: {
     props: ['modelValue', 'detail', 'loading'],
+    emits: ['viewFlow'],
     template:
-      '<aside v-if="modelValue" data-testid="detail-drawer">{{ detail?.alert?.title || "loading" }}</aside>'
+      '<aside v-if="modelValue" data-testid="detail-drawer">{{ detail?.alert?.title || "loading" }}<button v-if="detail?.flowId" data-testid="view-flow" @click="$emit(\'viewFlow\')">查看流量</button></aside>'
   }
 }))
 
@@ -139,6 +141,7 @@ describe('TrafficAlerts', () => {
     vi.useFakeTimers()
     Object.defineProperty(document, 'hidden', { configurable: true, value: false })
     mocks.query = {}
+    mocks.push.mockReset()
     mocks.replace.mockReset()
     mocks.search.mockReset().mockResolvedValue(pageResponse())
     mocks.status.mockReset().mockResolvedValue(statusResponse())
@@ -269,5 +272,42 @@ describe('TrafficAlerts', () => {
     expect(
       filterRoutesByPermissions(asyncRouterMap, []).some((item) => item.path === '/traffic')
     ).toBe(false)
+  })
+
+  it('drills into a bounded flow window only when detail has a flow id', async () => {
+    mocks.detail.mockResolvedValue({
+      code: 200,
+      data: {
+        alert: alertRow,
+        flowId: 60705406544193,
+        evidence: { status: 'FOUND', application: 'HTTP' }
+      },
+      message: ''
+    })
+    const wrapper = mountAlerts()
+    await flushPromises()
+    await wrapper.get('.alert-row').trigger('click')
+    await flushPromises()
+    await wrapper.get('[data-testid="view-flow"]').trigger('click')
+
+    expect(mocks.push).toHaveBeenCalledWith({
+      path: '/traffic/flows',
+      query: {
+        flowId: '60705406544193',
+        beginTime: '2026-07-18 09:30:45',
+        endTime: '2026-07-18 11:30:45'
+      }
+    })
+    wrapper.unmount()
+  })
+
+  it('does not expose flow drill-down when detail has no flow id', async () => {
+    const wrapper = mountAlerts()
+    await flushPromises()
+    await wrapper.get('.alert-row').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="view-flow"]').exists()).toBe(false)
+    wrapper.unmount()
   })
 })

@@ -281,6 +281,7 @@ export default {
     pluginsManager: '插件管理',
     traffic: '流量安全',
     trafficAlerts: '流量告警',
+    trafficFlows: '流量会话',
     dashboard: '首页',
     document: '文档'
   },
@@ -309,6 +310,27 @@ export default {
       destination: '目的',
       protocolApplication: '协议 / 应用',
       summary: '摘要'
+    },
+    flows: {
+      title: '流量会话',
+      silentRefreshing: '后台刷新中',
+      listLoadFailed: '流量列表读取失败，已保留现有数据',
+      detailNotFound: '未找到对应流量详情',
+      detailUnavailable: '流量详情暂时不可用',
+      queryHint: '默认查询最近 7 天；详情事务按数据库分页加载，每页最多 200 条。',
+      timeRange: '时间范围',
+      flowId: '流编号',
+      transport: '传输协议',
+      application: '应用协议',
+      sourceIp: '来源 IP',
+      destinationIp: '目的 IP',
+      loading: '正在加载流量会话…',
+      occurredAt: '发生时间',
+      source: '来源',
+      destination: '目的',
+      packetCount: '报文数',
+      byteCount: '总字节',
+      duration: '持续时间'
     }
   },
   permission: {
