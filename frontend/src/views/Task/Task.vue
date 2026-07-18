@@ -38,6 +38,10 @@ import AddTask from './components/AddTask.vue'
 import ProgressInfo from './components/ProgressInfo.vue'
 import { useRouter } from 'vue-router'
 import { getProjectAllApi } from '@/api/project'
+import { TASK_RESULT_DESTINATIONS, type AssetNavigationSelection } from '../Asset/assetNavigation'
+
+type TaskResultTarget = keyof typeof TASK_RESULT_DESTINATIONS
+
 const { push } = useRouter()
 const searchicon = useIcon({ icon: 'iconoir:search' })
 const { t } = useI18n()
@@ -192,16 +196,30 @@ const taskColums = reactive<TableColumn[]>([
             })
         }
       )
+      const resultDropdown = h(
+        ElDropdown,
+        {
+          onCommand: (command: TaskResultTarget) => getTaskResult(row.name, command)
+        },
+        {
+          default: () =>
+            h(BaseButton, { type: 'primary', style: { marginLeft: '10px' } }, () => [
+              t('task.result'),
+              h(ElIcon, { class: 'ml-4px' }, () => h(ArrowDown))
+            ]),
+          dropdown: () =>
+            h(ElDropdownMenu, null, () => [
+              h(ElDropdownItem, { command: 'externalAssets' }, () =>
+                t('task.externalAssetResults')
+              ),
+              h(ElDropdownItem, { command: 'webRisk' }, () => t('task.webRiskResults'))
+            ])
+        }
+      )
       return (
         <>
           {retestAndDeleteDropdown}
-          <BaseButton
-            type="primary"
-            onClick={() => getTaskResult(row.name)}
-            style={{ marginLeft: '10px' }}
-          >
-            {t('task.result')}
-          </BaseButton>
+          {resultDropdown}
           <BaseButton
             type="success"
             onClick={() => getTaskContent(row)}
@@ -225,8 +243,16 @@ const getProgressInfo = async (id) => {
   progressDialogVisible.value = true
 }
 
-const getTaskResult = async (id) => {
-  push(`/asset-information/index?task=${id}`)
+const getTaskResult = (taskName: string, target: TaskResultTarget) => {
+  const destination: AssetNavigationSelection = TASK_RESULT_DESTINATIONS[target]
+  push({
+    path: '/asset-information/index',
+    query: {
+      task: taskName,
+      section: destination.section,
+      tab: destination.tab
+    }
+  })
 }
 
 const stopTask = async (ids) => {

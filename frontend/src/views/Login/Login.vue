@@ -15,10 +15,6 @@ const prefixCls = getPrefixCls('login')
 const appStore = useAppStore()
 
 const isLogin = ref(true)
-
-const toRegister = () => {
-  isLogin.value = false
-}
 </script>
 
 <template>
@@ -69,7 +65,7 @@ const toRegister = () => {
               <LoginForm
                 v-if="isLogin"
                 class="p-20px h-auto m-auto lt-xl:rounded-3xl lt-xl:light:bg-white"
-                @to-register="toRegister"
+                @to-register="isLogin = false"
               />
             </div>
           </Transition>

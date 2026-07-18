@@ -209,7 +209,7 @@ export const asyncRouterMap: AppRouteRecordRaw[] = [
         component: () => import('@/views/Asset/Asset.vue'),
         name: 'Asset-Information',
         meta: {
-          title: t('router.assetinfo'),
+          title: t('router.externalAssetWebRisk'),
           icon: 'carbon:view',
           noCache: true
         }

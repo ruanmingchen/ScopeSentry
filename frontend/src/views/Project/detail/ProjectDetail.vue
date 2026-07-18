@@ -7,14 +7,6 @@ import Subdomain from './components/Subdomain.vue'
 import Port from './components/Port.vue'
 import Service from './components/Service.vue'
 const { t } = useI18n()
-// const getTableDet = async () => {
-//   const res = await getAssetDetailApi(query.id as string)
-//   if (res) {
-//     assetData = Object.assign(assetData, res?.data || {})
-//     descriptionsDoading.value = false
-//   }
-// }
-// getTableDet()
 </script>
 
 <template>
