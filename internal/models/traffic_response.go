@@ -79,3 +79,10 @@ type ExecutionReceipt struct {
 	ReceiptID  string         `json:"receiptId,omitempty"`
 	AppliedAt  *time.Time     `json:"appliedAt,omitempty"`
 }
+
+// TrafficResponseResult returns the persisted block_host view together with
+// the independent engine execution receipt.
+type TrafficResponseResult struct {
+	Record  *BlockRecord     `json:"record,omitempty"`
+	Receipt ExecutionReceipt `json:"receipt"`
+}
