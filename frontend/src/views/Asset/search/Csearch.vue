@@ -1,7 +1,7 @@
 <script setup lang="tsx">
 import { ContentWrap } from '@/components/ContentWrap'
 import { useI18n } from '@/hooks/web/useI18n'
-import { nextTick, onMounted, reactive, ref, watch } from 'vue'
+import { reactive, ref, watch } from 'vue'
 import {
   ElCol,
   ElRow,
@@ -277,14 +277,14 @@ const filterChange = async () => {
 }
 watch(
   () => projectValue.value,
-  (newValue) => {
+  () => {
     filterChange()
   }
 )
 
 watch(
   () => taskValue.value,
-  (newValue) => {
+  () => {
     filterChange()
   }
 )
@@ -341,15 +341,6 @@ function handleCloseTag(tag: string) {
     props.handleClose(tag)
   } else {
     console.warn('handleClose function is not defined')
-  }
-}
-function getIconByHash(hash: string) {
-  return props.iconData?.find((item) => item.icon_hash === hash)
-}
-function clearAllTags() {
-  localDynamicTags.value = []
-  if (props.handleClose) {
-    props.handleClose('close')
   }
 }
 const emit = defineEmits<{

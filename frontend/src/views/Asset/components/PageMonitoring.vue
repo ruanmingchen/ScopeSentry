@@ -34,7 +34,7 @@ interface Project {
   label: string
   children?: Project[]
 }
-const props = defineProps<{
+defineProps<{
   projectList: Project[]
   taskList: { id: string; name: string }[]
 }>()
@@ -329,10 +329,6 @@ const setMaxHeight = () => {
   maxHeight.value = screenHeight * 0.7
 }
 const filter = reactive<{ [key: string]: any }>({})
-const filterChange = async (newFilters: any) => {
-  Object.assign(filter, newFilters)
-  getList()
-}
 const handleFilterSearch = (data: any, newFilters: any) => {
   Object.assign(filter, newFilters)
   searchParams.value = data

@@ -17,8 +17,7 @@ import {
   ElButton,
   InputInstance,
   ElSelect,
-  ElOption,
-  ElLink
+  ElOption
 } from 'element-plus'
 import { Dialog } from '@/components/Dialog'
 import { Table, TableColumn } from '@/components/Table'
@@ -33,7 +32,6 @@ import {
   getSensitiveResultNumberApi,
   updateStatusApi
 } from '@/api/asset'
-import { Icon } from '@iconify/vue'
 import { BaseButton } from '@/components/Button'
 import Csearch from '../search/Csearch.vue'
 import { RowState } from '@/api/asset/types'
@@ -43,7 +41,7 @@ interface Project {
   label: string
   children?: Project[]
 }
-const props = defineProps<{
+defineProps<{
   projectList: Project[]
   taskList: { id: string; name: string }[]
 }>()

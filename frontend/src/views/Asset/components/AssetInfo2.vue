@@ -1,6 +1,6 @@
 <script setup lang="tsx">
 import { useI18n } from '@/hooks/web/useI18n'
-import { Ref, h, nextTick, onMounted, reactive, ref, watch } from 'vue'
+import { Ref, h, nextTick, reactive, ref } from 'vue'
 import { useTable } from '@/hooks/web/useTable'
 import { Dialog } from '@/components/Dialog'
 import {
@@ -27,7 +27,6 @@ import {
   deleteTagApi,
   getAssetApi,
   getAssetCardApi,
-  getAssetScreenshotApi,
   getAssetStatisticsPortApi,
   getAssetStatisticsTypeApi,
   getAssetStatisticsappApi,
@@ -36,20 +35,17 @@ import {
 } from '@/api/asset'
 import { Icon } from '@/components/Icon'
 import { BaseButton } from '@/components/Button'
-import { useRouter } from 'vue-router'
 import Csearch from '../search/Csearch.vue'
 import { createImageViewer } from '@/components/ImageViewer'
 import { AssetData, RowState } from '@/api/asset/types'
 import AssetDetail2 from '../detail/AssetDetail2.vue'
-import { url } from 'inspector'
-const { push } = useRouter()
 const { t } = useI18n()
 interface Project {
   value: string
   label: string
   children?: Project[]
 }
-const props = defineProps<{
+defineProps<{
   projectList: Project[]
   taskList: { id: string; name: string }[]
 }>()
@@ -583,18 +579,10 @@ let crudSchemas = reactive<CrudSchema[]>([
   }
 ])
 
-const getScreenshot = async (id) => {
-  const response = await getAssetScreenshotApi(id)
-  return response.data.screenshot
-}
 const filterChange = async (newFilters: any) => {
   Object.assign(filter, newFilters)
   getList()
 }
-const action = (id: string) => {
-  push(`/asset-information/asset-detail?id=${id}`)
-}
-
 const handleImageClick = (screenshot: string) => {
   createImageViewer({
     urlList: [screenshot]

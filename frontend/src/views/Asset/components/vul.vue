@@ -16,8 +16,7 @@ import {
   ElTag,
   InputInstance,
   ElSelect,
-  ElOption,
-  ElMessage
+  ElOption
 } from 'element-plus'
 import { Dialog } from '@/components/Dialog'
 import { Table, TableColumn } from '@/components/Table'
@@ -29,14 +28,14 @@ import { BaseButton } from '@/components/Button'
 import { addTagApi, deleteTagApi, updateStatusApi } from '@/api/asset'
 import { RowState } from '@/api/asset/types'
 import Detail from '../../Poc/components/Detail.vue'
-import { getPocContentApi, getPocDetailApi } from '@/api/poc'
+import { getPocDetailApi } from '@/api/poc'
 const { t } = useI18n()
 interface Project {
   value: string
   label: string
   children?: Project[]
 }
-const props = defineProps<{
+defineProps<{
   projectList: Project[]
   taskList: { id: string; name: string }[]
 }>()
