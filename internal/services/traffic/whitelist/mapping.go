@@ -3,6 +3,7 @@ package whitelist
 import (
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/Autumn-27/ScopeSentry/internal/models"
@@ -56,6 +57,9 @@ func ToRecord(request models.TrafficWhitelistWriteRequest) (SourceRecord, error)
 		record.ThreatTypeSub = "no"
 		if request.DomainWildcard {
 			record.ThreatTypeSub = "yes"
+			if !strings.HasPrefix(record.Value, "*.") {
+				record.Value = "*." + record.Value
+			}
 		}
 		if request.Direction != models.DirectionAny {
 			return SourceRecord{}, fmt.Errorf("%w: domains require ANY direction", ErrInvalidMapping)
@@ -101,6 +105,9 @@ func ToModel(record SourceRecord) models.TrafficWhitelist {
 		model.Direction = models.DirectionAny
 		model.TargetType = models.WhitelistTargetDomain
 		model.DomainWildcard = record.ThreatTypeSub == "yes"
+		if model.DomainWildcard {
+			model.Target = strings.TrimPrefix(model.Target, "*.")
+		}
 	case record.WhiteType == 1 && record.ThreatType == "url" && record.ThreatTypeSub == "":
 		model.Category = models.WhitelistTargetIntelligence
 		model.Direction = models.DirectionAny

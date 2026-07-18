@@ -109,7 +109,7 @@ func TestMappingRejectsIllegalProductCombinations(t *testing.T) {
 func TestMappingSourceRecordToProductModel(t *testing.T) {
 	record := SourceRecord{
 		ID:            42,
-		Value:         "example.com",
+		Value:         "*.example.com",
 		ThreatType:    "domain",
 		ThreatTypeSub: "yes",
 		WhiteType:     1,
@@ -118,8 +118,21 @@ func TestMappingSourceRecordToProductModel(t *testing.T) {
 	model := ToModel(record)
 	if model.ID != 42 || model.Category != models.WhitelistTargetIntelligence ||
 		model.Direction != models.DirectionAny || model.TargetType != models.WhitelistTargetDomain ||
-		!model.DomainWildcard || !model.Editable {
+		model.Target != "example.com" || !model.DomainWildcard || !model.Editable {
 		t.Fatalf("ToModel() = %#v", model)
+	}
+}
+
+func TestMappingWildcardDomainAddsLegacyValuePrefix(t *testing.T) {
+	record, err := ToRecord(models.TrafficWhitelistWriteRequest{
+		Category: models.WhitelistTargetIntelligence, Direction: models.DirectionAny,
+		TargetType: models.WhitelistTargetDomain, Target: "example.com", DomainWildcard: true,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if record.Value != "*.example.com" || record.ThreatTypeSub != "yes" {
+		t.Fatalf("record = %#v", record)
 	}
 }
 
