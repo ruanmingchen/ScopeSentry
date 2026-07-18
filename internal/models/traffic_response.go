@@ -28,7 +28,7 @@ type BlockRequest struct {
 	IP         string     `json:"ip" binding:"required" validate:"required"`
 	Reason     string     `json:"reason" binding:"required" validate:"required"`
 	Operator   string     `json:"-" validate:"required"`
-	AlertID    string     `json:"alertId,omitempty"`
+	AlertID    uint64     `json:"alertId,omitempty"`
 	OccurredAt *time.Time `json:"occurredAt,omitempty"`
 }
 
@@ -49,17 +49,24 @@ type BlockQuery struct {
 
 // BlockRecord is the stable product view of one existing block_host row.
 type BlockRecord struct {
-	ID             uint64         `json:"id"`
-	SID            uint64         `json:"sid"`
-	IP             string         `json:"ip"`
-	Reason         string         `json:"reason,omitempty"`
-	Operator       string         `json:"operator,omitempty"`
-	Active         bool           `json:"active"`
-	ExecutionState ResponseStatus `json:"executionState"`
-	StartedAt      time.Time      `json:"startedAt"`
-	EndedAt        *time.Time     `json:"endedAt,omitempty"`
-	AlertID        string         `json:"alertId,omitempty"`
-	OccurredAt     *time.Time     `json:"occurredAt,omitempty"`
+	ID               uint64         `json:"id"`
+	SID              uint64         `json:"sid"`
+	IP               string         `json:"ip"`
+	SourcePort       uint16         `json:"sourcePort"`
+	SourceLocation   string         `json:"sourceLocation,omitempty"`
+	DestinationRange string         `json:"destinationRange"`
+	HostIPBlockType  string         `json:"hostIpBlockType"`
+	DestinationPort  string         `json:"destinationPort"`
+	PolicyName       string         `json:"policyName"`
+	ScheduleID       string         `json:"scheduleId"`
+	Reason           string         `json:"reason,omitempty"`
+	Operator         string         `json:"operator,omitempty"`
+	Active           bool           `json:"active"`
+	ExecutionState   ResponseStatus `json:"executionState"`
+	StartedAt        time.Time      `json:"startedAt"`
+	EndedAt          *time.Time     `json:"endedAt,omitempty"`
+	AlertID          uint64         `json:"alertId,omitempty"`
+	OccurredAt       *time.Time     `json:"occurredAt,omitempty"`
 }
 
 // ExecutionReceipt records the external engine's explicit or uncertain result.
