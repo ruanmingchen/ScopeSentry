@@ -1,5 +1,94 @@
 basePath: /api
 definitions:
+  models.TrafficFlowDetail:
+      properties:
+          flow:
+              $ref: '#/definitions/models.TrafficFlowListItem'
+          transactionPage:
+              $ref: '#/definitions/models.TrafficTransactionPage'
+      type: object
+  models.TrafficFlowListItem:
+      properties:
+          applicationProtocol:
+              type: string
+          byteCount:
+              type: integer
+          destinationIp:
+              type: string
+          destinationPort:
+              type: integer
+          downBytes:
+              type: integer
+          duration:
+              type: integer
+          flowId:
+              type: integer
+          id:
+              type: integer
+          occurredAt:
+              type: string
+          packetCount:
+              type: integer
+          sourceIp:
+              type: string
+          sourcePort:
+              type: integer
+          transportProtocol:
+              type: string
+          upBytes:
+              type: integer
+      type: object
+  models.TrafficFlowSearchRequest:
+      properties:
+          applicationProtocol:
+              type: string
+          beginTime:
+              type: string
+          destinationIp:
+              type: string
+          endTime:
+              type: string
+          flowId:
+              type: string
+          page:
+              type: integer
+          pageSize:
+              type: integer
+          sourceIp:
+              type: string
+          transportProtocol:
+              type: string
+      type: object
+  models.TrafficTransactionItem:
+      properties:
+          application:
+              type: string
+          evidence:
+              $ref: '#/definitions/models.TrafficEvidence'
+          id:
+              type: integer
+          occurredAt:
+              type: string
+          trafficLogType:
+              type: integer
+          transactionId:
+              type: integer
+      type: object
+  models.TrafficTransactionPage:
+      properties:
+          transactions:
+              items:
+                  $ref: '#/definitions/models.TrafficTransactionItem'
+              type: array
+          txHasMore:
+              type: boolean
+          txPage:
+              type: integer
+          txPageSize:
+              type: integer
+          txTotal:
+              type: integer
+      type: object
   models.TrafficAlertDetail:
       properties:
           alert:
@@ -573,6 +662,115 @@ info:
   title: ScopeSentry API
   version: "1.0"
 paths:
+  /traffic/flows/search:
+      post:
+          consumes:
+              - application/json
+          parameters:
+              - description: Search filters
+                in: body
+                name: request
+                required: true
+                schema:
+                  $ref: '#/definitions/models.TrafficFlowSearchRequest'
+          produces:
+              - application/json
+          responses:
+              "200":
+                  description: OK
+                  schema:
+                      allOf:
+                          - $ref: '#/definitions/response.SuccessResponse'
+                          - properties:
+                              data:
+                                  $ref: '#/definitions/response.PageResponse'
+                            type: object
+              "400":
+                  description: Bad Request
+                  schema:
+                      $ref: '#/definitions/response.BadRequestResponse'
+              "401":
+                  description: Unauthorized
+                  schema:
+                      $ref: '#/definitions/response.UnauthorizedResponse'
+              "404":
+                  description: Not Found
+                  schema:
+                      $ref: '#/definitions/response.NotFoundResponse'
+              "500":
+                  description: Internal Server Error
+                  schema:
+                      $ref: '#/definitions/response.InternalServerErrorResponse'
+              "503":
+                  description: Service Unavailable
+                  schema:
+                      $ref: '#/definitions/response.ServiceUnavailableResponse'
+          security:
+              - ApiKeyAuth: []
+          summary: Search network flows
+          tags:
+              - Traffic
+  /traffic/flows/{flowId}:
+      get:
+          parameters:
+              - description: Flow ID
+                in: path
+                name: flowId
+                required: true
+                type: integer
+              - description: Flow time (yyyy-MM-dd HH:mm:ss)
+                in: query
+                name: flowTime
+                required: true
+                type: string
+              - default: 1
+                description: Transaction page
+                in: query
+                name: txPage
+                type: integer
+              - default: 100
+                description: Transaction page size
+                in: query
+                maximum: 200
+                name: txPageSize
+                type: integer
+          produces:
+              - application/json
+          responses:
+              "200":
+                  description: OK
+                  schema:
+                      allOf:
+                          - $ref: '#/definitions/response.SuccessResponse'
+                          - properties:
+                              data:
+                                  $ref: '#/definitions/models.TrafficFlowDetail'
+                            type: object
+              "400":
+                  description: Bad Request
+                  schema:
+                      $ref: '#/definitions/response.BadRequestResponse'
+              "401":
+                  description: Unauthorized
+                  schema:
+                      $ref: '#/definitions/response.UnauthorizedResponse'
+              "404":
+                  description: Not Found
+                  schema:
+                      $ref: '#/definitions/response.NotFoundResponse'
+              "500":
+                  description: Internal Server Error
+                  schema:
+                      $ref: '#/definitions/response.InternalServerErrorResponse'
+              "503":
+                  description: Service Unavailable
+                  schema:
+                      $ref: '#/definitions/response.ServiceUnavailableResponse'
+          security:
+              - ApiKeyAuth: []
+          summary: Get network flow detail
+          tags:
+              - Traffic
   /traffic/alerts/search:
       post:
           consumes:

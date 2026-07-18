@@ -1525,6 +1525,184 @@ const docTemplate = `{
                 }
             }
         }
+,
+        "/traffic/flows/search": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Traffic"
+                ],
+                "summary": "Search network flows",
+                "parameters": [
+                    {
+                        "description": "Search filters",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/models.TrafficFlowSearchRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.SuccessResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/response.PageResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/response.BadRequestResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/response.UnauthorizedResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/response.NotFoundResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/response.InternalServerErrorResponse"
+                        }
+                    },
+                    "503": {
+                        "description": "Service Unavailable",
+                        "schema": {
+                            "$ref": "#/definitions/response.ServiceUnavailableResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/traffic/flows/{flowId}": {
+            "get": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Traffic"
+                ],
+                "summary": "Get network flow detail",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Flow ID",
+                        "name": "flowId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Flow time (yyyy-MM-dd HH:mm:ss)",
+                        "name": "flowTime",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "default": 1,
+                        "description": "Transaction page",
+                        "name": "txPage",
+                        "in": "query"
+                    },
+                    {
+                        "maximum": 200,
+                        "type": "integer",
+                        "default": 100,
+                        "description": "Transaction page size",
+                        "name": "txPageSize",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.SuccessResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/models.TrafficFlowDetail"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/response.BadRequestResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/response.UnauthorizedResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/response.NotFoundResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/response.InternalServerErrorResponse"
+                        }
+                    },
+                    "503": {
+                        "description": "Service Unavailable",
+                        "schema": {
+                            "$ref": "#/definitions/response.ServiceUnavailableResponse"
+                        }
+                    }
+                }
+            }
+        }
     },
     "definitions": {
         "github_com_Autumn-27_ScopeSentry-go_internal_api_response.BadRequestResponse": {
@@ -2350,6 +2528,143 @@ const docTemplate = `{
                 "message": {
                     "type": "string",
                     "example": "服务暂时不可用"
+                }
+            }
+        }
+,
+        "models.TrafficFlowDetail": {
+            "type": "object",
+            "properties": {
+                "flow": {
+                    "$ref": "#/definitions/models.TrafficFlowListItem"
+                },
+                "transactionPage": {
+                    "$ref": "#/definitions/models.TrafficTransactionPage"
+                }
+            }
+        },
+        "models.TrafficFlowListItem": {
+            "type": "object",
+            "properties": {
+                "applicationProtocol": {
+                    "type": "string"
+                },
+                "byteCount": {
+                    "type": "integer"
+                },
+                "destinationIp": {
+                    "type": "string"
+                },
+                "destinationPort": {
+                    "type": "integer"
+                },
+                "downBytes": {
+                    "type": "integer"
+                },
+                "duration": {
+                    "type": "integer"
+                },
+                "flowId": {
+                    "type": "integer"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "occurredAt": {
+                    "type": "string"
+                },
+                "packetCount": {
+                    "type": "integer"
+                },
+                "sourceIp": {
+                    "type": "string"
+                },
+                "sourcePort": {
+                    "type": "integer"
+                },
+                "transportProtocol": {
+                    "type": "string"
+                },
+                "upBytes": {
+                    "type": "integer"
+                }
+            }
+        },
+        "models.TrafficFlowSearchRequest": {
+            "type": "object",
+            "properties": {
+                "applicationProtocol": {
+                    "type": "string"
+                },
+                "beginTime": {
+                    "type": "string"
+                },
+                "destinationIp": {
+                    "type": "string"
+                },
+                "endTime": {
+                    "type": "string"
+                },
+                "flowId": {
+                    "type": "string"
+                },
+                "page": {
+                    "type": "integer"
+                },
+                "pageSize": {
+                    "type": "integer"
+                },
+                "sourceIp": {
+                    "type": "string"
+                },
+                "transportProtocol": {
+                    "type": "string"
+                }
+            }
+        },
+        "models.TrafficTransactionItem": {
+            "type": "object",
+            "properties": {
+                "application": {
+                    "type": "string"
+                },
+                "evidence": {
+                    "$ref": "#/definitions/models.TrafficEvidence"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "occurredAt": {
+                    "type": "string"
+                },
+                "trafficLogType": {
+                    "type": "integer"
+                },
+                "transactionId": {
+                    "type": "integer"
+                }
+            }
+        },
+        "models.TrafficTransactionPage": {
+            "type": "object",
+            "properties": {
+                "transactions": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/models.TrafficTransactionItem"
+                    }
+                },
+                "txHasMore": {
+                    "type": "boolean"
+                },
+                "txPage": {
+                    "type": "integer"
+                },
+                "txPageSize": {
+                    "type": "integer"
+                },
+                "txTotal": {
+                    "type": "integer"
                 }
             }
         }
