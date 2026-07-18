@@ -5,6 +5,7 @@ import {
   requiredPermissionsForPath
 } from './routePermission'
 import { trafficPermissionsByRole } from '@/constants/trafficPermissions'
+import { asyncRouterMap } from '@/router'
 
 const routes: AppRouteRecordRaw[] = [
   {
@@ -77,5 +78,30 @@ describe('filterRoutesByPermissions', () => {
     const filtered = filterRoutesByPermissions(routes, [])
 
     expect(filtered.map((route) => route.name)).toEqual(['Public'])
+  })
+})
+
+describe('traffic analytics routes', () => {
+  it('registers the three cached read-only analytics pages behind traffic:read', () => {
+    const traffic = asyncRouterMap.find((route) => route.path === '/traffic')
+
+    expect(traffic?.redirect).toBe('/traffic/dashboard')
+    expect(
+      traffic?.children
+        ?.filter((route) =>
+          ['TrafficDashboard', 'TrafficSourceProfiles', 'TrafficStatistics'].includes(
+            String(route.name)
+          )
+        )
+        .map((route) => ({
+          name: route.name,
+          permissions: route.meta?.requiredPermissions,
+          noCache: route.meta?.noCache
+        }))
+    ).toEqual([
+      { name: 'TrafficDashboard', permissions: ['traffic:read'], noCache: false },
+      { name: 'TrafficSourceProfiles', permissions: ['traffic:read'], noCache: false },
+      { name: 'TrafficStatistics', permissions: ['traffic:read'], noCache: false }
+    ])
   })
 })

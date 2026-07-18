@@ -89,13 +89,46 @@ export const asyncRouterMap: AppRouteRecordRaw[] = [
   {
     path: '/traffic',
     component: Layout,
-    redirect: '/traffic/alerts',
+    redirect: '/traffic/dashboard',
     name: 'Traffic',
     meta: {
       title: t('router.traffic'),
       icon: 'mdi:network-outline'
     },
     children: [
+      {
+        path: 'dashboard',
+        component: () => import('@/views/Traffic/Dashboard.vue'),
+        name: 'TrafficDashboard',
+        meta: {
+          title: t('router.trafficDashboard'),
+          icon: 'mdi:view-dashboard-outline',
+          noCache: false,
+          requiredPermissions: ['traffic:read']
+        }
+      },
+      {
+        path: 'source-profiles',
+        component: () => import('@/views/Traffic/SourceProfiles.vue'),
+        name: 'TrafficSourceProfiles',
+        meta: {
+          title: t('router.trafficSourceProfiles'),
+          icon: 'mdi:account-network-outline',
+          noCache: false,
+          requiredPermissions: ['traffic:read']
+        }
+      },
+      {
+        path: 'statistics',
+        component: () => import('@/views/Traffic/Statistics.vue'),
+        name: 'TrafficStatistics',
+        meta: {
+          title: t('router.trafficStatistics'),
+          icon: 'mdi:chart-box-outline',
+          noCache: false,
+          requiredPermissions: ['traffic:read']
+        }
+      },
       {
         path: 'alerts',
         component: () => import('@/views/Traffic/Alerts.vue'),
