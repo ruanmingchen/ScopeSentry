@@ -45,19 +45,19 @@ const hasWorkbenchTotal = computed(() => props.workbench?.todayAlertTotal !== un
 
 .traffic-kpi-card {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
   min-height: 84px;
   padding: 16px;
+  color: var(--el-text-color-secondary);
+  background: var(--el-bg-color);
   border: 1px solid var(--el-border-color-lighter);
   border-radius: 8px;
-  background: var(--el-bg-color);
-  color: var(--el-text-color-secondary);
+  flex-direction: column;
+  gap: 8px;
 }
 
 .traffic-kpi-card strong {
-  color: var(--el-text-color-primary);
   font-size: 28px;
   line-height: 1;
+  color: var(--el-text-color-primary);
 }
 </style>

@@ -28,14 +28,14 @@ const { t } = useI18n()
 <style scoped lang="less">
 .traffic-analytics-meta {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px 16px;
   padding: 10px 12px;
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
+  background: var(--el-fill-color-lighter);
   border: 1px solid var(--el-border-color-lighter);
   border-radius: 6px;
-  background: var(--el-fill-color-lighter);
-  color: var(--el-text-color-secondary);
-  font-size: 12px;
+  flex-wrap: wrap;
+  gap: 8px 16px;
 }
 
 .traffic-analytics-meta__degraded {

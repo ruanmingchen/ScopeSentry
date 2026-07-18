@@ -292,12 +292,12 @@ function emptyLogin(): TrafficLoginAnalysis {
 
 .traffic-sources__header {
   display: flex;
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
   flex: 1;
   align-items: center;
   justify-content: flex-end;
   gap: 12px;
-  color: var(--el-text-color-secondary);
-  font-size: 12px;
 }
 
 .traffic-sources__loading {
@@ -310,9 +310,9 @@ function emptyLogin(): TrafficLoginAnalysis {
 .traffic-sources__panel {
   min-width: 0;
   padding: 16px;
+  background: var(--el-bg-color);
   border: 1px solid var(--el-border-color-lighter);
   border-radius: 8px;
-  background: var(--el-bg-color);
 }
 
 .traffic-sources__panel h3 {
@@ -337,10 +337,10 @@ function emptyLogin(): TrafficLoginAnalysis {
 .traffic-sources__filters select {
   min-height: 34px;
   padding: 0 10px;
+  color: var(--el-text-color-primary);
+  background: var(--el-bg-color);
   border: 1px solid var(--el-border-color);
   border-radius: 4px;
-  background: var(--el-bg-color);
-  color: var(--el-text-color-primary);
 }
 
 .traffic-sources__login-grid {
@@ -361,24 +361,24 @@ function emptyLogin(): TrafficLoginAnalysis {
 
 .traffic-sources__table {
   width: 100%;
-  border-collapse: collapse;
   text-align: left;
+  border-collapse: collapse;
 }
 
 .traffic-sources__table th,
 .traffic-sources__table td {
   padding: 10px 12px;
-  border-bottom: 1px solid var(--el-border-color-lighter);
   white-space: nowrap;
+  border-bottom: 1px solid var(--el-border-color-lighter);
 }
 
 .traffic-sources__table th {
-  background: var(--el-fill-color-lighter);
-  color: var(--el-text-color-secondary);
   font-weight: 500;
+  color: var(--el-text-color-secondary);
+  background: var(--el-fill-color-lighter);
 }
 
-@media (max-width: 900px) {
+@media (width <= 900px) {
   .traffic-sources__filters,
   .traffic-sources__login-grid {
     grid-template-columns: 1fr;

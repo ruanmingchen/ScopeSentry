@@ -238,12 +238,12 @@ const openSourceAlerts = (row: TrafficRankedMetric) => {
 
 .traffic-statistics__header {
   display: flex;
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
   flex: 1;
   align-items: center;
   justify-content: flex-end;
   gap: 12px;
-  color: var(--el-text-color-secondary);
-  font-size: 12px;
 }
 
 .traffic-statistics__loading {
@@ -262,9 +262,9 @@ const openSourceAlerts = (row: TrafficRankedMetric) => {
 .traffic-statistics__panel {
   min-width: 0;
   padding: 16px;
+  background: var(--el-bg-color);
   border: 1px solid var(--el-border-color-lighter);
   border-radius: 8px;
-  background: var(--el-bg-color);
 }
 
 .traffic-statistics__panel > header {
@@ -289,32 +289,32 @@ const openSourceAlerts = (row: TrafficRankedMetric) => {
 
 .traffic-statistics__dates {
   display: flex;
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
   flex-wrap: wrap;
   gap: 8px;
-  color: var(--el-text-color-secondary);
-  font-size: 12px;
 }
 
 .traffic-statistics__ranking {
   display: grid;
-  gap: 6px;
-  margin: 0;
   padding: 0;
+  margin: 0;
   list-style: none;
+  gap: 6px;
 }
 
 .traffic-statistics__ranking button {
   display: flex;
   width: 100%;
-  align-items: center;
-  justify-content: space-between;
   padding: 10px 8px;
+  color: var(--el-text-color-primary);
+  text-align: left;
+  cursor: pointer;
+  background: transparent;
   border: 0;
   border-bottom: 1px solid var(--el-border-color-lighter);
-  background: transparent;
-  color: var(--el-text-color-primary);
-  cursor: pointer;
-  text-align: left;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .traffic-statistics__ranking button:hover {
@@ -345,7 +345,7 @@ const openSourceAlerts = (row: TrafficRankedMetric) => {
   color: var(--el-text-color-secondary);
 }
 
-@media (max-width: 900px) {
+@media (width <= 900px) {
   .traffic-statistics__grid {
     grid-template-columns: 1fr;
   }

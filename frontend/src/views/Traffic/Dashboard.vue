@@ -271,12 +271,12 @@ const openWindow = (path: string) => {
 
 .traffic-dashboard__header {
   display: flex;
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
   flex: 1;
   align-items: center;
   justify-content: flex-end;
   gap: 12px;
-  color: var(--el-text-color-secondary);
-  font-size: 12px;
 }
 
 .traffic-dashboard__loading {
@@ -295,9 +295,9 @@ const openWindow = (path: string) => {
 .traffic-panel {
   min-width: 0;
   padding: 16px;
+  background: var(--el-bg-color);
   border: 1px solid var(--el-border-color-lighter);
   border-radius: 8px;
-  background: var(--el-bg-color);
 }
 
 .traffic-panel header {
@@ -322,10 +322,10 @@ const openWindow = (path: string) => {
 
 .traffic-dashboard__list {
   display: grid;
-  gap: 8px;
-  margin: 0;
   padding: 0;
+  margin: 0;
   list-style: none;
+  gap: 8px;
 }
 
 .traffic-dashboard__list li {
@@ -341,24 +341,24 @@ const openWindow = (path: string) => {
 
 .traffic-dashboard__table {
   width: 100%;
-  border-collapse: collapse;
   text-align: left;
+  border-collapse: collapse;
 }
 
 .traffic-dashboard__table th,
 .traffic-dashboard__table td {
   padding: 10px 12px;
-  border-bottom: 1px solid var(--el-border-color-lighter);
   white-space: nowrap;
+  border-bottom: 1px solid var(--el-border-color-lighter);
 }
 
 .traffic-dashboard__table th {
-  background: var(--el-fill-color-lighter);
-  color: var(--el-text-color-secondary);
   font-weight: 500;
+  color: var(--el-text-color-secondary);
+  background: var(--el-fill-color-lighter);
 }
 
-@media (max-width: 900px) {
+@media (width <= 900px) {
   .traffic-dashboard__grid {
     grid-template-columns: 1fr;
   }

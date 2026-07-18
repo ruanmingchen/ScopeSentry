@@ -379,8 +379,8 @@ function formatLocalTime(value: Date): string {
 
 .traffic-checked-at,
 .traffic-silent-state {
-  color: var(--el-text-color-secondary);
   font-size: 12px;
+  color: var(--el-text-color-secondary);
 }
 
 .traffic-status-message {
@@ -389,10 +389,10 @@ function formatLocalTime(value: Date): string {
 
 .traffic-status-message--danger {
   padding: 10px 14px;
+  color: var(--el-color-danger);
+  background: var(--el-color-danger-light-9);
   border: 1px solid var(--el-color-danger-light-5);
   border-radius: 6px;
-  background: var(--el-color-danger-light-9);
-  color: var(--el-color-danger);
 }
 
 .traffic-initial-loading {

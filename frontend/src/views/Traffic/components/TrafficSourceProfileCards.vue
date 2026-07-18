@@ -69,9 +69,9 @@ const { t } = useI18n()
 
 .traffic-source-card {
   padding: 16px;
+  background: var(--el-bg-color);
   border: 1px solid var(--el-border-color-lighter);
   border-radius: 8px;
-  background: var(--el-bg-color);
 }
 
 .traffic-source-card header,
