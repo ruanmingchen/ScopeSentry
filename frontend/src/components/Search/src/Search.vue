@@ -3,13 +3,15 @@ import { Form, FormSchema, FormSetProps } from '@/components/Form'
 import { PropType, computed, unref, ref, watch, onMounted } from 'vue'
 import { propTypes } from '@/utils/propTypes'
 import { useForm } from '@/hooks/web/useForm'
+import { useDesign } from '@/hooks/web/useDesign'
+import { useI18n } from '@/hooks/web/useI18n'
 import { findIndex } from '@/utils'
-import { cloneDeep, set } from 'lodash-es'
+import { cloneDeep, get, set } from 'lodash-es'
 import { initModel } from '@/components/Form/src/helper'
 import ActionButton from './components/ActionButton.vue'
 import { SearchProps } from './types'
 import { FormItemProp } from 'element-plus'
-import { isObject, isEmptyVal } from '@/utils/is'
+import { isEmpty, isObject, isEmptyVal } from '@/utils/is'
 
 const props = defineProps({
   // 生成Form的布局结构数组
@@ -46,7 +48,12 @@ const props = defineProps({
 
 const emit = defineEmits(['search', 'reset', 'register', 'validate'])
 
+const { getPrefixCls } = useDesign()
+const { t } = useI18n()
+
+const prefixCls = getPrefixCls('search')
 const visible = ref(true)
+const appliedConditionCount = ref(0)
 
 // 表单数据
 const formModel = ref<Recordable>(props.model)
@@ -82,6 +89,7 @@ const newSchema = computed(() => {
                     searchLoading={propsComputed.searchLoading}
                     resetLoading={propsComputed.resetLoading}
                     visible={visible.value}
+                    appliedConditionCount={appliedConditionCount.value}
                     onExpand={setVisible}
                     onReset={reset}
                     onSearch={search}
@@ -156,11 +164,41 @@ const filterModel = async () => {
   return model
 }
 
+const hasAppliedValue = (value: unknown) => {
+  if (isEmptyVal(value)) return false
+  if (isEmpty(value)) return false
+  if (isObject(value)) return Object.keys(value).length > 0
+  return true
+}
+
+const getAdvancedConditionCount = (model: Recordable) => {
+  const propsComputed = unref(getProps)
+  if (!propsComputed.showExpand || !propsComputed.expandField) return 0
+
+  const index = findIndex(
+    propsComputed.schema || [],
+    (item: FormSchema) => item.field === propsComputed.expandField
+  )
+  if (index < 0) return 0
+
+  return (propsComputed.schema || [])
+    .slice(index)
+    .filter(
+      (item) =>
+        !item.remove && item.component !== 'Divider' && hasAppliedValue(get(model, item.field))
+    ).length
+}
+
+const updateAppliedConditionCount = (model: Recordable) => {
+  appliedConditionCount.value = getAdvancedConditionCount(model)
+}
+
 const search = async () => {
   const elFormExpose = await getElFormExpose()
   await elFormExpose?.validate(async (isValid) => {
     if (isValid) {
       const model = await filterModel()
+      updateAppliedConditionCount(model)
       emit('search', model)
     }
   })
@@ -170,6 +208,7 @@ const reset = async () => {
   const elFormExpose = await getElFormExpose()
   elFormExpose?.resetFields()
   const model = await filterModel()
+  updateAppliedConditionCount(model)
   emit('reset', model)
 }
 
@@ -180,6 +219,8 @@ const bottomButtonStyle = computed(() => {
 })
 
 const setVisible = async () => {
+  const model = await getFormData()
+  updateAppliedConditionCount(model)
   visible.value = !unref(visible)
 }
 
@@ -229,6 +270,7 @@ const defaultExpose = {
 }
 
 onMounted(() => {
+  updateAppliedConditionCount(unref(formModel))
   emit('register', defaultExpose)
 })
 
@@ -240,29 +282,87 @@ const onFormValidate = (prop: FormItemProp, isValid: boolean, message: string) =
 </script>
 
 <template>
-  <Form
-    :model="formModel"
-    :is-custom="false"
-    :label-width="getProps.labelWidth"
-    hide-required-asterisk
-    :inline="getProps.inline"
-    :is-col="getProps.isCol"
-    :schema="schemaRef"
-    @register="formRegister"
-    @validate="onFormValidate"
-  />
-  <template v-if="layout === 'bottom'">
-    <div :style="bottomButtonStyle">
-      <ActionButton
-        :show-reset="getProps.showReset"
-        :show-search="getProps.showSearch"
-        :show-expand="getProps.showExpand"
-        :search-loading="getProps.searchLoading"
-        :reset-loading="getProps.resetLoading"
-        @expand="setVisible"
-        @reset="reset"
-        @search="search"
-      />
-    </div>
-  </template>
+  <div
+    :class="prefixCls"
+    role="search"
+    :aria-label="t('common.query')"
+    data-testid="trustgrid-search"
+  >
+    <Form
+      :model="formModel"
+      :is-custom="false"
+      :label-width="getProps.labelWidth"
+      hide-required-asterisk
+      :inline="getProps.inline"
+      :is-col="getProps.isCol"
+      :schema="schemaRef"
+      size="default"
+      @register="formRegister"
+      @validate="onFormValidate"
+    />
+    <template v-if="layout === 'bottom'">
+      <div :class="`${prefixCls}__bottom-actions`" :style="bottomButtonStyle">
+        <ActionButton
+          :show-reset="getProps.showReset"
+          :show-search="getProps.showSearch"
+          :show-expand="getProps.showExpand"
+          :search-loading="getProps.searchLoading"
+          :reset-loading="getProps.resetLoading"
+          :visible="visible"
+          :applied-condition-count="appliedConditionCount"
+          @expand="setVisible"
+          @reset="reset"
+          @search="search"
+        />
+      </div>
+    </template>
+  </div>
 </template>
+
+<style lang="less" scoped>
+@prefix-cls: ~'@{namespace}-search';
+
+.@{prefix-cls} {
+  padding: var(--tg-space-3);
+  background: var(--tg-surface-bg);
+  border: 1px solid var(--tg-border-default);
+  border-radius: var(--tg-radius-panel);
+
+  :deep(.@{elNamespace}-form-item) {
+    margin-right: var(--tg-space-3);
+    margin-bottom: var(--tg-space-3);
+  }
+
+  :deep(.@{elNamespace}-form-item__label) {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--tg-text-secondary);
+  }
+
+  :deep(.@{elNamespace}-input__wrapper),
+  :deep(.@{elNamespace}-select__wrapper),
+  :deep(.@{elNamespace}-date-editor.@{elNamespace}-input__wrapper),
+  :deep(.@{elNamespace}-button) {
+    min-height: var(--tg-control-height);
+    border-radius: var(--tg-radius-control);
+  }
+
+  :deep(.@{elNamespace}-input__wrapper:focus-within),
+  :deep(.@{elNamespace}-select__wrapper:focus-within),
+  :deep(.@{elNamespace}-date-editor.@{elNamespace}-input__wrapper:focus-within) {
+    box-shadow:
+      0 0 0 1px var(--tg-brand-primary) inset,
+      0 0 0 2px var(--tg-brand-subtle);
+  }
+
+  :deep(.@{elNamespace}-button:focus-visible) {
+    outline: 2px solid var(--tg-brand-primary);
+    outline-offset: 2px;
+  }
+}
+
+.@{prefix-cls}__bottom-actions {
+  padding-top: var(--tg-space-1);
+  border-top: 1px solid var(--tg-divider);
+}
+</style>

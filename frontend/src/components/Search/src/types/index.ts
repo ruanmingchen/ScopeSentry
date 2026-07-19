@@ -13,4 +13,6 @@ export interface SearchProps {
   inline?: boolean
   removeNoValueItem?: boolean
   model?: Recordable
+  searchLoading?: boolean
+  resetLoading?: boolean
 }

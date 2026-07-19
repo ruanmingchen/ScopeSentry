@@ -119,6 +119,7 @@ export interface InputNumberComponentProps extends Partial<InputNumberProps> {
 export interface SelectOption {
   label?: string
   disabled?: boolean
+  disabledReason?: string
   value?: any
   key?: string | number
   options?: SelectOption[]
@@ -134,6 +135,7 @@ export interface SelectComponentProps extends Omit<Partial<ISelectProps>, 'optio
     value?: string
     label?: string
     children?: string
+    disabledReason?: string
   }
   on?: {
     change?: (value: string | number | boolean | Object) => void
@@ -276,6 +278,7 @@ export interface RadioOption {
   label?: string
   value?: string | number | boolean
   disabled?: boolean
+  disabledReason?: string
   border?: boolean
   size?: ComponentSize
   name?: string
@@ -290,6 +293,7 @@ export interface RadioGroupComponentProps extends Partial<RadioGroupProps> {
     label?: string
     value?: string
     disabled?: string
+    disabledReason?: string
   }
   on?: {
     change?: (value: string | number | boolean) => void
@@ -309,6 +313,7 @@ export interface RadioButtonComponentProps extends Partial<RadioButtonProps> {
     label?: string
     value?: string
     disabled?: string
+    disabledReason?: string
   }
   on?: {
     change?: (value: string | number | boolean) => void
@@ -323,6 +328,7 @@ export interface CheckboxOption {
   label?: string
   value?: string | number | boolean
   disabled?: boolean
+  disabledReason?: string
   trueLabel?: string | number
   falseLabel?: string | number
   border?: boolean
@@ -346,6 +352,7 @@ export interface CheckboxGroupComponentProps extends Partial<CheckboxGroupProps>
     label?: string
     value?: string
     disabled?: string
+    disabledReason?: string
   }
   on?: {
     change?: (value: string | number | boolean) => void
@@ -594,6 +601,11 @@ export interface FormSchema {
    * 标题
    */
   label?: string
+
+  /**
+   * Optional presentation-only explanation for a disabled field.
+   */
+  disabledReason?: string
 
   /**
    * col组件属性

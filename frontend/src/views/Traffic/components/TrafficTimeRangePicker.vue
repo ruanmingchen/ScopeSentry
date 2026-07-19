@@ -36,6 +36,7 @@ const disabledDate = (date: Date): boolean => date.getTime() > Date.now()
   <ElDatePicker
     v-model="innerValue"
     class="traffic-time-range-picker"
+    size="default"
     type="datetimerange"
     format="YYYY-MM-DD HH:mm:ss"
     value-format="YYYY-MM-DD HH:mm:ss"
@@ -47,3 +48,26 @@ const disabledDate = (date: Date): boolean => date.getTime() > Date.now()
     :clearable="false"
   />
 </template>
+
+<style lang="less" scoped>
+.traffic-time-range-picker {
+  width: 100% !important;
+  min-height: var(--tg-control-height);
+  border-radius: var(--tg-radius-control);
+
+  &:focus-within {
+    box-shadow:
+      0 0 0 1px var(--tg-brand-primary) inset,
+      0 0 0 2px var(--tg-brand-subtle);
+  }
+
+  :deep(.el-range-input) {
+    color: var(--tg-text-primary);
+  }
+
+  :deep(.el-range-separator),
+  :deep(.el-input__icon) {
+    color: var(--tg-text-tertiary);
+  }
+}
+</style>

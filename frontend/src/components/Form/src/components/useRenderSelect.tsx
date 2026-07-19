@@ -36,17 +36,33 @@ export const useRenderSelect = () => {
     const labelAlias = componentsProps?.props?.label
     const valueAlias = componentsProps?.props?.value
     const keyAlias = componentsProps?.props?.key
+    const disabledReasonAlias = componentsProps?.props?.disabledReason || 'disabledReason'
     const optionDefaultSlot = componentsProps.slots?.optionDefault
+    const disabledReason = option[disabledReasonAlias] as string | undefined
+    const optionProps = { ...option }
+    delete optionProps.disabledReason
+    delete optionProps[disabledReasonAlias]
 
     return (
       <ElOption
-        {...option}
+        {...optionProps}
         key={option[keyAlias || 'key']}
         label={option[labelAlias || 'label']}
         value={option[valueAlias || 'value']}
       >
         {{
-          default: () => (optionDefaultSlot ? optionDefaultSlot(option) : undefined)
+          default: () => (
+            <span class="tg-form-option">
+              <span class="tg-form-option__label">
+                {optionDefaultSlot
+                  ? optionDefaultSlot(option)
+                  : String(option[labelAlias || 'label'] ?? '')}
+              </span>
+              {disabledReason ? (
+                <span class="tg-form-option__disabled-reason">{disabledReason}</span>
+              ) : undefined}
+            </span>
+          )
         }}
       </ElOption>
     )

@@ -217,7 +217,7 @@ export default defineComponent({
     const renderWrap = () => {
       const { isCol } = unref(getProps)
       const content = isCol ? (
-        <ElRow gutter={20}>{renderFormItemWrap()}</ElRow>
+        <ElRow gutter={16}>{renderFormItemWrap()}</ElRow>
       ) : (
         renderFormItemWrap()
       )
@@ -354,7 +354,16 @@ export default defineComponent({
               )
             }
 
-            return <>{Comp()}</>
+            return (
+              <>
+                {Comp()}
+                {item.disabledReason ? (
+                  <span class={`${prefixCls}__disabled-reason`} role="note">
+                    {item.disabledReason}
+                  </span>
+                ) : undefined}
+              </>
+            )
           }
         }
       }
@@ -424,7 +433,53 @@ export default defineComponent({
   margin-left: 0 !important;
 }
 
-.@{elNamespace}-form--inline .@{elNamespace}-input {
-  width: 245px;
+.@{elNamespace}-form.@{namespace}-form {
+  color: var(--tg-text-primary);
+
+  :deep(.@{elNamespace}-form-item) {
+    margin-bottom: var(--tg-space-3);
+  }
+
+  :deep(.@{elNamespace}-form-item__label) {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--tg-text-secondary);
+  }
+
+  :deep(.@{elNamespace}-input__wrapper),
+  :deep(.@{elNamespace}-select__wrapper),
+  :deep(.@{elNamespace}-date-editor.@{elNamespace}-input__wrapper),
+  :deep(.@{elNamespace}-button) {
+    min-height: var(--tg-control-height);
+    border-radius: var(--tg-radius-control);
+  }
+
+  :deep(.@{elNamespace}-input__wrapper:focus-within),
+  :deep(.@{elNamespace}-select__wrapper:focus-within),
+  :deep(.@{elNamespace}-date-editor.@{elNamespace}-input__wrapper:focus-within) {
+    box-shadow:
+      0 0 0 1px var(--tg-brand-primary) inset,
+      0 0 0 2px var(--tg-brand-subtle);
+  }
+
+  :deep(.@{elNamespace}-radio:focus-within),
+  :deep(.@{elNamespace}-checkbox:focus-within),
+  :deep(.@{elNamespace}-button:focus-visible) {
+    outline: 2px solid var(--tg-brand-primary);
+    outline-offset: 2px;
+  }
+}
+
+.@{elNamespace}-form--inline.@{namespace}-form :deep(.@{elNamespace}-input) {
+  width: min(240px, 100%);
+}
+
+.@{namespace}-form__disabled-reason,
+:deep(.tg-form-option__disabled-reason),
+:global(.tg-form-option__disabled-reason) {
+  margin-left: var(--tg-space-2);
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--tg-text-tertiary);
 }
 </style>
