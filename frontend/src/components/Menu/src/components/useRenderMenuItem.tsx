@@ -7,10 +7,7 @@ import { pathResolve } from '@/utils/routerHelper'
 
 const { renderMenuTitle } = useRenderMenuTitle()
 
-export const useRenderMenuItem = (
-  // allRouters: AppRouteRecordRaw[] = [],
-  menuMode: 'vertical' | 'horizontal'
-) => {
+export const useRenderMenuItem = (menuMode: 'vertical' | 'horizontal', collapse = false) => {
   const renderMenuItem = (routers: AppRouteRecordRaw[], parentPath = '/') => {
     return routers.map((v) => {
       const meta = v.meta ?? {}
@@ -26,7 +23,8 @@ export const useRenderMenuItem = (
           return (
             <ElMenuItem index={onlyOneChild ? pathResolve(fullPath, onlyOneChild.path) : fullPath}>
               {{
-                default: () => renderMenuTitle(onlyOneChild ? onlyOneChild?.meta : meta)
+                default: () =>
+                  renderMenuTitle(onlyOneChild ? onlyOneChild?.meta : meta, { collapse })
               }}
             </ElMenuItem>
           )
@@ -42,7 +40,7 @@ export const useRenderMenuItem = (
               }
             >
               {{
-                title: () => renderMenuTitle(meta),
+                title: () => renderMenuTitle(meta, { collapse }),
                 default: () => renderMenuItem(v.children!, fullPath)
               }}
             </ElSubMenu>

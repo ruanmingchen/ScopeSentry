@@ -1,9 +1,9 @@
 <script lang="tsx">
 import { ElBreadcrumb, ElBreadcrumbItem } from 'element-plus'
-import { ref, watch, computed, unref, defineComponent, TransitionGroup } from 'vue'
+import { ref, watch, computed, unref, defineComponent } from 'vue'
 import { useRouter } from 'vue-router'
 import { usePermissionStore } from '@/store/modules/permission'
-import { filterBreadcrumb } from './helper'
+import { filterBreadcrumb, getBreadcrumbItemNavigation } from './helper'
 import { filter, treeToList } from '@/utils/tree'
 import type { RouteLocationNormalizedLoaded } from 'vue-router'
 import { useI18n } from '@/hooks/web/useI18n'
@@ -46,16 +46,17 @@ export default defineComponent({
     const renderBreadcrumb = () => {
       const breadcrumbList = treeToList<AppRouteRecordRaw[]>(unref(levelList))
       return breadcrumbList.map((v) => {
-        const disabled = !v.redirect || v.redirect === 'noredirect'
+        const { to } = getBreadcrumbItemNavigation(v)
         const meta = v.meta
         return (
-          <ElBreadcrumbItem to={{ path: disabled ? '' : v.path }} key={v.name}>
+          <ElBreadcrumbItem to={to} key={v.name}>
             {meta?.icon && breadcrumbIcon.value ? (
               <>
-                <Icon icon={meta.icon} class="mr-[5px]"></Icon> {t(v?.meta?.title || '')}
+                <Icon icon={meta.icon} size={20} class="v-breadcrumb__icon"></Icon>
+                <span class="v-breadcrumb__label">{t(v?.meta?.title || '')}</span>
               </>
             ) : (
-              t(v?.meta?.title || '')
+              <span class="v-breadcrumb__label">{t(v?.meta?.title || '')}</span>
             )}
           </ElBreadcrumbItem>
         )
@@ -76,10 +77,11 @@ export default defineComponent({
     )
 
     return () => (
-      <ElBreadcrumb separator="/" class={`${prefixCls} flex items-center h-full ml-[10px]`}>
-        <TransitionGroup appear enter-active-class="animate__animated animate__fadeInRight">
-          {renderBreadcrumb()}
-        </TransitionGroup>
+      <ElBreadcrumb
+        separator="/"
+        class={`${prefixCls} flex items-center h-full ml-[var(--tg-space-2)]`}
+      >
+        {renderBreadcrumb()}
       </ElBreadcrumb>
     )
   }
@@ -93,12 +95,23 @@ export default defineComponent({
   :deep(&__item) {
     display: flex;
     .@{prefix-cls}__inner {
-      display: flex;
+      display: inline-flex;
       align-items: center;
+      max-width: 240px;
+      padding: 2px 4px;
+      overflow: hidden;
       color: var(--top-header-text-color);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      border-radius: var(--tg-radius-compact);
 
       &:hover {
         color: var(--el-color-primary);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--tg-brand-primary);
+        outline-offset: 2px;
       }
     }
   }
@@ -121,6 +134,22 @@ export default defineComponent({
         color: var(--el-text-color-placeholder);
       }
     }
+  }
+
+  :deep(&__separator) {
+    margin: 0 var(--tg-space-2);
+    color: var(--tg-text-tertiary);
+  }
+
+  :deep(.v-breadcrumb__icon) {
+    flex: 0 0 auto;
+    margin-right: var(--tg-space-1);
+  }
+
+  :deep(.v-breadcrumb__label) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
 </style>

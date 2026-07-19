@@ -141,6 +141,13 @@ export default defineComponent({
       }
     }
 
+    const handleTabKeydown = (event: KeyboardEvent, item: AppRouteRecordRaw) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault()
+        tabClick(item)
+      }
+    }
+
     return () => (
       <div
         id={`${variables.namespace}-menu`}
@@ -158,29 +165,38 @@ export default defineComponent({
           <div>
             {() => {
               return unref(tabRouters).map((v) => {
+                const visibleChildren = v.children?.filter((child) => !child.meta?.hidden) ?? []
+                const onlyVisibleChild = visibleChildren[0]
                 const item = (
-                  v.meta?.alwaysShow || (v?.children?.length && v?.children?.length > 1)
+                  v.meta?.alwaysShow || visibleChildren.length !== 1
                     ? v
                     : {
-                        ...(v?.children && v?.children[0]),
-                        path: pathResolve(v.path, (v?.children && v?.children[0])?.path as string)
+                        ...onlyVisibleChild,
+                        path: pathResolve(v.path, onlyVisibleChild.path)
                       }
                 ) as AppRouteRecordRaw
+                const active = isActive(v.path)
+                const title = t(item.meta?.title || '')
                 return (
                   <div
                     class={[
                       `${prefixCls}__item`,
                       'text-center text-12px relative py-12px cursor-pointer',
                       {
-                        'is-active': isActive(v.path)
+                        'is-active': active
                       }
                     ]}
+                    role="button"
+                    tabindex="0"
+                    aria-current={active ? 'page' : undefined}
+                    aria-label={title}
                     onClick={() => {
                       tabClick(item)
                     }}
+                    onKeydown={(event) => handleTabKeydown(event, item)}
                   >
                     <div>
-                      <Icon icon={item?.meta?.icon}></Icon>
+                      <Icon icon={item?.meta?.icon || 'scope.utility.info'} size={24}></Icon>
                     </div>
                     {!unref(showTitle) ? undefined : (
                       <p class="break-words mt-5px px-2px">{t(item.meta?.title || '')}</p>
@@ -196,9 +212,25 @@ export default defineComponent({
             `${prefixCls}--collapse`,
             'text-center h-[var(--tab-menu-collapse-height)] leading-[var(--tab-menu-collapse-height)] cursor-pointer'
           ]}
+          role="button"
+          tabindex="0"
+          aria-label={unref(collapse) ? t('common.expand') : t('common.collapse')}
           onClick={setCollapse}
+          onKeydown={(event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault()
+              setCollapse()
+            }
+          }}
         >
-          <Icon icon={unref(collapse) ? 'ep:d-arrow-right' : 'ep:d-arrow-left'}></Icon>
+          <Icon
+            icon={
+              unref(collapse)
+                ? 'scope.navigation.sidebar-expand'
+                : 'scope.navigation.sidebar-collapse'
+            }
+            size={20}
+          ></Icon>
         </div>
         <Menu
           class={[
@@ -222,26 +254,51 @@ export default defineComponent({
 @prefix-cls: ~'@{namespace}-tab-menu';
 
 .@{prefix-cls} {
-  transition: all var(--transition-time-02);
+  transition: width var(--transition-time-02);
 
   &__item {
     color: var(--left-menu-text-color);
-    transition: all var(--transition-time-02);
+    border-radius: var(--tg-radius-compact);
+    transition:
+      background-color var(--tg-motion-fast),
+      color var(--tg-motion-fast);
 
     &:hover {
       color: var(--left-menu-text-active-color);
-      // background-color: var(--left-menu-bg-active-color);
+      background-color: rgb(255 255 255 / 6%);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--tg-brand-primary);
+      outline-offset: -2px;
     }
   }
 
   &--collapse {
     color: var(--left-menu-text-color);
     background-color: var(--left-menu-bg-light-color);
+
+    &:focus-visible {
+      outline: 2px solid var(--tg-brand-primary);
+      outline-offset: -2px;
+    }
   }
 
   .is-active {
+    position: relative;
     color: var(--left-menu-text-active-color);
-    background-color: var(--left-menu-bg-active-color);
+    background-color: rgb(36 107 206 / 28%);
+
+    &::before {
+      position: absolute;
+      top: 8px;
+      bottom: 8px;
+      left: 0;
+      width: 3px;
+      background-color: var(--tg-brand-primary);
+      border-radius: 0 var(--tg-radius-compact) var(--tg-radius-compact) 0;
+      content: '';
+    }
   }
 }
 </style>

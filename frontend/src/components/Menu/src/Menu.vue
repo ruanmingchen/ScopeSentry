@@ -7,6 +7,7 @@ import { useRenderMenuItem } from './components/useRenderMenuItem'
 import { useRouter } from 'vue-router'
 import { isUrl } from '@/utils/is'
 import { useDesign } from '@/hooks/web/useDesign'
+import { resolveActiveMenu, resolveMenuCollapse } from './helper'
 
 const { getPrefixCls } = useDesign()
 
@@ -45,15 +46,12 @@ export default defineComponent({
 
     const collapse = computed(() => appStore.getCollapse)
 
+    const effectiveCollapse = computed(() => resolveMenuCollapse(unref(layout), unref(collapse)))
+
     const uniqueOpened = computed(() => appStore.getUniqueOpened)
 
     const activeMenu = computed(() => {
-      const { meta, path } = unref(currentRoute)
-      // if set path, the sidebar will highlight the path you set
-      if (meta.activeMenu) {
-        return meta.activeMenu as string
-      }
-      return path
+      return resolveActiveMenu(unref(currentRoute))
     })
 
     const menuSelect = (index: string) => {
@@ -81,9 +79,7 @@ export default defineComponent({
         <ElMenu
           defaultActive={unref(activeMenu)}
           mode={unref(menuMode)}
-          collapse={
-            unref(layout) === 'top' || unref(layout) === 'cutMenu' ? false : unref(collapse)
-          }
+          collapse={unref(effectiveCollapse)}
           uniqueOpened={unref(layout) === 'top' ? false : unref(uniqueOpened)}
           textColor="var(--left-menu-text-color)"
           activeTextColor="var(--left-menu-text-active-color)"
@@ -91,7 +87,10 @@ export default defineComponent({
         >
           {{
             default: () => {
-              const { renderMenuItem } = useRenderMenuItem(unref(menuMode))
+              const { renderMenuItem } = useRenderMenuItem(
+                unref(menuMode),
+                unref(effectiveCollapse)
+              )
               return renderMenuItem(unref(routers))
             }
           }}
@@ -135,94 +134,98 @@ export default defineComponent({
   position: relative;
   transition: width var(--transition-time-02);
 
-  // &:after {
-  //   position: absolute;
-  //   top: 0;
-  //   right: 0;
-  //   height: 100%;
-  //   width: 1px;
-  //   background-color: var(--el-border-color);
-  //   content: '';
-  // }
-
   :deep(.@{elNamespace}-menu) {
     width: 100%;
     border-right: none;
-    // 设置选中时子标题的颜色
+
     .is-active {
       & > .@{elNamespace}-sub-menu__title {
         color: var(--left-menu-text-active-color) !important;
-        // background-color: var(--left-menu-bg-color) !important;
       }
     }
 
-    // 设置子菜单悬停的高亮和背景色
     .@{elNamespace}-sub-menu__title,
     .@{elNamespace}-menu-item {
+      border-radius: var(--tg-radius-compact);
+
       &:hover {
         color: var(--left-menu-text-active-color) !important;
-        background-color: var(--left-menu-bg-color) !important;
+        background-color: rgb(255 255 255 / 6%) !important;
       }
-    }
 
-    // 设置选中时的高亮背景和高亮颜色
-    .@{elNamespace}-menu-item.is-active {
-      color: var(--left-menu-text-active-color) !important;
-      background-color: var(--left-menu-bg-active-color) !important;
-
-      &:hover {
-        background-color: var(--left-menu-bg-active-color) !important;
+      &:focus-visible {
+        outline: 2px solid var(--tg-brand-primary);
+        outline-offset: -2px;
       }
     }
 
     .@{elNamespace}-menu-item.is-active {
       position: relative;
+      color: var(--left-menu-text-active-color) !important;
+      background-color: rgb(36 107 206 / 28%) !important;
 
-      // &:after {
-      //   .is-active--after;
-      // }
+      &:hover {
+        background-color: rgb(36 107 206 / 36%) !important;
+      }
+
+      &::before {
+        position: absolute;
+        top: 8px;
+        bottom: 8px;
+        left: 0;
+        width: 3px;
+        background-color: var(--tg-brand-primary);
+        border-radius: 0 var(--tg-radius-compact) var(--tg-radius-compact) 0;
+        content: '';
+      }
     }
 
-    // 设置子菜单的背景颜色
+    .@{elNamespace}-sub-menu.is-active > .@{elNamespace}-sub-menu__title {
+      position: relative;
+      background-color: rgb(36 107 206 / 28%) !important;
+
+      &::before {
+        position: absolute;
+        top: 8px;
+        bottom: 8px;
+        left: 0;
+        width: 3px;
+        background-color: var(--tg-brand-primary);
+        border-radius: 0 var(--tg-radius-compact) var(--tg-radius-compact) 0;
+        content: '';
+      }
+    }
+
     .@{elNamespace}-menu {
       .@{elNamespace}-sub-menu__title,
       .@{elNamespace}-menu-item:not(.is-active) {
-        background-color: var(--left-menu-bg-light-color) !important;
+        background-color: rgb(255 255 255 / 3%) !important;
       }
     }
   }
 
-  // 折叠时的最小宽度
   :deep(.@{elNamespace}-menu--collapse) {
     width: var(--left-menu-min-width);
 
     & > .is-active,
     & > .is-active > .@{elNamespace}-sub-menu__title {
       position: relative;
-      background-color: var(--left-menu-collapse-bg-active-color) !important;
-
-      // &:after {
-      //   .is-active--after;
-      // }
+      background-color: rgb(36 107 206 / 28%) !important;
     }
   }
 
-  // 折叠动画的时候，就需要把文字给隐藏掉
   :deep(.horizontal-collapse-transition) {
-    // transition: 0s width ease-in-out, 0s padding-left ease-in-out, 0s padding-right ease-in-out !important;
     .@{prefix-cls}__title {
       display: none;
     }
   }
 
-  // 水平菜单
   &__horizontal {
     height: calc(~'var(--top-tool-height)') !important;
     :deep(.@{elNamespace}-menu--horizontal) {
       width: 120% !important;
       height: calc(~'var(--top-tool-height)');
       border-bottom: none;
-      // 重新设置底部高亮颜色
       & > .@{elNamespace}-sub-menu.is-active {
         .@{elNamespace}-sub-menu__title {
           border-bottom-color: var(--el-color-primary) !important;
@@ -262,35 +265,61 @@ export default defineComponent({
 // }
 .@{prefix-cls}--vertical,
 .@{prefix-cls}--horizontal {
-  // 设置选中时子标题的颜色
   .is-active {
     & > .el-sub-menu__title {
       color: var(--left-menu-text-active-color) !important;
-      // background-color: var(--left-menu-bg-color) !important;
     }
   }
 
-  // 设置子菜单悬停的高亮和背景色
   .el-sub-menu__title,
   .el-menu-item {
+    border-radius: var(--tg-radius-compact);
+
     &:hover {
       color: var(--left-menu-text-active-color) !important;
-      background-color: var(--left-menu-bg-color) !important;
+      background-color: rgb(255 255 255 / 6%) !important;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--tg-brand-primary);
+      outline-offset: -2px;
     }
   }
 
-  // 设置选中时的高亮背景
   .el-menu-item.is-active {
     position: relative;
-    background-color: var(--left-menu-bg-active-color) !important;
+    background-color: rgb(36 107 206 / 28%) !important;
 
     &:hover {
-      background-color: var(--left-menu-bg-active-color) !important;
+      background-color: rgb(36 107 206 / 36%) !important;
     }
 
-    // &:after {
-    //   .is-active--after;
-    // }
+    &::before {
+      position: absolute;
+      top: 8px;
+      bottom: 8px;
+      left: 0;
+      width: 3px;
+      background-color: var(--tg-brand-primary);
+      border-radius: 0 var(--tg-radius-compact) var(--tg-radius-compact) 0;
+      content: '';
+    }
+  }
+
+  .el-sub-menu.is-active > .el-sub-menu__title {
+    position: relative;
+    background-color: rgb(36 107 206 / 28%) !important;
+
+    &::before {
+      position: absolute;
+      top: 8px;
+      bottom: 8px;
+      left: 0;
+      width: 3px;
+      background-color: var(--tg-brand-primary);
+      border-radius: 0 var(--tg-radius-compact) var(--tg-radius-compact) 0;
+      content: '';
+    }
   }
 }
 </style>

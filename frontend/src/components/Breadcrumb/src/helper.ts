@@ -1,5 +1,13 @@
 import { pathResolve } from '@/utils/routerHelper'
 
+export const getBreadcrumbItemNavigation = (route: AppRouteRecordRaw) => {
+  const disabled = !route.redirect || route.redirect === 'noredirect'
+  return {
+    disabled,
+    to: { path: disabled ? '' : route.path }
+  }
+}
+
 export const filterBreadcrumb = (
   routes: AppRouteRecordRaw[],
   parentPath = ''
