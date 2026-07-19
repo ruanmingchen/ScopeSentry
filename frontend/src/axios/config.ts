@@ -8,6 +8,25 @@ import { ElMessage } from 'element-plus'
 import qs from 'qs'
 import { SUCCESS_CODE } from '@/constants'
 import { useUserStoreWithOut } from '@/store/modules/user'
+import { useI18n } from '@/hooks/web/useI18n'
+
+const localizationKeyPattern = /^[a-z][\w-]*(?:\.[\w-]+)+$/i
+
+const errorKeyForStatus = (status?: number): string => {
+  if (status === 401) return 'error.unauthorized'
+  if (status === 403) return 'error.noPermission'
+  if (status === 404) return 'error.requestNotFound'
+  if (status === 503) return 'error.serviceUnavailable'
+  if (status === undefined) return 'error.networkError'
+  return 'error.requestFailed'
+}
+
+export const resolveRequestFeedback = (message?: unknown, status?: number): string => {
+  if (typeof message === 'string' && message.trim() && !localizationKeyPattern.test(message)) {
+    return message
+  }
+  return useI18n().t(errorKeyForStatus(status))
+}
 
 const defaultRequestInterceptors = (config: InternalAxiosRequestConfig) => {
   if (
@@ -41,13 +60,10 @@ const defaultResponseInterceptors = (response: AxiosResponse) => {
     // 如果是文件流，直接过
     return response
   } else if (response.data.code === SUCCESS_CODE) {
-    if (response?.data?.message && feedback !== 'silent') {
-      ElMessage.success(response?.data?.message)
-    }
     return response.data
   } else {
     if (feedback !== 'silent') {
-      ElMessage.error(response?.data?.message)
+      ElMessage.error(resolveRequestFeedback(response?.data?.message, response?.data?.code))
     }
     if (response?.data?.code === 401) {
       const userStore = useUserStoreWithOut()

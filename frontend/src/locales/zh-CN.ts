@@ -195,6 +195,10 @@ export default {
     noPermission: `抱歉，您无权访问此页面。`,
     pageError: '抱歉，您访问的页面不存在。',
     networkError: '抱歉，服务器报告错误。',
+    requestFailed: '请求失败，请稍后重试。',
+    unauthorized: '登录状态已失效，请重新登录。',
+    requestNotFound: '请求的资源不存在。',
+    serviceUnavailable: '服务暂时不可用，请稍后重试。',
     returnToHome: '返回首页'
   },
   setting: {

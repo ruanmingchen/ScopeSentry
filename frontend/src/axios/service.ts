@@ -1,5 +1,9 @@
 import axios, { AxiosError } from 'axios'
-import { defaultRequestInterceptors, defaultResponseInterceptors } from './config'
+import {
+  defaultRequestInterceptors,
+  defaultResponseInterceptors,
+  resolveRequestFeedback
+} from './config'
 
 import { AxiosInstance, InternalAxiosRequestConfig, RequestConfig, AxiosResponse } from './types'
 import { ElMessage } from 'element-plus'
@@ -70,16 +74,12 @@ export default service
 export function handleResponseError(error: AxiosError): Promise<never> {
   const feedback = (error.config as RequestConfig | undefined)?.feedback ?? 'default'
   if (error.response?.data) {
-    const responseData = error.response.data as { message: string; data: string }
-    const errorMsg =
-      responseData.data && responseData.data !== ''
-        ? responseData.message + ':' + responseData.data
-        : responseData.message
+    const responseData = error.response.data as { message?: unknown }
     if (feedback !== 'silent') {
-      ElMessage.error(errorMsg || 'Request failed')
+      ElMessage.error(resolveRequestFeedback(responseData.message, error.response.status))
     }
   } else if (feedback !== 'silent') {
-    ElMessage.error(error.message || 'NetworkError')
+    ElMessage.error(resolveRequestFeedback(undefined))
   }
   if (error.response?.status === 401) {
     useUserStoreWithOut().logout()

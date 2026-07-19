@@ -4,7 +4,8 @@ import type { AxiosError, AxiosResponse } from 'axios'
 const mocks = vi.hoisted(() => ({
   error: vi.fn(),
   logout: vi.fn(),
-  success: vi.fn()
+  success: vi.fn(),
+  t: vi.fn((key: string) => `localized:${key}`)
 }))
 
 vi.mock('element-plus', () => ({
@@ -20,6 +21,16 @@ vi.mock('@/store/modules/user', () => ({
     getTokenKey: 'Authorization',
     logout: mocks.logout
   })
+}))
+
+vi.mock('@/store/modules/locale', () => ({
+  useLocaleStoreWithOut: () => ({
+    getCurrentLocale: { lang: 'zh-CN' }
+  })
+}))
+
+vi.mock('@/hooks/web/useI18n', () => ({
+  useI18n: () => ({ t: mocks.t })
 }))
 
 import request from './index'
@@ -65,6 +76,7 @@ describe('traffic request feedback', () => {
       expect.objectContaining({
         data,
         feedback: 'silent',
+        headers: expect.objectContaining({ 'Accept-Language': 'zh-CN' }),
         method: 'patch',
         url: '/api/traffic/blocks/1/unblock'
       })
@@ -94,12 +106,23 @@ describe('traffic request feedback', () => {
     expect(mocks.logout).toHaveBeenCalledOnce()
   })
 
-  it('preserves default success and error feedback', async () => {
+  it('localizes failed business responses without exposing backend message keys', () => {
+    const response = successResponse('default')
+    response.data = { code: 400, data: null, message: 'api.bad_request' }
+
+    expect(defaultResponseInterceptors(response)).toEqual(response.data)
+    expect(mocks.error).toHaveBeenCalledWith('localized:error.requestFailed')
+  })
+
+  it('keeps successful requests silent and localizes failed request feedback', async () => {
     defaultResponseInterceptors(successResponse('default'))
     const error = responseError(503, 'default')
+    if (error.response) {
+      error.response.data = { data: '', message: 'api.traffic.unavailable' }
+    }
     await expect(handleResponseError(error)).rejects.toBe(error)
 
-    expect(mocks.success).toHaveBeenCalledWith('loaded')
-    expect(mocks.error).toHaveBeenCalledWith('unavailable')
+    expect(mocks.success).not.toHaveBeenCalled()
+    expect(mocks.error).toHaveBeenCalledWith('localized:error.serviceUnavailable')
   })
 })

@@ -1,10 +1,12 @@
 import service from './service'
 import { CONTENT_TYPE } from '@/constants'
 import { useUserStoreWithOut } from '@/store/modules/user'
+import { useLocaleStoreWithOut } from '@/store/modules/locale'
 
 const request = (option: AxiosConfig) => {
   const { url, method, params, data, headers, responseType, feedback } = option
   const userStore = useUserStoreWithOut()
+  const localeStore = useLocaleStoreWithOut()
   return service.request({
     url: url,
     method,
@@ -14,6 +16,7 @@ const request = (option: AxiosConfig) => {
     feedback,
     headers: {
       'Content-Type': CONTENT_TYPE,
+      'Accept-Language': localeStore.getCurrentLocale.lang,
       [userStore.getTokenKey ?? 'Authorization']: userStore.getToken ?? '',
       ...headers
     }
