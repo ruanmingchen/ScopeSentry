@@ -1,10 +1,11 @@
 <script lang="tsx">
 import { defineComponent, unref, computed, PropType } from 'vue'
-import { ElTooltip, ElDropdown, ElDropdownMenu, ElDropdownItem, ComponentSize } from 'element-plus'
+import { ElTooltip, ElDropdown, ElDropdownMenu, ElDropdownItem } from 'element-plus'
+import type { ComponentSize } from 'element-plus'
 import { Icon } from '@/components/Icon'
 import { useI18n } from '@/hooks/web/useI18n'
 import { useAppStore } from '@/store/modules/app'
-import { TableColumn } from '../types'
+import type { TableColumn } from '../types'
 
 const appStore = useAppStore()
 const sizeMap = computed(() => appStore.sizeMap)
@@ -31,15 +32,21 @@ export default defineComponent({
 
     return () => (
       <>
-        <div class="text-right h-28px flex items-center justify-end">
+        <div class="trustgrid-table-actions">
           <ElTooltip content={t('common.refresh')} placement="top">
-            <span onClick={refresh}>
+            <button
+              type="button"
+              class="trustgrid-table-actions__button"
+              aria-label={t('common.refresh')}
+              onClick={refresh}
+            >
               <Icon
-                icon="ant-design:sync-outlined"
-                class="cursor-pointer"
+                icon="scope.action.refresh"
                 hover-color="var(--el-color-primary)"
+                label={t('common.refresh')}
+                decorative={false}
               />
-            </span>
+            </button>
           </ElTooltip>
 
           <ElTooltip content={t('common.size')} placement="top">
@@ -47,13 +54,18 @@ export default defineComponent({
               {{
                 default: () => {
                   return (
-                    <span>
+                    <button
+                      type="button"
+                      class="trustgrid-table-actions__button"
+                      aria-label={t('common.size')}
+                    >
                       <Icon
-                        icon="ant-design:column-height-outlined"
-                        class="cursor-pointer mr-8px ml-8px"
+                        icon="scope.utility.density"
                         hover-color="var(--el-color-primary)"
+                        label={t('common.size')}
+                        decorative={false}
                       />
-                    </span>
+                    </button>
                   )
                 },
                 dropdown: () => {
@@ -82,3 +94,34 @@ export default defineComponent({
   }
 })
 </script>
+
+<style lang="less" scoped>
+.trustgrid-table-actions {
+  display: flex;
+  min-height: 32px;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--tg-space-1);
+
+  &__button {
+    display: inline-flex;
+    width: 28px;
+    height: 28px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    color: var(--tg-text-secondary);
+    cursor: pointer;
+    background: transparent;
+    border: 0;
+    border-radius: var(--tg-radius-control);
+
+    &:hover,
+    &:focus-visible {
+      color: var(--tg-brand-primary);
+      background: var(--tg-brand-subtle);
+      outline: none;
+    }
+  }
+}
+</style>

@@ -3,10 +3,14 @@ import { ElCollapseTransition, ElTooltip, ElRow, ElCol } from 'element-plus'
 import { useDesign } from '@/hooks/web/useDesign'
 import { propTypes } from '@/utils/propTypes'
 import { ref, unref, PropType, computed, defineComponent } from 'vue'
+import type { VNodeChild } from 'vue'
 import { useAppStore } from '@/store/modules/app'
-import { DescriptionsSchema } from './types'
+import type { DescriptionsSchema, DescriptionsTechnicalContentOptions } from './types'
 import { Icon } from '@/components/Icon'
 import { get } from 'lodash-es'
+import { useClipboard } from '@/hooks/web/useClipboard'
+import { useI18n } from '@/hooks/web/useI18n'
+import { getTechnicalContentClasses } from '@/components/Table/src/helper'
 
 const appStore = useAppStore()
 
@@ -39,6 +43,9 @@ export default defineComponent({
     }
   },
   setup(props, { attrs }) {
+    const { copy } = useClipboard()
+    const { t } = useI18n()
+
     const getBindValue = computed((): any => {
       const delArr: string[] = ['title', 'message', 'collapse', 'schema', 'data', 'class']
       const obj = { ...attrs, ...props }
@@ -54,7 +61,7 @@ export default defineComponent({
     })
 
     const getBindItemValue = (item: DescriptionsSchema) => {
-      const delArr: string[] = ['field']
+      const delArr: string[] = ['field', 'slots', 'technicalContent']
       const obj = { ...item }
       for (const key in obj) {
         if (delArr.indexOf(key) !== -1) {
@@ -65,6 +72,50 @@ export default defineComponent({
         labelClassName: `${prefixCls}-label`,
         ...obj
       }
+    }
+
+    const renderTechnicalContent = (
+      rawValue: unknown,
+      content: VNodeChild,
+      options: DescriptionsTechnicalContentOptions
+    ) => {
+      const text = rawValue == null ? '' : String(rawValue)
+      const value = <span class={getTechnicalContentClasses(options)}>{content}</span>
+      const valueWithTooltip = options.tooltip ? (
+        <ElTooltip content={text} placement="top" showAfter={300}>
+          <span class="tg-technical-content__tooltip">{value}</span>
+        </ElTooltip>
+      ) : (
+        value
+      )
+
+      return (
+        <span class="tg-technical-content__container">
+          {valueWithTooltip}
+          {options.copyable ? (
+            <button
+              type="button"
+              class="tg-technical-content__copy"
+              aria-label={t('common.copy')}
+              onClick={(event: MouseEvent) => {
+                event.stopPropagation()
+                copy(text)
+              }}
+            >
+              {t('common.copy')}
+            </button>
+          ) : null}
+        </span>
+      )
+    }
+
+    const renderItemContent = (item: DescriptionsSchema) => {
+      const rawValue = get(props.data, item.field)
+      const content = item.slots?.default ? item.slots.default(props.data) : rawValue ?? defaultData
+
+      return item.technicalContent
+        ? renderTechnicalContent(rawValue, content, item.technicalContent)
+        : content
     }
 
     // 折叠
@@ -143,9 +194,7 @@ export default defineComponent({
                             {item.label}
                           </div>
                           <div class="flex-1 px-8px py-11px bg-[var(--el-bg-color)] color-[var(--el-text-color-primary)] text-size-14px">
-                            {item.slots?.default
-                              ? item.slots?.default(props.data)
-                              : get(props.data, item.field) ?? defaultData}
+                            {renderItemContent(item)}
                           </div>
                         </div>
                       ) : (
@@ -157,9 +206,7 @@ export default defineComponent({
                             {item.label}
                           </div>
                           <div class="flex-1 px-8px py-11px bg-[var(--el-bg-color)] color-[var(--el-text-color-primary)] text-size-14px">
-                            {item.slots?.default
-                              ? item.slots?.default(props.data)
-                              : get(props.data, item.field) ?? defaultData}
+                            {renderItemContent(item)}
                           </div>
                         </div>
                       )}
@@ -184,6 +231,10 @@ export default defineComponent({
 }
 
 .@{prefix-cls}-header {
+  color: var(--tg-text-primary);
+  background: var(--tg-surface-bg);
+  border-color: var(--tg-divider);
+
   &__title {
     &::after {
       position: absolute;
@@ -199,6 +250,55 @@ export default defineComponent({
 
 :deep(.@{prefix-cls}-label) {
   width: 150px !important;
+}
+
+.tg-technical-content {
+  min-width: 0;
+  color: inherit;
+  overflow-wrap: anywhere;
+
+  &__container {
+    display: inline-flex;
+    max-width: 100%;
+    min-width: 0;
+    align-items: center;
+    gap: var(--tg-space-1);
+  }
+
+  &__tooltip {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  &__copy {
+    flex: none;
+    padding: 0 var(--tg-space-1);
+    font: inherit;
+    color: var(--tg-brand-primary);
+    cursor: pointer;
+    background: transparent;
+    border: 0;
+    border-radius: var(--tg-radius-compact);
+
+    &:hover,
+    &:focus-visible {
+      color: var(--tg-brand-hover);
+      background: var(--tg-brand-subtle);
+      outline: none;
+    }
+  }
+
+  &--mono {
+    font-family: var(--tg-font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &--ellipsis {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }
 
 // .@{prefix-cls}-content {

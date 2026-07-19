@@ -3,24 +3,33 @@ import {
   ElTable,
   ElTableColumn,
   ElPagination,
-  ComponentSize,
-  ElTooltipProps,
   ElImage,
   ElEmpty,
-  ElCard
+  ElCard,
+  ElTooltip
 } from 'element-plus'
+import type { ComponentSize, ElTooltipProps } from 'element-plus'
 import { defineComponent, PropType, ref, computed, unref, watch, onMounted } from 'vue'
 import { propTypes } from '@/utils/propTypes'
-import { setIndex } from './helper'
-import type { TableProps, TableColumn, Pagination, TableSetProps } from './types'
+import { getTechnicalContentClasses, setIndex } from './helper'
+import type {
+  TableProps,
+  TableColumn,
+  Pagination,
+  TableSetProps,
+  TableDensity,
+  TechnicalContentOptions
+} from './types'
 import { set, get } from 'lodash-es'
-import { CSSProperties } from 'vue'
+import type { CSSProperties, VNodeChild } from 'vue'
 import { getSlot } from '@/utils/tsxHelper'
 import TableActions from './components/TableActions.vue'
 import { isImgPath } from '@/utils/is'
 import { createVideoViewer } from '@/components/VideoPlayer'
 import { Icon } from '@/components/Icon'
 import { BaseButton } from '@/components/Button'
+import { useClipboard } from '@/hooks/web/useClipboard'
+import { useI18n } from '@/hooks/web/useI18n'
 
 export default defineComponent({
   name: 'Table',
@@ -67,7 +76,12 @@ export default defineComponent({
     height: propTypes.oneOfType([Number, String]),
     maxHeight: propTypes.oneOfType([Number, String]),
     stripe: propTypes.bool.def(false),
-    border: propTypes.bool.def(true),
+    border: propTypes.bool.def(false),
+    density: {
+      type: String as PropType<TableDensity>,
+      validator: (value: TableDensity) => ['default', 'compact'].includes(value),
+      default: 'default'
+    },
     size: {
       type: String as PropType<ComponentSize>,
       validator: (v: ComponentSize) => ['medium', 'small', 'mini'].includes(v)
@@ -210,6 +224,8 @@ export default defineComponent({
   },
   emits: ['update:pageSize', 'update:currentPage', 'register', 'refresh'],
   setup(props, { attrs, emit, slots, expose }) {
+    const { copy } = useClipboard()
+    const { t } = useI18n()
     const elTableRef = ref<ComponentRef<typeof ElTable>>()
 
     // 注册
@@ -332,8 +348,61 @@ export default defineComponent({
       const bindValue: Recordable = { ...attrs, ...unref(getProps) }
       delete bindValue.columns
       delete bindValue.data
+      delete bindValue.density
       return bindValue
     })
+
+    const getTableStyle = computed(
+      (): CSSProperties =>
+        ({
+          '--tg-table-row-height':
+            unref(getProps).density === 'compact'
+              ? 'var(--tg-density-table-row-compact)'
+              : 'var(--tg-density-table-row)',
+          '--tg-table-header-height': '38px',
+          '--tg-table-pagination-height': '48px'
+        }) as CSSProperties
+    )
+
+    const renderTechnicalContent = (
+      rawValue: unknown,
+      content: VNodeChild,
+      options: TechnicalContentOptions
+    ) => {
+      const text = rawValue == null ? '' : String(rawValue)
+      const value = (
+        <span class={getTechnicalContentClasses(options)} data-testid="technical-content-value">
+          {content}
+        </span>
+      )
+      const valueWithTooltip = options.tooltip ? (
+        <ElTooltip content={text} placement="top" showAfter={300}>
+          <span class="tg-technical-content__tooltip">{value}</span>
+        </ElTooltip>
+      ) : (
+        value
+      )
+
+      return (
+        <span class="tg-technical-content__container">
+          {valueWithTooltip}
+          {options.copyable ? (
+            <button
+              type="button"
+              class="tg-technical-content__copy"
+              aria-label={t('common.copy')}
+              data-testid="technical-content-copy"
+              onClick={(event: MouseEvent) => {
+                event.stopPropagation()
+                copy(text)
+              }}
+            >
+              {t('common.copy')}
+            </button>
+          ) : null}
+        </span>
+      )
+    }
 
     const renderTreeTableColumn = (columnsChildren: TableColumn[]) => {
       const { align, headerAlign, showOverflowTooltip, preview } = unref(getProps)
@@ -341,6 +410,7 @@ export default defineComponent({
         if (v.hidden) return null
         const props = { ...v } as any
         if (props.children) delete props.children
+        delete props.technicalContent
 
         const children = v.children
 
@@ -352,15 +422,20 @@ export default defineComponent({
               isImageUrl = preview.some((item) => (item as string) === v.field)
             }
 
-            return children && children.length
-              ? renderTreeTableColumn(children)
-              : props?.slots?.default
-                ? props.slots.default(...args)
-                : v?.formatter
-                  ? v?.formatter?.(data.row, data.column, get(data.row, v.field), data.$index)
-                  : isImageUrl
-                    ? renderPreview(get(data.row, v.field))
-                    : get(data.row, v.field)
+            const content =
+              children && children.length
+                ? renderTreeTableColumn(children)
+                : props?.slots?.default
+                  ? props.slots.default(...args)
+                  : v?.formatter
+                    ? v?.formatter?.(data.row, data.column, get(data.row, v.field), data.$index)
+                    : isImageUrl
+                      ? renderPreview(get(data.row, v.field))
+                      : get(data.row, v.field)
+
+            return v.technicalContent
+              ? renderTechnicalContent(get(data.row, v.field), content, v.technicalContent)
+              : content
           }
         }
         if (props?.slots?.header) {
@@ -396,7 +471,7 @@ export default defineComponent({
           ) : (
             <BaseButton
               type="primary"
-              icon={<Icon icon="ep:video-play" />}
+              icon={<Icon icon="scope.action.search" />}
               onClick={() => {
                 createVideoViewer({
                   url
@@ -452,6 +527,7 @@ export default defineComponent({
         } else {
           const props = { ...v } as any
           if (props.children) delete props.children
+          delete props.technicalContent
 
           const children = v.children
 
@@ -464,15 +540,20 @@ export default defineComponent({
                 isImageUrl = preview.some((item) => (item as string) === v.field)
               }
 
-              return children && children.length
-                ? renderTreeTableColumn(children)
-                : props?.slots?.default
-                  ? props.slots.default(...args)
-                  : v?.formatter
-                    ? v?.formatter?.(data.row, data.column, get(data.row, v.field), data.$index)
-                    : isImageUrl
-                      ? renderPreview(get(data.row, v.field))
-                      : get(data.row, v.field)
+              const content =
+                children && children.length
+                  ? renderTreeTableColumn(children)
+                  : props?.slots?.default
+                    ? props.slots.default(...args)
+                    : v?.formatter
+                      ? v?.formatter?.(data.row, data.column, get(data.row, v.field), data.$index)
+                      : isImageUrl
+                        ? renderPreview(get(data.row, v.field))
+                        : get(data.row, v.field)
+
+              return v.technicalContent
+                ? renderTechnicalContent(get(data.row, v.field), content, v.technicalContent)
+                : content
             }
           }
           if (props?.slots?.header) {
@@ -495,52 +576,65 @@ export default defineComponent({
     }
 
     return () => {
-      const tableSlots = {}
-      if (getSlot(slots, 'empty')) {
-        tableSlots['empty'] = (...args: any[]) => getSlot(slots, 'empty', args)
+      const renderEmpty = (...args: any[]) => {
+        return getSlot(slots, 'empty') ? (
+          getSlot(slots, 'empty', args)
+        ) : (
+          <div class="trustgrid-table__empty" data-testid="trustgrid-table-empty">
+            <ElEmpty description={unref(getProps).emptyText} />
+          </div>
+        )
+      }
+      const tableSlots = {
+        empty: renderEmpty
       }
       if (getSlot(slots, 'append')) {
         tableSlots['append'] = (...args: any[]) => getSlot(slots, 'append', args)
       }
 
       return (
-        <div v-loading={unref(getProps).loading}>
+        <div
+          v-loading={unref(getProps).loading}
+          class={[
+            'trustgrid-table',
+            unref(getProps).density === 'compact' ? 'trustgrid-table--compact' : ''
+          ]}
+          style={unref(getTableStyle)}
+          data-density={unref(getProps).density}
+          data-testid="trustgrid-table"
+        >
           {unref(getProps).customContent ? (
             <div class="flex flex-wrap">
-              {unref(getProps)?.data?.length ? (
-                unref(getProps)?.data.map((item) => {
-                  const cardSlots = {
-                    default: () => {
-                      return getSlot(slots, 'content', item)
+              {unref(getProps)?.data?.length
+                ? unref(getProps)?.data.map((item) => {
+                    const cardSlots = {
+                      default: () => {
+                        return getSlot(slots, 'content', item)
+                      }
                     }
-                  }
-                  if (getSlot(slots, 'content-header')) {
-                    cardSlots['header'] = () => {
-                      return getSlot(slots, 'content-header', item)
+                    if (getSlot(slots, 'content-header')) {
+                      cardSlots['header'] = () => {
+                        return getSlot(slots, 'content-header', item)
+                      }
                     }
-                  }
-                  if (getSlot(slots, 'content-footer')) {
-                    cardSlots['footer'] = () => {
-                      return getSlot(slots, 'content-footer', item)
+                    if (getSlot(slots, 'content-footer')) {
+                      cardSlots['footer'] = () => {
+                        return getSlot(slots, 'content-footer', item)
+                      }
                     }
-                  }
-                  return (
-                    <ElCard
-                      shadow="always"
-                      class={unref(getProps).cardWrapClass}
-                      style={unref(getProps).cardWrapStyle}
-                      bodyClass={unref(getProps).cardBodyClass}
-                      bodyStyle={unref(getProps).cardBodyStyle}
-                    >
-                      {cardSlots}
-                    </ElCard>
-                  )
-                })
-              ) : (
-                <div class="flex flex-1 justify-center">
-                  <ElEmpty description="暂无数据" />
-                </div>
-              )}
+                    return (
+                      <ElCard
+                        shadow="always"
+                        class={unref(getProps).cardWrapClass}
+                        style={unref(getProps).cardWrapStyle}
+                        bodyClass={unref(getProps).cardBodyClass}
+                        bodyStyle={unref(getProps).cardBodyStyle}
+                      >
+                        {cardSlots}
+                      </ElCard>
+                    )
+                  })
+                : renderEmpty()}
             </div>
           ) : (
             <>
@@ -560,12 +654,16 @@ export default defineComponent({
             </>
           )}
           {unref(getProps).pagination ? (
-            <ElPagination
-              v-model:pageSize={pageSizeRef.value}
-              v-model:currentPage={currentPageRef.value}
-              class="mt-10px"
-              {...unref(pagination)}
-            ></ElPagination>
+            <div class="trustgrid-table__pagination" data-testid="trustgrid-table-pagination">
+              <ElPagination
+                pageSize={pageSizeRef.value}
+                currentPage={currentPageRef.value}
+                onUpdate:page-size={(value: number) => (pageSizeRef.value = value)}
+                onUpdate:current-page={(value: number) => (currentPageRef.value = value)}
+                class="trustgrid-table__pagination-control"
+                {...unref(pagination)}
+              ></ElPagination>
+            </div>
           ) : undefined}
         </div>
       )
@@ -573,3 +671,117 @@ export default defineComponent({
   }
 })
 </script>
+
+<style lang="less" scoped>
+.trustgrid-table {
+  width: 100%;
+  min-width: 0;
+  color: var(--tg-text-primary);
+  background: var(--tg-surface-bg);
+
+  :deep(.el-table) {
+    --el-table-bg-color: var(--tg-surface-bg);
+    --el-table-border-color: var(--tg-divider);
+    --el-table-header-bg-color: var(--tg-surface-subtle);
+    --el-table-header-text-color: var(--tg-text-secondary);
+    --el-table-row-hover-bg-color: var(--tg-surface-subtle);
+    --el-table-current-row-bg-color: var(--tg-brand-subtle);
+
+    color: var(--tg-text-primary);
+  }
+
+  :deep(.el-table th.el-table__cell) {
+    height: var(--tg-table-header-height);
+    padding: 0;
+    font-weight: 600;
+    background: var(--tg-surface-subtle);
+    border-bottom: 1px solid var(--tg-border-default);
+  }
+
+  :deep(.el-table td.el-table__cell) {
+    height: var(--tg-table-row-height);
+    padding: 0;
+    border-bottom: 1px solid var(--tg-divider);
+  }
+
+  :deep(.el-table__body tr:hover > td.el-table__cell) {
+    background: var(--tg-surface-subtle);
+  }
+
+  :deep(.el-table__body tr.current-row > td.el-table__cell),
+  :deep(.el-table__body tr.is-selected > td.el-table__cell),
+  :deep(.el-table__body tr.el-table__row--selected > td.el-table__cell) {
+    background: var(--tg-brand-subtle);
+  }
+
+  &__empty {
+    display: flex;
+    min-height: 160px;
+    align-items: center;
+    justify-content: center;
+    color: var(--tg-text-tertiary);
+  }
+
+  &__pagination {
+    display: flex;
+    min-height: var(--tg-table-pagination-height);
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0 var(--tg-space-2);
+    border-top: 1px solid var(--tg-divider);
+  }
+
+  &__pagination-control {
+    margin: 0;
+  }
+}
+
+.tg-technical-content {
+  min-width: 0;
+  color: inherit;
+  overflow-wrap: anywhere;
+
+  &__container {
+    display: inline-flex;
+    max-width: 100%;
+    min-width: 0;
+    align-items: center;
+    gap: var(--tg-space-1);
+  }
+
+  &__tooltip {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  &__copy {
+    flex: none;
+    padding: 0 var(--tg-space-1);
+    font: inherit;
+    color: var(--tg-brand-primary);
+    cursor: pointer;
+    background: transparent;
+    border: 0;
+    border-radius: var(--tg-radius-compact);
+
+    &:hover,
+    &:focus-visible {
+      color: var(--tg-brand-hover);
+      background: var(--tg-brand-subtle);
+      outline: none;
+    }
+  }
+
+  &--mono {
+    font-family: var(--tg-font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &--ellipsis {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+</style>

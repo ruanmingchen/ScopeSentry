@@ -1,4 +1,14 @@
 import { TableProps as ElTableProps } from 'element-plus'
+
+export type TableDensity = 'default' | 'compact'
+
+export interface TechnicalContentOptions {
+  mono?: boolean
+  ellipsis?: boolean
+  tooltip?: boolean
+  copyable?: boolean
+}
+
 export interface TableColumn {
   field: string
   label?: string
@@ -36,6 +46,7 @@ export interface TableColumn {
   filterMultiple?: boolean
   filterMethod?: (...args: any[]) => boolean
   filteredValue?: string[]
+  technicalContent?: TechnicalContentOptions
   [key: string]: any
 }
 
@@ -93,5 +104,6 @@ export interface TableProps extends Omit<Partial<ElTableProps<any[]>>, 'data'> {
   headerAlign?: 'left' | 'center' | 'right'
   preview?: string[]
   sortable?: boolean
+  density?: TableDensity
   data?: Recordable
 }

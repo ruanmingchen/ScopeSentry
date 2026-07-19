@@ -1,3 +1,10 @@
+export interface DescriptionsTechnicalContentOptions {
+  mono?: boolean
+  ellipsis?: boolean
+  tooltip?: boolean
+  copyable?: boolean
+}
+
 export interface DescriptionsSchema {
   span?: number // 占多少分
   field: string // 字段名
@@ -8,6 +15,7 @@ export interface DescriptionsSchema {
   labelAlign?: 'left' | 'center' | 'right'
   className?: string
   labelClassName?: string
+  technicalContent?: DescriptionsTechnicalContentOptions
   slots?: {
     default?: (...args: any[]) => JSX.Element | null
     label?: (...args: any[]) => JSX.Element | null
