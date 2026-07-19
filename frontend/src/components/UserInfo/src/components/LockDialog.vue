@@ -80,21 +80,51 @@ const handleLock = async () => {
     :class="prefixCls"
     :title="dialogTitle"
   >
-    <div class="flex flex-col items-center">
-      <img src="@/assets/imgs/avatar.jpg" alt="" class="w-70px h-70px rounded-[50%]" />
-      <span class="text-14px my-10px text-[var(--top-header-text-color)]">Admin</span>
+    <div class="tg-user-overlay__identity">
+      <img src="@/assets/imgs/avatar.jpg" alt="" class="tg-user-overlay__avatar" />
+      <span class="tg-user-overlay__name">Admin</span>
     </div>
     <Form :is-col="false" :schema="schema" :rules="rules" @register="formRegister" />
     <template #footer>
-      <BaseButton type="primary" @click="handleLock">{{ t('lock.lock') }}</BaseButton>
+      <div class="tg-user-overlay__actions">
+        <BaseButton type="primary" @click="handleLock">{{ t('lock.lock') }}</BaseButton>
+      </div>
     </template>
   </Dialog>
 </template>
 
 <style lang="less" scoped>
 :global(.v-lock-dialog) {
+  border-radius: var(--tg-radius-panel);
+
   @media (width <= 767px) {
     max-width: calc(100vw - 16px);
+  }
+}
+
+.tg-user-overlay {
+  &__identity {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  &__avatar {
+    width: 70px;
+    height: 70px;
+    border: 1px solid var(--tg-border-default);
+    border-radius: 50%;
+  }
+
+  &__name {
+    margin: var(--tg-space-2) 0;
+    font-size: 14px;
+    color: var(--tg-text-primary);
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: flex-end;
   }
 }
 </style>

@@ -7,10 +7,12 @@ import {
   ElDrawer,
   ElEmpty,
   ElSkeleton,
-  ElTag
+  ElTag,
+  ElTooltip
 } from 'element-plus'
 
 import type { TrafficAlertDetail, TrafficSeverity } from '@/api/traffic/types/alerts'
+import { Icon } from '@/components/Icon'
 import { formatEndpoint, formatEvidenceValue } from '../utils/evidence'
 import TrafficEvidencePanel from './TrafficEvidencePanel.vue'
 
@@ -38,7 +40,29 @@ const severityType = (severity: TrafficSeverity): 'danger' | 'warning' | 'info' 
 </script>
 
 <template>
-  <ElDrawer v-model="visible" title="告警详情" size="760px" destroy-on-close>
+  <ElDrawer
+    v-model="visible"
+    class="traffic-detail-drawer"
+    title="告警详情"
+    size="760px"
+    destroy-on-close
+    :show-close="false"
+  >
+    <template #header="{ close, titleId, titleClass }">
+      <div class="traffic-detail-drawer__header-content">
+        <h3 :id="titleId" :class="[titleClass, 'traffic-detail-drawer__title']">告警详情</h3>
+        <ElTooltip content="关闭告警详情" placement="bottom">
+          <button
+            class="traffic-detail-drawer__icon-button"
+            type="button"
+            aria-label="关闭告警详情"
+            @click="close"
+          >
+            <Icon icon="scope.action.close" :size="18" />
+          </button>
+        </ElTooltip>
+      </div>
+    </template>
     <ElSkeleton :loading="loading" animated :rows="8">
       <div v-if="detail" class="traffic-alert-detail">
         <section class="traffic-detail-section">
@@ -138,3 +162,84 @@ const severityType = (severity: TrafficSeverity): 'danger' | 'warning' | 'info' 
     </ElSkeleton>
   </ElDrawer>
 </template>
+
+<style scoped lang="less">
+:global(.traffic-detail-drawer.el-drawer) {
+  display: flex;
+  flex-direction: column;
+  max-width: calc(100vw - var(--tg-space-4));
+  overflow: hidden;
+  background: var(--tg-surface-raised);
+  border-left: 1px solid var(--tg-border-default);
+  border-radius: var(--tg-radius-panel) 0 0 var(--tg-radius-panel);
+  box-shadow: var(--el-box-shadow-dark);
+  transition: transform var(--tg-motion-overlay) ease;
+}
+
+:global(.traffic-detail-drawer .el-drawer__header) {
+  flex: 0 0 var(--top-tool-height);
+  min-height: var(--top-tool-height);
+  padding: 0 var(--tg-space-4);
+  margin: 0;
+  border-bottom: 1px solid var(--tg-divider);
+}
+
+:global(.traffic-detail-drawer .el-drawer__body) {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: var(--tg-space-4);
+  overflow: auto;
+}
+
+.traffic-detail-drawer {
+  &__header-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    height: 100%;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 24px;
+    color: var(--tg-text-primary);
+  }
+
+  &__icon-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--tg-control-height);
+    height: var(--tg-control-height);
+    padding: 0;
+    color: var(--tg-text-secondary);
+    cursor: pointer;
+    background: transparent;
+    border: 0;
+    border-radius: var(--tg-radius-control);
+    transition:
+      color var(--tg-motion-fast) ease,
+      background-color var(--tg-motion-fast) ease;
+
+    &:hover {
+      color: var(--tg-brand-primary);
+      background: var(--tg-brand-subtle);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--tg-brand-primary);
+      outline-offset: 1px;
+    }
+  }
+}
+
+@media (width <= 767px) {
+  :global(.traffic-detail-drawer.el-drawer) {
+    width: calc(100vw - var(--tg-space-2)) !important;
+    max-width: calc(100vw - var(--tg-space-2));
+  }
+}
+</style>
