@@ -3,7 +3,8 @@ import { computed, unref } from 'vue'
 import { ElIcon } from 'element-plus'
 import { propTypes } from '@/utils/propTypes'
 import { useDesign } from '@/hooks/web/useDesign'
-import { Icon } from '@iconify/vue'
+import { Icon as IconifyIcon } from '@iconify/vue'
+import { resolveScopeGlyph } from './scopeGlyph'
 
 const { getPrefixCls } = useDesign()
 
@@ -16,10 +17,14 @@ const props = defineProps({
   color: propTypes.string,
   // icon size
   size: propTypes.number.def(16),
-  hoverColor: propTypes.string
+  hoverColor: propTypes.string,
+  label: propTypes.string.def(''),
+  decorative: propTypes.bool.def(true)
 })
 
 const isLocal = computed(() => props.icon.startsWith('svg-icon:'))
+
+const resolvedIcon = computed(() => resolveScopeGlyph(props.icon))
 
 const symbolId = computed(() => {
   return unref(isLocal) ? `#icon-${props.icon.split('svg-icon:')[1]}` : props.icon
@@ -36,11 +41,23 @@ const getIconifyStyle = computed(() => {
 
 <template>
   <ElIcon :class="prefixCls" :size="size" :color="color">
-    <svg v-if="isLocal" aria-hidden="true">
+    <svg
+      v-if="isLocal"
+      :aria-hidden="decorative ? 'true' : undefined"
+      :role="decorative ? undefined : 'img'"
+      :aria-label="decorative ? undefined : label"
+    >
       <use :xlink:href="symbolId" />
     </svg>
 
-    <Icon v-else :icon="icon" :style="getIconifyStyle" />
+    <IconifyIcon
+      v-else
+      :icon="resolvedIcon"
+      :style="getIconifyStyle"
+      :aria-hidden="decorative ? 'true' : undefined"
+      :role="decorative ? undefined : 'img'"
+      :aria-label="decorative ? undefined : label"
+    />
   </ElIcon>
 </template>
 

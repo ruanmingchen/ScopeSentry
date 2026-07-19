@@ -3,4 +3,6 @@ export interface IconTypes {
   color?: string
   icon: string
   hoverColor?: string
+  label?: string
+  decorative?: boolean
 }
