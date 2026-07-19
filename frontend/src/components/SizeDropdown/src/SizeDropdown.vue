@@ -29,13 +29,14 @@ const setCurrentSize = (size: ComponentSize) => {
 
 <template>
   <ElTooltip :content="sizeLabel" placement="bottom">
-    <ElDropdown
-      :class="prefixCls"
-      trigger="click"
-      :aria-label="sizeLabel"
-      @command="setCurrentSize"
-    >
-      <Icon :size="18" icon="scope.utility.density" :color="color" class="cursor-pointer" />
+    <ElDropdown :class="prefixCls" trigger="click" @command="setCurrentSize">
+      <button
+        type="button"
+        class="flex items-center justify-center cursor-pointer border-0 bg-transparent p-0 text-inherit"
+        :aria-label="sizeLabel"
+      >
+        <Icon :size="18" icon="scope.utility.density" :color="color" />
+      </button>
       <template #dropdown>
         <ElDropdownMenu>
           <ElDropdownItem v-for="item in sizeMap" :key="item" :command="item">

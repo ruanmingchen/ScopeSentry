@@ -39,18 +39,21 @@ watch(
 
 <template>
   <div :class="prefixCls" class="flex flex-wrap space-x-14px">
-    <span
+    <button
+      type="button"
       v-for="(item, i) in schema"
       :key="`radio-${i}`"
       class="w-20px h-20px cursor-pointer rounded-2px border-solid border-gray-300 border-2px text-center leading-20px mb-5px"
       :class="{ 'is-active': colorVal === item }"
+      :aria-label="item"
+      :aria-pressed="colorVal === item"
       :style="{
         background: item
       }"
       @click="colorVal = item"
     >
-      <Icon v-if="colorVal === item" color="#fff" icon="ep:check" :size="16" />
-    </span>
+      <Icon v-if="colorVal === item" color="#fff" icon="scope.status.success" :size="16" />
+    </button>
   </div>
 </template>
 

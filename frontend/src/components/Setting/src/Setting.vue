@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ElDrawer, ElDivider, ElMessage } from 'element-plus'
+import { ElDrawer, ElDivider, ElMessage, ElTooltip } from 'element-plus'
 import { ref, unref, computed, watch } from 'vue'
 import { useI18n } from '@/hooks/web/useI18n'
 import { ThemeSwitch } from '@/components/ThemeSwitch'
@@ -195,15 +195,25 @@ const clear = () => {
 </script>
 
 <template>
-  <div
-    :class="prefixCls"
-    class="fixed top-[90%] right-0 w-40px h-40px flex items-center justify-center bg-[var(--el-color-primary)] cursor-pointer z-10"
-    @click="drawer = true"
-  >
-    <Icon icon="ant-design:setting-outlined" color="#fff" />
-  </div>
+  <ElTooltip :content="t('setting.projectSetting')" placement="left">
+    <button
+      type="button"
+      :class="prefixCls"
+      class="fixed top-[90%] right-0 w-40px h-40px flex items-center justify-center bg-[var(--el-color-primary)] cursor-pointer z-10"
+      :aria-label="t('setting.projectSetting')"
+      @click="drawer = true"
+    >
+      <Icon icon="scope.module.configuration" color="#fff" />
+    </button>
+  </ElTooltip>
 
-  <ElDrawer v-model="drawer" direction="rtl" size="350px" :z-index="4000">
+  <ElDrawer
+    v-model="drawer"
+    class="scope-setting__drawer"
+    direction="rtl"
+    size="350px"
+    :z-index="4000"
+  >
     <template #header>
       <span class="text-16px font-700">{{ t('setting.projectSetting') }}</span>
     </template>
@@ -293,6 +303,23 @@ const clear = () => {
 @prefix-cls: ~'@{namespace}-setting';
 
 .@{prefix-cls} {
+  padding: 0;
+  border: 0;
   border-radius: 6px 0 0 6px;
+}
+
+:global(.scope-setting__drawer) {
+  color: var(--tg-text-primary);
+  background: var(--tg-surface-raised);
+}
+
+:global(.scope-setting__drawer .el-drawer__header) {
+  padding: 16px;
+  margin-bottom: 0;
+  border-bottom: 1px solid var(--tg-divider);
+}
+
+:global(.scope-setting__drawer .el-drawer__body) {
+  padding: 16px;
 }
 </style>

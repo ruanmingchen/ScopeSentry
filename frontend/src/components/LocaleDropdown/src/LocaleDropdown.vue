@@ -39,14 +39,15 @@ const setLang = (lang: LocaleType) => {
 
 <template>
   <ElTooltip :content="localeLabel" placement="bottom">
-    <ElDropdown :class="prefixCls" trigger="click" :aria-label="localeLabel" @command="setLang">
-      <Icon
-        :size="18"
-        icon="scope.utility.language"
-        class="cursor-pointer !p-0"
+    <ElDropdown :class="prefixCls" trigger="click" @command="setLang">
+      <button
+        type="button"
+        class="flex items-center justify-center cursor-pointer border-0 bg-transparent p-0 text-inherit"
         :class="$attrs.class"
-        :color="color"
-      />
+        :aria-label="localeLabel"
+      >
+        <Icon :size="18" icon="scope.utility.language" :color="color" />
+      </button>
       <template #dropdown>
         <ElDropdownMenu>
           <ElDropdownItem v-for="item in langMap" :key="item.lang" :command="item.lang">

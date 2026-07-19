@@ -7,8 +7,21 @@ import { LocaleDropdownType } from '@/components/LocaleDropdown'
 
 const { getStorage, setStorage } = useStorage()
 
+const zhCnWithAccessibleDialogLabels = {
+  ...zhCn,
+  el: {
+    ...zhCn.el,
+    dialog: {
+      close: '关闭此对话框'
+    },
+    drawer: {
+      close: '关闭此对话框'
+    }
+  }
+}
+
 const elLocaleMap = {
-  'zh-CN': zhCn,
+  'zh-CN': zhCnWithAccessibleDialogLabels,
   en: en
 }
 interface LocaleState {

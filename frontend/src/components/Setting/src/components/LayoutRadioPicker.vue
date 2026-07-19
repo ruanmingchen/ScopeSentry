@@ -14,7 +14,8 @@ const layout = computed(() => appStore.getLayout)
 
 <template>
   <div :class="prefixCls" class="flex flex-wrap space-x-14px">
-    <div
+    <button
+      type="button"
       :class="[
         `${prefixCls}__classic`,
         'relative w-56px h-48px cursor-pointer bg-gray-300',
@@ -22,9 +23,12 @@ const layout = computed(() => appStore.getLayout)
           'is-acitve': layout === 'classic'
         }
       ]"
+      aria-label="classic"
+      :aria-pressed="layout === 'classic'"
       @click="appStore.setLayout('classic')"
-    ></div>
-    <div
+    ></button>
+    <button
+      type="button"
       :class="[
         `${prefixCls}__top-left`,
         'relative w-56px h-48px cursor-pointer bg-gray-300',
@@ -32,9 +36,12 @@ const layout = computed(() => appStore.getLayout)
           'is-acitve': layout === 'topLeft'
         }
       ]"
+      aria-label="topLeft"
+      :aria-pressed="layout === 'topLeft'"
       @click="appStore.setLayout('topLeft')"
-    ></div>
-    <div
+    ></button>
+    <button
+      type="button"
       :class="[
         `${prefixCls}__top`,
         'relative w-56px h-48px cursor-pointer bg-gray-300',
@@ -42,9 +49,12 @@ const layout = computed(() => appStore.getLayout)
           'is-acitve': layout === 'top'
         }
       ]"
+      aria-label="top"
+      :aria-pressed="layout === 'top'"
       @click="appStore.setLayout('top')"
-    ></div>
-    <div
+    ></button>
+    <button
+      type="button"
       :class="[
         `${prefixCls}__cut-menu`,
         'relative w-56px h-48px cursor-pointer bg-gray-300',
@@ -52,10 +62,12 @@ const layout = computed(() => appStore.getLayout)
           'is-acitve': layout === 'cutMenu'
         }
       ]"
-      @click="appStore.setLayout('top')"
+      aria-label="cutMenu"
+      :aria-pressed="layout === 'cutMenu'"
+      @click="appStore.setLayout('cutMenu')"
     >
       <div class="absolute h-full w-[33%] top-0 left-[10%] bg-gray-200"></div>
-    </div>
+    </button>
   </div>
 </template>
 
@@ -64,6 +76,7 @@ const layout = computed(() => appStore.getLayout)
 
 .@{prefix-cls} {
   &__classic {
+    padding: 0;
     border: 2px solid #e5e7eb;
     border-radius: 4px;
 
@@ -92,6 +105,7 @@ const layout = computed(() => appStore.getLayout)
   }
 
   &__top-left {
+    padding: 0;
     border: 2px solid #e5e7eb;
     border-radius: 4px;
 
@@ -120,6 +134,7 @@ const layout = computed(() => appStore.getLayout)
   }
 
   &__top {
+    padding: 0;
     border: 2px solid #e5e7eb;
     border-radius: 4px;
 
@@ -137,6 +152,7 @@ const layout = computed(() => appStore.getLayout)
   }
 
   &__cut-menu {
+    padding: 0;
     border: 2px solid #e5e7eb;
     border-radius: 4px;
 

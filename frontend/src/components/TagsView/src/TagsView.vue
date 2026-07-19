@@ -6,11 +6,11 @@ import { usePermissionStore } from '@/store/modules/permission'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { useAppStore } from '@/store/modules/app'
 import { useI18n } from '@/hooks/web/useI18n'
-import { filterAffixTags } from './helper'
+import { filterAffixTags, setTagsViewHeight, TAGS_VIEW_SCROLL_DURATION } from './helper'
 import { ContextMenu, ContextMenuExpose } from '@/components/ContextMenu'
 import { useDesign } from '@/hooks/web/useDesign'
 import { useTemplateRefsList } from '@vueuse/core'
-import { ElScrollbar } from 'element-plus'
+import { ElScrollbar, ElTooltip } from 'element-plus'
 import { useScrollTo } from '@/hooks/event/useScrollTo'
 import { useTagsView } from '@/hooks/web/useTagsView'
 import { cloneDeep } from 'lodash-es'
@@ -44,6 +44,14 @@ const appStore = useAppStore()
 const tagsViewIcon = computed(() => appStore.getTagsViewIcon)
 
 const isDark = computed(() => appStore.getIsDark)
+
+watch(
+  () => appStore.getTagsView,
+  (visible) => {
+    setTagsViewHeight(visible)
+  },
+  { immediate: true }
+)
 
 // 初始化tag
 const initTags = () => {
@@ -154,7 +162,7 @@ const moveToTarget = (currentTag: RouteLocationNormalizedLoaded) => {
       el: wrap$!,
       position: 'scrollLeft',
       to: 0,
-      duration: 500
+      duration: TAGS_VIEW_SCROLL_DURATION
     })
     start()
   } else if ((lastTag?.to as RouteLocationNormalizedLoaded).fullPath === currentTag.fullPath) {
@@ -163,7 +171,7 @@ const moveToTarget = (currentTag: RouteLocationNormalizedLoaded) => {
       el: wrap$!,
       position: 'scrollLeft',
       to: wrap$!.scrollWidth - wrap$!.offsetWidth,
-      duration: 500
+      duration: TAGS_VIEW_SCROLL_DURATION
     })
     start()
   } else {
@@ -187,7 +195,7 @@ const moveToTarget = (currentTag: RouteLocationNormalizedLoaded) => {
         el: wrap$!,
         position: 'scrollLeft',
         to: afterNextTagOffsetLeft - wrap$!.offsetWidth,
-        duration: 500
+        duration: TAGS_VIEW_SCROLL_DURATION
       })
       start()
     } else if (beforePrevTagOffsetLeft < unref(scrollLeftNumber)) {
@@ -195,7 +203,7 @@ const moveToTarget = (currentTag: RouteLocationNormalizedLoaded) => {
         el: wrap$!,
         position: 'scrollLeft',
         to: beforePrevTagOffsetLeft,
-        duration: 500
+        duration: TAGS_VIEW_SCROLL_DURATION
       })
       start()
     }
@@ -239,7 +247,7 @@ const move = (to: number) => {
     el: wrap$!,
     position: 'scrollLeft',
     to: unref(scrollLeftNumber) + to,
-    duration: 500
+    duration: TAGS_VIEW_SCROLL_DURATION
   })
   start()
 }
@@ -264,17 +272,21 @@ watch(
     :class="prefixCls"
     class="flex w-full relative bg-[#fff] dark:bg-[var(--el-bg-color)]"
   >
-    <span
-      :class="`${prefixCls}__tool ${prefixCls}__tool--first`"
-      class="w-[var(--tags-view-height)] h-[var(--tags-view-height)] flex items-center justify-center cursor-pointer"
-      @click="move(-200)"
-    >
-      <Icon
-        icon="ep:d-arrow-left"
-        color="var(--el-text-color-placeholder)"
-        :hover-color="isDark ? '#fff' : 'var(--el-color-black)'"
-      />
-    </span>
+    <ElTooltip :content="t('common.prevLabel')" placement="bottom">
+      <button
+        type="button"
+        :class="`${prefixCls}__tool ${prefixCls}__tool--first`"
+        class="w-[var(--tags-view-height)] h-[var(--tags-view-height)] flex items-center justify-center cursor-pointer"
+        :aria-label="t('common.prevLabel')"
+        @click="move(-200)"
+      >
+        <Icon
+          icon="ep:d-arrow-left"
+          color="var(--el-text-color-placeholder)"
+          :hover-color="isDark ? '#fff' : 'var(--el-color-black)'"
+        />
+      </button>
+    </ElTooltip>
     <div class="overflow-hidden flex-1">
       <ElScrollbar ref="scrollbarRef" class="h-full" @scroll="scroll">
         <div class="flex h-full">
@@ -282,7 +294,7 @@ watch(
             :ref="itemRefs.set"
             :schema="[
               {
-                icon: 'ant-design:sync-outlined',
+                icon: 'scope.action.refresh',
                 label: t('common.reload'),
                 disabled: selectedTag?.fullPath !== item.fullPath,
                 command: () => {
@@ -290,7 +302,7 @@ watch(
                 }
               },
               {
-                icon: 'ant-design:close-outlined',
+                icon: 'scope.utility.close',
                 label: t('common.closeTab'),
                 disabled: !!visitedViews?.length && selectedTag?.meta.affix,
                 command: () => {
@@ -299,7 +311,7 @@ watch(
               },
               {
                 divided: true,
-                icon: 'ant-design:vertical-right-outlined',
+                icon: 'scope.utility.description-collapse',
                 label: t('common.closeTheLeftTab'),
                 disabled:
                   !!visitedViews?.length &&
@@ -310,7 +322,7 @@ watch(
                 }
               },
               {
-                icon: 'ant-design:vertical-left-outlined',
+                icon: 'scope.utility.description-expand',
                 label: t('common.closeTheRightTab'),
                 disabled:
                   !!visitedViews?.length &&
@@ -322,7 +334,7 @@ watch(
               },
               {
                 divided: true,
-                icon: 'ant-design:tag-outlined',
+                icon: 'scope.utility.close',
                 label: t('common.closeOther'),
                 disabled: selectedTag?.fullPath !== item.fullPath,
                 command: () => {
@@ -330,7 +342,7 @@ watch(
                 }
               },
               {
-                icon: 'ant-design:line-outlined',
+                icon: 'scope.utility.close',
                 label: t('common.closeAll'),
                 command: () => {
                   closeAllTags()
@@ -367,13 +379,16 @@ watch(
                     class="mr-5px"
                   />
                   {{ t(item?.meta?.title as string) }}
-                  <Icon
-                    :class="`${prefixCls}__item--close`"
-                    color="#333"
-                    icon="ant-design:close-outlined"
-                    :size="12"
-                    @click.prevent.stop="closeSelectedTag(item)"
-                  />
+                  <ElTooltip :content="t('common.closeTab')" placement="top">
+                    <button
+                      type="button"
+                      :class="`${prefixCls}__item--close`"
+                      :aria-label="t('common.closeTab')"
+                      @click.prevent.stop="closeSelectedTag(item)"
+                    >
+                      <Icon color="currentColor" icon="scope.utility.close" :size="12" />
+                    </button>
+                  </ElTooltip>
                 </div>
               </router-link>
             </div>
@@ -381,40 +396,48 @@ watch(
         </div>
       </ElScrollbar>
     </div>
-    <span
-      :class="`${prefixCls}__tool`"
-      class="w-[var(--tags-view-height)] h-[var(--tags-view-height)] flex items-center justify-center cursor-pointer"
-      @click="move(200)"
-    >
-      <Icon
-        icon="ep:d-arrow-right"
-        color="var(--el-text-color-placeholder)"
-        :hover-color="isDark ? '#fff' : 'var(--el-color-black)'"
-      />
-    </span>
-    <span
-      :class="`${prefixCls}__tool`"
-      class="w-[var(--tags-view-height)] h-[var(--tags-view-height)] flex items-center justify-center cursor-pointer"
-      @click="refreshSelectedTag(selectedTag)"
-    >
-      <Icon
-        icon="ant-design:reload-outlined"
-        color="var(--el-text-color-placeholder)"
-        :hover-color="isDark ? '#fff' : 'var(--el-color-black)'"
-      />
-    </span>
+    <ElTooltip :content="t('common.nextLabel')" placement="bottom">
+      <button
+        type="button"
+        :class="`${prefixCls}__tool`"
+        class="w-[var(--tags-view-height)] h-[var(--tags-view-height)] flex items-center justify-center cursor-pointer"
+        :aria-label="t('common.nextLabel')"
+        @click="move(200)"
+      >
+        <Icon
+          icon="ep:d-arrow-right"
+          color="var(--el-text-color-placeholder)"
+          :hover-color="isDark ? '#fff' : 'var(--el-color-black)'"
+        />
+      </button>
+    </ElTooltip>
+    <ElTooltip :content="t('common.reload')" placement="bottom">
+      <button
+        type="button"
+        :class="`${prefixCls}__tool`"
+        class="w-[var(--tags-view-height)] h-[var(--tags-view-height)] flex items-center justify-center cursor-pointer"
+        :aria-label="t('common.reload')"
+        @click="refreshSelectedTag(selectedTag)"
+      >
+        <Icon
+          icon="scope.action.refresh"
+          color="var(--el-text-color-placeholder)"
+          :hover-color="isDark ? '#fff' : 'var(--el-color-black)'"
+        />
+      </button>
+    </ElTooltip>
     <ContextMenu
       trigger="click"
       :schema="[
         {
-          icon: 'ant-design:sync-outlined',
+          icon: 'scope.action.refresh',
           label: t('common.reload'),
           command: () => {
             refreshSelectedTag(selectedTag)
           }
         },
         {
-          icon: 'ant-design:close-outlined',
+          icon: 'scope.utility.close',
           label: t('common.closeTab'),
           disabled: !!visitedViews?.length && selectedTag?.meta.affix,
           command: () => {
@@ -423,7 +446,7 @@ watch(
         },
         {
           divided: true,
-          icon: 'ant-design:vertical-right-outlined',
+          icon: 'scope.utility.description-collapse',
           label: t('common.closeTheLeftTab'),
           disabled: !!visitedViews?.length && selectedTag?.fullPath === visitedViews[0].fullPath,
           command: () => {
@@ -431,7 +454,7 @@ watch(
           }
         },
         {
-          icon: 'ant-design:vertical-left-outlined',
+          icon: 'scope.utility.description-expand',
           label: t('common.closeTheRightTab'),
           disabled:
             !!visitedViews?.length &&
@@ -442,14 +465,14 @@ watch(
         },
         {
           divided: true,
-          icon: 'ant-design:tag-outlined',
+          icon: 'scope.utility.close',
           label: t('common.closeOther'),
           command: () => {
             closeOthersTags()
           }
         },
         {
-          icon: 'ant-design:line-outlined',
+          icon: 'scope.utility.close',
           label: t('common.closeAll'),
           command: () => {
             closeAllTags()
@@ -457,16 +480,19 @@ watch(
         }
       ]"
     >
-      <span
+      <button
+        type="button"
         :class="`${prefixCls}__tool`"
         class="w-[var(--tags-view-height)] h-[var(--tags-view-height)] flex items-center justify-center cursor-pointer block"
+        :aria-label="t('common.tool')"
+        :title="t('common.tool')"
       >
         <Icon
-          icon="ant-design:setting-outlined"
+          icon="scope.module.configuration"
           color="var(--el-text-color-placeholder)"
           :hover-color="isDark ? '#fff' : 'var(--el-color-black)'"
         />
-      </span>
+      </button>
     </ContextMenu>
   </div>
 </template>
@@ -481,6 +507,10 @@ watch(
 
   &__tool {
     position: relative;
+    padding: 0;
+    color: inherit;
+    background: transparent;
+    border: 0;
 
     &::before {
       position: absolute;
@@ -508,25 +538,37 @@ watch(
 
   &__item {
     position: relative;
-    top: 2px;
-    height: calc(~'100% - 6px');
+    top: 3px;
+    height: calc(~'100% - 8px');
     padding-right: 25px;
     margin-left: 4px;
     font-size: 12px;
+    color: var(--tg-text-secondary);
     cursor: pointer;
-    border: 1px solid #d9d9d9;
-    border-radius: 2px;
+    background: var(--tg-surface-raised);
+    border: 1px solid var(--tg-border-default);
+    border-radius: 4px;
 
     &--close {
       position: absolute;
       top: 50%;
       right: 5px;
-      display: none;
+      display: block;
+      padding: 0;
+      line-height: 1;
+      color: inherit;
+      pointer-events: none;
+      background: transparent;
+      border: 0;
+      opacity: 0;
       transform: translate(0, -50%);
+      transition: opacity var(--tg-motion-fast);
     }
-    &:not(.@{prefix-cls}__item--affix):hover {
+    &:not(.@{prefix-cls}__item--affix):hover,
+    &:not(.@{prefix-cls}__item--affix):focus-within {
       .@{prefix-cls}__item--close {
-        display: block;
+        pointer-events: auto;
+        opacity: 1;
       }
     }
   }
@@ -538,7 +580,7 @@ watch(
   }
 
   &__item.is-active {
-    color: var(--el-color-white);
+    color: #fff;
     background-color: var(--el-color-primary);
     border: 1px solid var(--el-color-primary);
     .@{prefix-cls}__item--close {
@@ -560,7 +602,7 @@ watch(
     }
 
     &__item {
-      border: 1px solid var(--el-border-color);
+      border: 1px solid var(--tg-border-default);
     }
 
     &__item:not(.is-active) {
@@ -570,7 +612,7 @@ watch(
     }
 
     &__item.is-active {
-      color: var(--el-color-white);
+      color: #fff;
       background-color: var(--el-color-primary);
       border: 1px solid var(--el-color-primary);
       .@{prefix-cls}__item--close {

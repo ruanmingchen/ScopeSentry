@@ -44,7 +44,7 @@ const blackColor = 'var(--el-color-black)'
       :class="prefixCls"
       v-model="isDark"
       inline-prompt
-      :aria-label="themeLabel"
+      :label="themeLabel"
       :border-color="blackColor"
       :inactive-color="blackColor"
       :active-color="blackColor"

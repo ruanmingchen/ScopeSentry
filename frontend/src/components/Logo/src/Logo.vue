@@ -57,9 +57,11 @@ watch(
         'flex !h-[var(--logo-height)] items-center cursor-pointer pl-8px relative decoration-none overflow-hidden'
       ]"
       to="/"
+      :aria-label="title"
     >
       <img
         src="@/assets/imgs/logo.png"
+        alt=""
         class="w-[calc(var(--logo-height)-10px)] h-[calc(var(--logo-height)-10px)]"
       />
       <div
