@@ -45,6 +45,22 @@ describe('user traffic session', () => {
     expect(userStore.getPermissions).toEqual([])
   })
 
+  it('restores admin traffic visibility from a persisted pre-permission session', () => {
+    const userStore = useUserStore()
+    const token = tokenForRole('admin')
+
+    userStore.token = `Bearer ${token}`
+    userStore.userInfo = {
+      username: 'admin',
+      password: '',
+      role: '',
+      roleId: ''
+    }
+    userStore.permissions = []
+
+    expect(userStore.getPermissions).toEqual(['traffic:read'])
+  })
+
   it('clears permissions together with the rest of the session', () => {
     const userStore = useUserStore()
     userStore.setSession(tokenForRole('admin'), 'admin-user')

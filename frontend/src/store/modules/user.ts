@@ -45,7 +45,11 @@ export const useUserStore = defineStore('user', {
       return this.roleRouters
     },
     getPermissions(): string[] {
-      return this.permissions
+      if (this.permissions.length > 0) {
+        return this.permissions
+      }
+      const role = this.userInfo?.role || decodeJwtRole(this.token)
+      return [...(trafficPermissionsByRole[role] ?? [])]
     },
     getRememberMe(): boolean {
       return this.rememberMe
