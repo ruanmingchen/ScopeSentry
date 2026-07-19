@@ -80,7 +80,7 @@ export const asyncRouterMap: AppRouteRecordRaw[] = [
         name: 'index',
         meta: {
           title: t('router.dashboard'),
-          icon: 'ant-design:dashboard-filled',
+          icon: 'scope.module.overview',
           noCache: true
         }
       }
@@ -93,7 +93,7 @@ export const asyncRouterMap: AppRouteRecordRaw[] = [
     name: 'Traffic',
     meta: {
       title: t('router.traffic'),
-      icon: 'mdi:network-outline'
+      icon: 'scope.module.traffic'
     },
     children: [
       {
@@ -102,7 +102,7 @@ export const asyncRouterMap: AppRouteRecordRaw[] = [
         name: 'TrafficDashboard',
         meta: {
           title: t('router.trafficDashboard'),
-          icon: 'mdi:view-dashboard-outline',
+          icon: 'scope.module.overview',
           noCache: false,
           requiredPermissions: ['traffic:read']
         }
@@ -113,7 +113,7 @@ export const asyncRouterMap: AppRouteRecordRaw[] = [
         name: 'TrafficSourceProfiles',
         meta: {
           title: t('router.trafficSourceProfiles'),
-          icon: 'mdi:account-network-outline',
+          icon: 'scope.object.traffic-source-profile',
           noCache: false,
           requiredPermissions: ['traffic:read']
         }
@@ -124,7 +124,7 @@ export const asyncRouterMap: AppRouteRecordRaw[] = [
         name: 'TrafficStatistics',
         meta: {
           title: t('router.trafficStatistics'),
-          icon: 'mdi:chart-box-outline',
+          icon: 'scope.object.traffic-statistics',
           noCache: false,
           requiredPermissions: ['traffic:read']
         }
@@ -135,7 +135,7 @@ export const asyncRouterMap: AppRouteRecordRaw[] = [
         name: 'TrafficEngineRules',
         meta: {
           title: t('router.trafficEngineRules'),
-          icon: 'mdi:engine-outline',
+          icon: 'scope.object.traffic-engine-rule',
           noCache: false,
           requiredPermissions: ['traffic:read']
         }
@@ -146,7 +146,7 @@ export const asyncRouterMap: AppRouteRecordRaw[] = [
         name: 'TrafficKnowledgeBase',
         meta: {
           title: t('router.trafficKnowledgeBase'),
-          icon: 'mdi:book-open-page-variant-outline',
+          icon: 'scope.object.traffic-knowledge',
           noCache: false,
           requiredPermissions: ['traffic:read']
         }
@@ -157,7 +157,7 @@ export const asyncRouterMap: AppRouteRecordRaw[] = [
         name: 'TrafficWhitelists',
         meta: {
           title: t('router.trafficWhitelists'),
-          icon: 'mdi:shield-check-outline',
+          icon: 'scope.object.traffic-whitelist',
           noCache: false,
           requiredPermissions: ['traffic:read']
         }
@@ -168,7 +168,7 @@ export const asyncRouterMap: AppRouteRecordRaw[] = [
         name: 'TrafficBlocks',
         meta: {
           title: t('router.trafficBlocks'),
-          icon: 'mdi:shield-lock-outline',
+          icon: 'scope.object.traffic-block',
           noCache: false,
           requiredPermissions: ['traffic:read']
         }
@@ -179,7 +179,7 @@ export const asyncRouterMap: AppRouteRecordRaw[] = [
         name: 'TrafficAlerts',
         meta: {
           title: t('router.trafficAlerts'),
-          icon: 'mdi:shield-alert-outline',
+          icon: 'scope.object.traffic-alert',
           noCache: false,
           requiredPermissions: ['traffic:read']
         }
@@ -190,7 +190,7 @@ export const asyncRouterMap: AppRouteRecordRaw[] = [
         name: 'TrafficFlows',
         meta: {
           title: t('router.trafficFlows'),
-          icon: 'mdi:swap-horizontal-bold',
+          icon: 'scope.object.traffic-flow',
           noCache: false,
           requiredPermissions: ['traffic:read']
         }
@@ -210,7 +210,7 @@ export const asyncRouterMap: AppRouteRecordRaw[] = [
         name: 'Asset-Information',
         meta: {
           title: t('router.externalAssetWebRisk'),
-          icon: 'carbon:view',
+          icon: 'scope.module.asset',
           noCache: true
         }
       }
@@ -223,7 +223,7 @@ export const asyncRouterMap: AppRouteRecordRaw[] = [
     meta: {
       // 架构改造 P0-F1:任务管理定位为"扫描编排"。
       title: t('router.scanOrchestration'),
-      icon: 'bi:list-task'
+      icon: 'scope.module.scan'
     },
     children: [
       {
@@ -232,7 +232,7 @@ export const asyncRouterMap: AppRouteRecordRaw[] = [
         name: 'ScanTask',
         meta: {
           title: t('router.scanTask'),
-          icon: 'emojione:eye',
+          icon: 'scope.object.scan-task',
           noCache: true
         }
       },
@@ -242,7 +242,7 @@ export const asyncRouterMap: AppRouteRecordRaw[] = [
         name: 'ScheduledTask',
         meta: {
           title: t('router.scheduledTask'),
-          icon: 'mdi:invoice-scheduled-outline',
+          icon: 'scope.object.scheduled-task',
           noCache: true
         }
       },
@@ -252,7 +252,7 @@ export const asyncRouterMap: AppRouteRecordRaw[] = [
         name: 'ScanTemplate',
         meta: {
           title: t('router.scanTemplate'),
-          icon: 'icon-park:page-template',
+          icon: 'scope.object.scan-template',
           noCache: true
         }
       }
@@ -267,7 +267,7 @@ export const asyncRouterMap: AppRouteRecordRaw[] = [
     redirect: '/scan-capability/poc',
     meta: {
       title: t('router.scanCapability'),
-      icon: 'carbon:settings-adjust'
+      icon: 'scope.module.scan-capability'
     },
     children: [
       {
@@ -276,7 +276,7 @@ export const asyncRouterMap: AppRouteRecordRaw[] = [
         name: 'POC-Management',
         meta: {
           title: t('router.pocManagement'),
-          icon: 'ant-design:bug-filled',
+          icon: 'scope.object.poc',
           noCache: true
         }
       },
@@ -286,7 +286,7 @@ export const asyncRouterMap: AppRouteRecordRaw[] = [
         name: 'Fingerprint-Management',
         meta: {
           title: t('router.fingerprintManagement'),
-          icon: 'material-symbols:fingerprint',
+          icon: 'scope.object.fingerprint',
           noCache: true
         }
       },
@@ -296,7 +296,7 @@ export const asyncRouterMap: AppRouteRecordRaw[] = [
         name: 'Sensitive-information-rules',
         meta: {
           title: t('router.sensitiveInformationRules'),
-          icon: 'carbon:deploy-rules',
+          icon: 'scope.object.sensitive-rule',
           noCache: true
         }
       },
@@ -306,7 +306,7 @@ export const asyncRouterMap: AppRouteRecordRaw[] = [
         name: 'Dictionary-management',
         meta: {
           title: t('router.dictionaryManagement'),
-          icon: 'arcticons:dictionaryformids',
+          icon: 'scope.object.dictionary',
           noCache: true
         }
       },
@@ -316,7 +316,7 @@ export const asyncRouterMap: AppRouteRecordRaw[] = [
         name: 'PortDictionary management',
         meta: {
           title: t('router.portDictionary'),
-          icon: 'jam:beatport',
+          icon: 'scope.object.port-dictionary',
           noCache: true
         }
       },
@@ -326,7 +326,7 @@ export const asyncRouterMap: AppRouteRecordRaw[] = [
         name: 'subfinder configuration',
         meta: {
           title: t('router.subfinder'),
-          icon: 'ri:tools-line',
+          icon: 'scope.object.subfinder',
           noCache: true
         }
       },
@@ -336,7 +336,7 @@ export const asyncRouterMap: AppRouteRecordRaw[] = [
         name: 'rad configuration',
         meta: {
           title: t('router.rad'),
-          icon: 'game-icons:web-spit',
+          icon: 'scope.object.rad',
           noCache: true
         }
       }
@@ -355,7 +355,7 @@ export const asyncRouterMap: AppRouteRecordRaw[] = [
         name: 'PluginManagement',
         meta: {
           title: t('router.pluginsManager'),
-          icon: 'mingcute:plugin-2-fill',
+          icon: 'scope.object.plugin',
           noCache: true
         }
       }
@@ -374,7 +374,7 @@ export const asyncRouterMap: AppRouteRecordRaw[] = [
         name: 'Node-Management',
         meta: {
           title: t('router.nodeManagement'),
-          icon: 'material-symbols:network-node',
+          icon: 'scope.object.scan-node',
           noCache: true
         }
       }
@@ -393,7 +393,7 @@ export const asyncRouterMap: AppRouteRecordRaw[] = [
         name: 'Project-Management',
         meta: {
           title: t('router.projectManagement'),
-          icon: 'eos-icons:project-outlined',
+          icon: 'scope.object.project',
           noCache: true
         }
       },
@@ -419,7 +419,7 @@ export const asyncRouterMap: AppRouteRecordRaw[] = [
     name: 'configuration',
     meta: {
       title: t('router.systemCenter'),
-      icon: 'tdesign:system-setting'
+      icon: 'scope.module.configuration'
     },
     children: [
       {
@@ -428,7 +428,7 @@ export const asyncRouterMap: AppRouteRecordRaw[] = [
         name: 'system configuration',
         meta: {
           title: t('router.system'),
-          icon: 'uil:setting',
+          icon: 'scope.module.configuration',
           noCache: true
         }
       },
@@ -438,7 +438,7 @@ export const asyncRouterMap: AppRouteRecordRaw[] = [
         name: 'apikey management',
         meta: {
           title: t('router.apiKeyManagement'),
-          icon: 'mdi:key-variant',
+          icon: 'scope.object.api-key',
           noCache: true
         }
       },
@@ -448,7 +448,7 @@ export const asyncRouterMap: AppRouteRecordRaw[] = [
         name: 'About ScopeSentry',
         meta: {
           title: t('router.about'),
-          icon: 'mdi:information-outline',
+          icon: 'scope.object.about',
           noCache: true
         }
       }

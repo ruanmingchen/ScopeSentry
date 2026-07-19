@@ -97,12 +97,26 @@ export default defineComponent({
                   {props.title}
                   {props.message ? (
                     <ElTooltip content={props.message} placement="right">
-                      <Icon icon="bi:question-circle-fill" class="ml-5px" size={14} />
+                      <Icon
+                        icon="scope.utility.help"
+                        class="ml-5px"
+                        size={14}
+                        label={props.message}
+                        decorative={false}
+                      />
                     </ElTooltip>
                   ) : null}
                 </div>
               </div>
-              {props.collapse ? <Icon icon={show.value ? 'ep:arrow-down' : 'ep:arrow-up'} /> : null}
+              {props.collapse ? (
+                <Icon
+                  icon={
+                    show.value
+                      ? 'scope.utility.description-expand'
+                      : 'scope.utility.description-collapse'
+                  }
+                />
+              ) : null}
             </div>
           ) : null}
 

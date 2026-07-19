@@ -27,7 +27,8 @@
     "prepare": "cd .. && husky install frontend/.husky",
     "p": "plop",
     "icon": "esno ./scripts/icon.ts",
-    "verify:asset-navigation": "esno ./scripts/verify-external-asset-navigation.ts"
+    "verify:asset-navigation": "esno ./scripts/verify-external-asset-navigation.ts",
+    "verify:scopeglyph": "esno ./scripts/verify-scopeglyph.ts"
   },
   "dependencies": {
     "@codemirror/lang-javascript": "^6.2.1",

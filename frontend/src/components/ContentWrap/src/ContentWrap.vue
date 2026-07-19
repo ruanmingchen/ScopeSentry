@@ -22,7 +22,13 @@ defineProps({
           <template #content>
             <div class="max-w-200px">{{ message }}</div>
           </template>
-          <Icon class="ml-5px" icon="bi:question-circle-fill" :size="14" />
+          <Icon
+            class="ml-5px"
+            icon="scope.utility.help"
+            :size="14"
+            :label="message"
+            :decorative="false"
+          />
         </ElTooltip>
         <div class="flex pl-20px flex-grow">
           <slot name="header"></slot>
