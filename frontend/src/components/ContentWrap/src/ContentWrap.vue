@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ElCard, ElTooltip } from 'element-plus'
+import { ElCard } from 'element-plus'
+import { PageHeader } from '@/components/PageHeader'
 import { propTypes } from '@/utils/propTypes'
 import { useDesign } from '@/hooks/web/useDesign'
 
@@ -14,29 +15,40 @@ defineProps({
 </script>
 
 <template>
-  <ElCard :class="[prefixCls]" shadow="never">
-    <template v-if="title" #header>
-      <div class="flex items-center">
-        <span class="text-16px font-700">{{ title }}</span>
-        <ElTooltip v-if="message" effect="dark" placement="right">
-          <template #content>
-            <div class="max-w-200px">{{ message }}</div>
-          </template>
-          <Icon
-            class="ml-5px"
-            icon="scope.utility.help"
-            :size="14"
-            :label="message"
-            :decorative="false"
-          />
-        </ElTooltip>
-        <div class="flex pl-20px flex-grow">
-          <slot name="header"></slot>
-        </div>
+  <div v-if="title" :class="[prefixCls, `${prefixCls}--page`]">
+    <PageHeader :title="title" :description="message">
+      <template v-if="$slots.header" #actions>
+        <slot name="header"></slot>
+      </template>
+    </PageHeader>
+
+    <ElCard :class="`${prefixCls}__body`" shadow="never">
+      <div>
+        <slot></slot>
       </div>
-    </template>
+    </ElCard>
+  </div>
+
+  <ElCard v-else :class="[prefixCls]" shadow="never">
     <div>
       <slot></slot>
     </div>
   </ElCard>
 </template>
+
+<style lang="less" scoped>
+@prefix-cls: ~'@{namespace}-content-wrap';
+
+.@{prefix-cls} {
+  &--page {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__body {
+    background-color: var(--tg-surface-bg);
+    border-color: var(--tg-border-default);
+    border-radius: var(--tg-radius-panel);
+  }
+}
+</style>
