@@ -78,6 +78,9 @@ export default defineComponent({
 @prefix-cls: ~'@{namespace}-tool-header';
 
 .@{prefix-cls} {
+  padding-inline: var(--tg-shell-gutter);
+  color: var(--tg-text-primary);
+  background-color: var(--tg-surface-raised);
   transition: left var(--transition-time-02);
 }
 </style>

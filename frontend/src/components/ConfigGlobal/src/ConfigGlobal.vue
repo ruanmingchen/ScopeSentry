@@ -1,3 +1,18 @@
+<script lang="ts">
+export const getViewportLayoutState = (
+  width: number,
+  layout: LayoutType
+): { mobile: boolean; layout: LayoutType; leftMenuMinWidth: string } => {
+  const mobile = width < 768
+
+  return {
+    mobile,
+    layout: mobile ? 'classic' : layout,
+    leftMenuMinWidth: mobile ? '0' : '64px'
+  }
+}
+</script>
+
 <script setup lang="ts">
 import { provide, computed, watch, onMounted } from 'vue'
 import { propTypes } from '@/utils/propTypes'
@@ -29,14 +44,16 @@ const { width } = useWindowSize()
 watch(
   () => width.value,
   (width: number) => {
-    if (width < 768) {
+    const viewport = getViewportLayoutState(width, appStore.getLayout)
+
+    if (viewport.mobile) {
       !appStore.getMobile ? appStore.setMobile(true) : undefined
-      setCssVar('--left-menu-min-width', '0')
+      setCssVar('--left-menu-min-width', viewport.leftMenuMinWidth)
       appStore.setCollapse(true)
-      appStore.getLayout !== 'classic' ? appStore.setLayout('classic') : undefined
+      appStore.getLayout !== viewport.layout ? appStore.setLayout(viewport.layout) : undefined
     } else {
       appStore.getMobile ? appStore.setMobile(false) : undefined
-      setCssVar('--left-menu-min-width', '64px')
+      setCssVar('--left-menu-min-width', viewport.leftMenuMinWidth)
     }
   },
   {

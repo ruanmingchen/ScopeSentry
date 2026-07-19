@@ -65,7 +65,7 @@ watch(
       <div
         v-if="show"
         :class="[
-          'ml-10px text-16px font-700',
+          'v-logo__title ml-10px text-16px font-700',
           {
             'text-[var(--logo-title-text-color)]': layout === 'classic',
             'text-[var(--top-header-text-color)]':
@@ -78,3 +78,17 @@ watch(
     </router-link>
   </div>
 </template>
+
+<style lang="less" scoped>
+@prefix-cls: ~'@{namespace}-logo';
+
+.@{prefix-cls} {
+  background-color: #132238;
+  transition: background-color var(--tg-motion-fast);
+
+  &__title {
+    letter-spacing: 0.2px;
+    color: #fff !important;
+  }
+}
+</style>

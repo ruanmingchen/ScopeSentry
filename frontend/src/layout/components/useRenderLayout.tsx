@@ -55,7 +55,7 @@ export const useRenderLayout = () => {
                   'w-[var(--left-menu-max-width)]': !appStore.getCollapse
                 }
               ]}
-              style="transition: all var(--transition-time-02);"
+              style="transition: width var(--transition-time-02), background-color var(--transition-time-02);"
             ></Logo>
           ) : undefined}
           <Menu class={[{ '!h-[calc(100%-var(--logo-height))]': logo.value }]}></Menu>
@@ -72,7 +72,7 @@ export const useRenderLayout = () => {
               'fixed !w-full !left-0': mobile.value
             }
           ]}
-          style="transition: all var(--transition-time-02);"
+          style="transition: width var(--transition-time-02), left var(--transition-time-02);"
         >
           <ElScrollbar
             v-loading={pageLoading.value}
@@ -95,7 +95,7 @@ export const useRenderLayout = () => {
                   '!w-full !left-0': mobile.value
                 }
               ]}
-              style="transition: all var(--transition-time-02);"
+              style="transition: width var(--transition-time-02), left var(--transition-time-02);"
             >
               <ToolHeader
                 class={[
@@ -139,7 +139,7 @@ export const useRenderLayout = () => {
                   !collapse.value
               }
             ]}
-            style="transition: all var(--transition-time-02);"
+            style="transition: width var(--transition-time-02), left var(--transition-time-02), margin-left var(--transition-time-02);"
           >
             <ElScrollbar
               v-loading={pageLoading.value}
@@ -255,7 +255,7 @@ export const useRenderLayout = () => {
                   !collapse.value && fixedMenu.value
               }
             ]}
-            style="transition: all var(--transition-time-02);"
+            style="transition: width var(--transition-time-02), left var(--transition-time-02), margin-left var(--transition-time-02);"
           >
             <ElScrollbar
               v-loading={pageLoading.value}

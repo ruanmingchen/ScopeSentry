@@ -70,9 +70,50 @@ export default defineComponent({
 @prefix-cls: ~'@{namespace}-layout';
 
 .@{prefix-cls} {
-  background-color: var(--app-content-bg-color);
+  --tg-shell-gutter: 16px;
+
+  color: var(--tg-text-primary);
+  background-color: var(--tg-canvas-bg);
+
   :deep(.@{elNamespace}-scrollbar__view) {
     height: 100% !important;
+  }
+
+  :deep(.@{namespace}-layout-content) {
+    background-color: var(--tg-canvas-bg);
+  }
+
+  :deep(.@{namespace}-tags-view) {
+    height: var(--tags-view-height);
+    background-color: var(--tg-surface-raised);
+  }
+}
+
+@media (width <= 767px) {
+  .@{prefix-cls} {
+    --tg-shell-gutter: 16px;
+  }
+}
+
+@media (width >= 768px) {
+  .@{prefix-cls} {
+    --left-menu-max-width: 208px;
+    --left-menu-min-width: 56px;
+    --logo-height: 52px;
+    --top-tool-height: 52px;
+    --tags-view-height: 32px;
+  }
+}
+
+@media (width >= 1024px) {
+  .@{prefix-cls} {
+    --tg-shell-gutter: 20px;
+  }
+}
+
+@media (width >= 1440px) {
+  .@{prefix-cls} {
+    --tg-shell-gutter: 20px;
   }
 }
 </style>
